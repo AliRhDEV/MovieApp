@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\MovieApiService;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\View\View;
+use RuntimeException;
+
+class MovieController extends Controller
+{
+    public function index(Request $request, MovieApiService $movieApiService): View
+    {
+        $validated = $request->validate([
+            'mode' => ['nullable', 'in:search,discover'],
+            'query' => ['nullable', 'string', 'max:100'],
+            'genre' => ['nullable', 'in:28,12,16,35,80,18,27,878,53,10749,14,99,10751,9648,36,10402,10752,37,10770'],
+            'year' => ['nullable', 'integer', 'between:1900,2100'],
+            'rating' => ['nullable', 'numeric', 'between:0,10'],
+            'language' => ['nullable', 'in:en,fr,ar,es,ja,ko,hi'],
+            'sort' => ['nullable', 'in:popularity.desc,vote_average.desc,primary_release_date.desc,primary_release_date.asc'],
+        ]);
+
+        $mode = $validated['mode'] ?? 'search';
+        $query = trim((string) ($validated['query'] ?? ''));
+        $filters = [
+            'genre' => $validated['genre'] ?? '',
+            'year' => $validated['year'] ?? '',
+            'rating' => $validated['rating'] ?? '',
+            'language' => $validated['language'] ?? '',
+            'sort' => $validated['sort'] ?? 'popularity.desc',
+        ];
+
+        $movies = [];
+        $error = null;
+        $searched = $mode === 'discover' || $query !== '';
+
+        if ($searched) {
+            try {
+                $data = $mode === 'discover'
+                    ? $movieApiService->discoverMovies($filters)
+                    : $movieApiService->searchMovies($query);
+
+                $movies = $data['results'] ?? [];
+            } catch (ConnectionException | RequestException | RuntimeException $e) {
+                report($e);
+                $error = 'Movies are temporarily unavailable. Please try again later.';
+            }
+        }
+
+        return view('movies.index', compact(
+            'movies', 'query', 'filters', 'mode', 'error', 'searched'
+        ));
+    }
+
+    public function show(int $id, MovieApiService $movieApiService): Response
+    {
+        try {
+            $movie = $movieApiService->getMovieDetails($id);
+
+            return response()->view('movies.show', [
+                'movie' => $movie,
+                'error' => null,
+            ]);
+        } catch (RequestException $e) {
+            report($e);
+
+            $notFound = $e->response->status() === 404;
+
+            return response()->view('movies.show', [
+                'movie' => null,
+                'error' => $notFound
+                    ? 'This movie could not be found.'
+                    : 'Movie details are temporarily unavailable. Please try again later.',
+            ], $notFound ? 404 : 503);
+        } catch (ConnectionException | RuntimeException $e) {
+            report($e);
+
+            return response()->view('movies.show', [
+                'movie' => null,
+                'error' => 'Movie details are temporarily unavailable. Please try again later.',
+            ], 503);
+        }
+    }
+}
