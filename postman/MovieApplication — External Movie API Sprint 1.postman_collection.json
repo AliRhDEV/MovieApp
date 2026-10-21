@@ -1,0 +1,395 @@
+{
+  "info": {
+    "_postman_id": "969e9061-1cdc-44e7-9b97-425d599bc2b1",
+    "name": "MovieApplication — External Movie API Sprint 1",
+    "description": "Tests the Laravel Blade movie routes (HTML) and the upstream TMDB JSON API. Laravel requests assume local test routes are accessible before Ahmad's authentication integration. Never export real TMDB tokens.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58666567",
+    "_collection_link": "https://go.postman.co/collection/58666567-969e9061-1cdc-44e7-9b97-425d599bc2b1?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Laravel web routes (HTML)",
+      "item": [
+        {
+          "name": "Search by title — Inception",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Search results contain Inception', () => pm.expect(pm.response.text()).to.include('Inception'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/movies?mode=search&query=Inception",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "movies"
+              ],
+              "query": [
+                {
+                  "key": "mode",
+                  "value": "search"
+                },
+                {
+                  "key": "query",
+                  "value": "Inception"
+                }
+              ]
+            },
+            "description": "GET /movies returns an HTML Blade page."
+          },
+          "response": []
+        },
+        {
+          "name": "Search — no results",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 (no matches is not an error)', () => pm.response.to.have.status(200));",
+                  "pm.test('Friendly empty state', () => pm.expect(pm.response.text()).to.include('No movies found'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/movies?mode=search&query=xyznotarealmovie123456",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "movies"
+              ],
+              "query": [
+                {
+                  "key": "mode",
+                  "value": "search"
+                },
+                {
+                  "key": "query",
+                  "value": "xyznotarealmovie123456"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Combined filters — Action / 2010 / 7+ / English",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Filtered results page rendered', () => pm.expect(pm.response.text()).to.include('Filtered movies'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/movies?mode=discover&genre=28&year=2010&rating=7&language=en&sort=popularity.desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "movies"
+              ],
+              "query": [
+                {
+                  "key": "mode",
+                  "value": "discover"
+                },
+                {
+                  "key": "genre",
+                  "value": "28"
+                },
+                {
+                  "key": "year",
+                  "value": "2010"
+                },
+                {
+                  "key": "rating",
+                  "value": "7"
+                },
+                {
+                  "key": "language",
+                  "value": "en"
+                },
+                {
+                  "key": "sort",
+                  "value": "popularity.desc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Movie details — Inception",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Details contain Inception', () => pm.expect(pm.response.text()).to.include('Inception'));",
+                  "pm.test('Cast section exists', () => pm.expect(pm.response.text()).to.include('Cast'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/movies/27205",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "movies",
+                "27205"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Missing movie ID — friendly 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Friendly movie-not-found message', () => pm.expect(pm.response.text()).to.include('could not be found'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/movies/999999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "movies",
+                "999999999"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "TMDB upstream API (JSON)",
+      "item": [
+        {
+          "name": "TMDB title search",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('TMDB returned movie results', () => { const d = pm.response.json(); pm.expect(d.results).to.be.an('array'); pm.expect(d.results.some(m => m.title === 'Inception')).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tmdbToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://api.themoviedb.org/3/search/movie?query=Inception",
+              "protocol": "https",
+              "host": [
+                "api",
+                "themoviedb",
+                "org"
+              ],
+              "path": [
+                "3",
+                "search",
+                "movie"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "Inception"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TMDB combined discover",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('TMDB returned a results array', () => pm.expect(pm.response.json().results).to.be.an('array'));",
+                  "pm.test('All returned movies match genre, language and rating', () => { pm.response.json().results.forEach(m => { pm.expect(m.genre_ids).to.include(28); pm.expect(m.original_language).to.eql('en'); pm.expect(m.vote_average).to.be.at.least(7); }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tmdbToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://api.themoviedb.org/3/discover/movie?with_genres=28&primary_release_year=2010&vote_average.gte=7&with_original_language=en&sort_by=popularity.desc",
+              "protocol": "https",
+              "host": [
+                "api",
+                "themoviedb",
+                "org"
+              ],
+              "path": [
+                "3",
+                "discover",
+                "movie"
+              ],
+              "query": [
+                {
+                  "key": "with_genres",
+                  "value": "28"
+                },
+                {
+                  "key": "primary_release_year",
+                  "value": "2010"
+                },
+                {
+                  "key": "vote_average.gte",
+                  "value": "7"
+                },
+                {
+                  "key": "with_original_language",
+                  "value": "en"
+                },
+                {
+                  "key": "sort_by",
+                  "value": "popularity.desc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TMDB movie details + cast",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Inception details and cast returned', () => { const d = pm.response.json(); pm.expect(d.id).to.eql(27205); pm.expect(d.credits.cast).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tmdbToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://api.themoviedb.org/3/movie/27205?append_to_response=credits",
+              "protocol": "https",
+              "host": [
+                "api",
+                "themoviedb",
+                "org"
+              ],
+              "path": [
+                "3",
+                "movie",
+                "27205"
+              ],
+              "query": [
+                {
+                  "key": "append_to_response",
+                  "value": "credits"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "tmdbToken",
+      "secret": true,
+      "description": "Set privately to TMDB API Read Access Token in Postman; do not commit or export a filled-in value."
+    }
+  ]
+}
