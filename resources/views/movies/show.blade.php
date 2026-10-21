@@ -26,6 +26,7 @@
 </head>
 <body>
 <div class="container">
+    @include('partials.account-nav')
     <a class="back" href="{{ route('movies.index') }}">&larr; Back to movies</a>
 
     @if($error)

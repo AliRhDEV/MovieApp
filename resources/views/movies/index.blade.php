@@ -37,6 +37,7 @@
 </head>
 <body>
 <div class="container">
+    @include('partials.account-nav')
     <h1>Movie Search</h1>
 
     <!-- Search titles. Keep separate from movie discovery filters. -->
