@@ -56,3 +56,38 @@ PHP's pdo_sqlite extension must be enabled.
 
 Set TMDB_READ_ACCESS_TOKEN in .env to enable live movie searches
 and movie details. Never commit .env or API tokens.
+
+## Continuous Integration (Azure Pipelines)
+
+Every pull request into `dev` or `main` is built and tested automatically by
+`azure-pipelines.yml`. A pull request can only be completed when its build is green.
+
+### What the pipeline checks
+
+1. `composer install` from `composer.lock`
+2. Laravel Pint code style (warning only for now)
+3. `php artisan test` (PHPUnit, in-memory SQLite, no real TMDB calls)
+4. `php artisan migrate:fresh --seed` on an empty SQLite database
+
+### Run the same checks locally (Git Bash)
+
+```bash
+composer install
+cp .env.example .env && php artisan key:generate
+php artisan test
+./vendor/bin/pint --test      # add --dirty to only check changed files; run ./vendor/bin/pint to fix
+```
+
+Do not run `migrate:fresh` against your own working database. It wipes all tables.
+
+### When the build fails
+
+1. Open the pull request, then the failed **build validation** check, then the failed step.
+2. **Tests** tab: shows which test failed and why. Download the `laravel-logs` artifact for stack traces.
+3. Fix locally, commit and push to the same branch. The build re-runs by itself.
+
+### Rules for tests
+
+- Tests must not call the real TMDB API. Use `Http::fake()`.
+- Tests must not need a `.env` secret (the CI has no `TMDB_READ_ACCESS_TOKEN`).
+- New features should ship with at least one feature test.

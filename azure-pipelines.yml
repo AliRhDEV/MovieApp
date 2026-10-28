@@ -1,0 +1,87 @@
+# Continuous integration for the Movies Web App (Laravel 12, PHP 8.2+).
+#
+# This file runs the automated checks on every push to `dev` or `main`.
+# Pull requests into `dev` / `main` are built through a branch policy
+# (Repos > Branches > ... > Branch policies > Build validation), because
+# Azure Repos Git ignores the YAML `pr:` trigger. That is why `pr` is "none".
+#
+# Steps: install dependencies -> prepare .env -> style check (warning only)
+#        -> PHPUnit tests -> migration + seeder smoke test.
+# No secrets are needed: the tests use an in-memory SQLite database
+# (see phpunit.xml) and must never call the real TMDB API (use Http::fake()).
+
+trigger:
+  branches:
+    include:
+      - dev
+      - main
+
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  COMPOSER_CACHE_DIR: $(Pipeline.Workspace)/.composer-cache
+
+steps:
+  - checkout: self
+    fetchDepth: 1
+    displayName: Check out source
+
+  - task: Cache@2
+    displayName: Restore Composer cache
+    inputs:
+      key: 'composer | "$(Agent.OS)" | composer.lock'
+      restoreKeys: |
+        composer | "$(Agent.OS)"
+      path: $(COMPOSER_CACHE_DIR)
+
+  - script: |
+      php --version
+      composer --version
+      if ! php -m | grep -qix pdo_sqlite; then
+        echo "##vso[task.logissue type=error]The pdo_sqlite PHP extension is missing on this agent."
+        exit 1
+      fi
+    displayName: Check PHP toolchain
+
+  - script: composer validate --no-check-publish
+    displayName: Validate composer.json
+
+  - script: composer install --prefer-dist --no-progress --no-interaction
+    displayName: Install PHP dependencies
+
+  - script: |
+      cp .env.example .env
+      php artisan key:generate --ansi
+      touch database/database.sqlite
+    displayName: Prepare environment
+
+  - script: ./vendor/bin/pint --test
+    displayName: Code style check (Laravel Pint)
+    continueOnError: true   # reports a warning; change to false once the code base is clean
+
+  - script: |
+      mkdir -p build
+      php artisan test --log-junit build/phpunit-results.xml
+    displayName: Run PHPUnit tests
+
+  - script: php artisan migrate:fresh --seed --force
+    displayName: Migrations and seeders smoke test
+
+  - task: PublishTestResults@2
+    displayName: Publish test results
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: JUnit
+      testResultsFiles: build/phpunit-results.xml
+      testRunTitle: PHPUnit ($(Build.SourceBranchName))
+      failTaskOnFailedTests: true
+
+  - task: PublishPipelineArtifact@1
+    displayName: Publish Laravel log (on failure)
+    condition: failed()
+    inputs:
+      targetPath: storage/logs
+      artifact: laravel-logs
