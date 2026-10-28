@@ -15,7 +15,10 @@ class Review extends Model
 
     protected function casts(): array
     {
-        return ['rating' => 'integer'];
+        return [
+            'rating' => 'integer',
+            'moderated_at' => 'datetime',
+        ];
     }
 
     public function user(): BelongsTo
@@ -26,5 +29,10 @@ class Review extends Model
     public function movie(): BelongsTo
     {
         return $this->belongsTo(Movie::class);
+    }
+
+    public function moderator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'moderated_by');
     }
 }

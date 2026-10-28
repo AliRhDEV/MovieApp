@@ -17,6 +17,8 @@ class ReviewFactory extends Factory
             'movie_id' => Movie::factory(),
             'rating' => fake()->numberBetween(1, 5),
             'body' => fake()->paragraph(),
+            'moderation_status' => 'visible',
+            'sentiment' => null,
         ];
     }
 }

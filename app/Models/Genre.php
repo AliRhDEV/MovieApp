@@ -16,4 +16,9 @@ class Genre extends Model
     {
         return $this->belongsToMany(Movie::class, 'movie_genre');
     }
+
+    public function preferredByUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'user_genre_preferences');
+    }
 }
