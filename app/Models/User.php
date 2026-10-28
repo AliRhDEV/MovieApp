@@ -19,6 +19,10 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'bio',
+        'avatar_path',
+        'is_profile_public',
+        'show_activity',
     ];
 
     protected $hidden = [
@@ -31,6 +35,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_profile_public' => 'boolean',
+            'show_activity' => 'boolean',
         ];
     }
 
@@ -49,6 +55,11 @@ class User extends Authenticatable
         return $this->hasMany(Review::class);
     }
 
+    public function moderatedReviews(): HasMany
+    {
+        return $this->hasMany(Review::class, 'moderated_by');
+    }
+
     public function watchlistItems(): HasMany
     {
         return $this->hasMany(WatchlistItem::class);
@@ -65,5 +76,65 @@ class User extends Authenticatable
             Movie::class,
             'watchlist_items'
         )->withTimestamps();
+    }
+
+    public function socialAccounts(): HasMany
+    {
+        return $this->hasMany(SocialAccount::class);
+    }
+
+    public function favoriteGenres(): BelongsToMany
+    {
+        return $this->belongsToMany(Genre::class, 'user_genre_preferences');
+    }
+
+    public function favoritePeople(): BelongsToMany
+    {
+        return $this->belongsToMany(Person::class, 'user_person_preferences');
+    }
+
+    public function movieLists(): HasMany
+    {
+        return $this->hasMany(MovieList::class);
+    }
+
+    public function following(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'user_follows', 'follower_id', 'following_id')->withTimestamps();
+    }
+
+    public function followers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'user_follows', 'following_id', 'follower_id')->withTimestamps();
+    }
+
+    public function hostedMovieNights(): HasMany
+    {
+        return $this->hasMany(MovieNight::class, 'host_user_id');
+    }
+
+    public function movieNightParticipations(): HasMany
+    {
+        return $this->hasMany(MovieNightParticipant::class);
+    }
+
+    public function proposedMovieNightCandidates(): HasMany
+    {
+        return $this->hasMany(MovieNightCandidate::class, 'proposed_by');
+    }
+
+    public function discussionRooms(): HasMany
+    {
+        return $this->hasMany(DiscussionRoom::class, 'created_by');
+    }
+
+    public function discussionMessages(): HasMany
+    {
+        return $this->hasMany(DiscussionMessage::class);
+    }
+
+    public function calendarSyncEvents(): HasMany
+    {
+        return $this->hasMany(CalendarSyncEvent::class);
     }
 }

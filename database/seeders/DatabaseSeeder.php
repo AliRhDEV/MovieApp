@@ -73,5 +73,7 @@ class DatabaseSeeder extends Seeder
                 WatchHistory::factory()->for($user, 'user')->for($movie, 'movie')->create();
             }
         }
+
+        $this->call(ExpandedDemoSeeder::class);
     }
 }
