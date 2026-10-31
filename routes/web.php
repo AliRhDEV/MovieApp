@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MovieController;
+use App\Http\Controllers\WatchlistController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -34,6 +35,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/movies/{id}', [MovieController::class, 'show'])
         ->whereNumber('id')
         ->name('movies.show');
+
+    Route::get('/watchlist', [WatchlistController::class, 'index'])
+        ->name('watchlist.index');
+
+    Route::delete('/watchlist/{item}', [WatchlistController::class, 'destroy'])
+        ->whereNumber('item')
+        ->name('watchlist.destroy');
+
+    Route::post('/watchlist/{item}/watched', [WatchlistController::class, 'watched'])
+        ->whereNumber('item')
+        ->name('watchlist.watched');
 
     Route::view('/admin/dashboard', 'admin.dashboard')
         ->middleware('admin')

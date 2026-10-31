@@ -8,6 +8,10 @@
         Movies
     </a>
 
+    <a href="{{ route('watchlist.index') }}" style="color:#fca5a5;">
+        Watchlist
+    </a>
+
     @if(auth()->user()->isAdmin())
         <a href="{{ route('admin.dashboard') }}" style="color:#fca5a5;">
             Admin dashboard
