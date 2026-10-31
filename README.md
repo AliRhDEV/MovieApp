@@ -1,3 +1,5 @@
+# Movie Discovery Web Application
+
 ## Authentication and Roles
 
 Authentication uses Laravel sessions and Blade forms.
@@ -15,39 +17,75 @@ Authentication uses Laravel sessions and Blade forms.
 - Logout clears the session and redirects to /login.
 - Login and registration POST routes allow six submissions per minute per IP.
 
-### Local Demo Admin
+## Sprint 2 Database
 
-The database seeder creates this account in local and testing environments:
+The Sprint 2 migration adds review likes, database notifications, a blocked-user
+flag, social login fields, review visibility, and a watched date for watchlist
+items. Models contain the matching relationships. The existing unique rules
+prevent duplicate reviews, watchlist entries, list items, follows and likes.
 
-- Email: demo-admin@example.test
-- Password: password
+The project uses `user_follows` for follows and `movie_list_items` for list
+entries. These names differ from the shorter names in the Sprint 2 backlog.
 
-These credentials are for local testing only.
+S2-03 was verified on the working project: the migration completed and both
+schema tests passed with 18 assertions.
+
+### Demo Data
+
+On a fresh local database, the seeder creates 10 accounts (one admin, eight
+regular users and one blocked user), 20 movies with real TMDB IDs, reviews,
+watchlists, public and private lists, follows, likes and other sample data.
+
+- Regular user: `demo-user-01@example.test` / `password`
+- Admin: `demo-admin@example.test` / `password`
+- Blocked account: `demo-blocked@example.test` / `password`
+
+These passwords are for local testing only. The blocked flag is demo data;
+blocking sign-in still requires an application check of `is_blocked`.
+
+The `Sprint2DemoSeeder` can be run again without duplicating its demo records.
+An existing database may have more than 10 users or 20 movies because its old
+records are preserved.
 
 ### Database Setup
 
-Configure the MySQL connection in .env and create the movie_discovery database.
+Create the `movie_discovery` database in MySQL Workbench. Copy `.env.example`
+to `.env`, set `DB_CONNECTION=mysql` and your MySQL connection details, then
+generate the application key. Keep `.env` and database passwords out of Git.
 
-For a new, empty database, run:
+Install dependencies and set up a new, empty database:
 
+    composer install
+    php artisan key:generate
     php artisan migrate --seed
 
-The demo seeder is intended to run once on a fresh database.
+For an existing database that already has the S2-03 migration, add only the
+missing demo data:
+
+    php artisan db:seed --class=Sprint2DemoSeeder
+
+Do not run `migrate:fresh` on your working database. It deletes its tables and
+data. The S2-04 seeder adds records without resetting the database.
+
+To check the seed data in MySQL Workbench, run `docs/verify-sprint2-seed.sql`.
 
 ### Run Locally
 
-    composer install
     php artisan serve
 
-For a fresh setup, copy .env.example to .env, configure the database,
-and run php artisan key:generate before starting the application.
+Start the server from the project folder after completing database setup.
 
 ### Tests
 
     php artisan test
+    php artisan test --filter=Sprint2SchemaTest
+    php artisan test --filter=Sprint2DemoSeederTest
 
-Authentication has 17 feature tests. The complete suite currently passes
-19 tests with 83 assertions.
+The schema test checks new fields, relationships and duplicate protection. The
+demo seeder test checks a fresh database and a second seed run.
+
+S2-04 still needs its test and MySQL seed results checked on the working project
+before marking that task complete.
 
 Tests use an in-memory SQLite database configured in phpunit.xml.
 PHP's pdo_sqlite extension must be enabled.
@@ -73,12 +111,12 @@ Every pull request into `dev` or `main` is built and tested automatically by
 
 ```bash
 composer install
-cp .env.example .env && php artisan key:generate
 php artisan test
-./vendor/bin/pint --test      # add --dirty to only check changed files; run ./vendor/bin/pint to fix
+./vendor/bin/pint --test
 ```
 
-Do not run `migrate:fresh` against your own working database. It wipes all tables.
+Run the fresh migration check only against a separate empty test database. It
+wipes all tables in the selected database.
 
 ### When the build fails
 
