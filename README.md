@@ -27,6 +27,15 @@ prevent duplicate reviews, watchlist entries, list items, follows and likes.
 The project uses `user_follows` for follows and `movie_list_items` for list
 entries. These names differ from the shorter names in the Sprint 2 backlog.
 
+### Sprint 2 ERD
+
+![Sprint 2 database ERD](docs/erd-sprint2.png)
+
+The image shows the 25 application tables and their relationships. Its editable
+relationship source and notes are in `docs/erd-sprint2.md`. Repeated boxes in
+the image refer to the same table; notification recipients use a polymorphic
+association rather than a database foreign key.
+
 S2-03 was verified on the working project: the migration completed and both
 schema tests passed with 18 assertions.
 
@@ -84,8 +93,9 @@ Start the server from the project folder after completing database setup.
 The schema test checks new fields, relationships and duplicate protection. The
 demo seeder test checks a fresh database and a second seed run.
 
-S2-04 still needs its test and MySQL seed results checked on the working project
-before marking that task complete.
+S2-04 was verified on the working project: both seeder tests passed with 35
+assertions, the MySQL seed completed, and the Workbench query showed one blocked
+user, 20 real TMDB movie IDs, and records in the related tables.
 
 Tests use an in-memory SQLite database configured in phpunit.xml.
 PHP's pdo_sqlite extension must be enabled.

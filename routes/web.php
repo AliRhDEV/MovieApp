@@ -5,6 +5,8 @@ use App\Http\Controllers\MovieController;
 use App\Http\Controllers\UserProfileController; // ADDED
 use App\Http\Controllers\WatchlistController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\WatchHistoryController;
+use App\Http\Controllers\FollowController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -52,11 +54,24 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('user')
         ->name('users.show');
 
-    Route::prefix('admin')
+        Route::prefix('admin')
         ->name('admin.')
         ->middleware('admin')
         ->group(function () {
             Route::view('/dashboard', 'admin.dashboard')
                 ->name('dashboard');
         });
+
+    Route::get('/history', [WatchHistoryController::class, 'index'])
+        ->name('history.index');
+
+    Route::post('/users/{user}/follow', [FollowController::class, 'store'])
+        ->whereNumber('user')
+        ->middleware('throttle:30,1')
+        ->name('users.follow');
+
+    Route::delete('/users/{user}/follow', [FollowController::class, 'destroy'])
+        ->whereNumber('user')
+        ->middleware('throttle:30,1')
+        ->name('users.unfollow');
 });
