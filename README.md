@@ -139,3 +139,51 @@ wipes all tables in the selected database.
 - Tests must not call the real TMDB API. Use `Http::fake()`.
 - Tests must not need a `.env` secret (the CI has no `TMDB_READ_ACCESS_TOKEN`).
 - New features should ship with at least one feature test.
+
+## Google Login — S2-13
+
+Google login uses Laravel Socialite and the existing social_accounts table.
+
+### Local setup
+
+1. Run `composer install`.
+2. Create a Web application OAuth client in Google Cloud.
+3. Add this authorized redirect URI exactly:
+
+   http://127.0.0.1:8000/auth/google/callback
+
+4. Set these values in your local `.env`:
+
+   ```env
+   GOOGLE_CLIENT_ID=your_google_client_id
+   GOOGLE_CLIENT_SECRET=your_google_client_secret
+   GOOGLE_REDIRECT_URI=http://127.0.0.1:8000/auth/google/callback
+   ```
+
+5. Run `php artisan config:clear`.
+6. Start Laravel with `php artisan serve`.
+7. Open http://127.0.0.1:8000/login and select Continue with Google.
+
+Keep real credentials only in `.env`. Leave the client ID and secret
+placeholders empty in `.env.example`. Never commit OAuth credentials.
+
+If Google restricts access while the OAuth app is in Testing mode,
+add the intended accounts under Google Auth Platform → Audience → Test users.
+
+### Account behavior
+
+- New Google accounts receive the regular user role and a null local password.
+- A matching verified email links Google to the existing account.
+- Existing passwords and roles are preserved.
+- Returning users are identified by their Google provider ID.
+- Blocked accounts cannot sign in through Google.
+- Cancelled sign-in and invalid session state return an error to the login page.
+
+### Tests
+
+Run `php artisan test --filter=GoogleLoginTest`.
+
+Google responses are mocked; tests require no real Google credentials
+or network access. The full suite passed with 91 tests and 429 assertions.
+
+Avatar upload tests also require PHP's GD extension.

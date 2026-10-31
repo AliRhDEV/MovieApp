@@ -30,6 +30,15 @@
         <button type="submit">Log in</button>
     </form>
 
+    <p style="text-align:center;">
+        <a
+            href="{{ route('auth.google') }}"
+            style="display:block; padding:12px; border:1px solid #9ca3af; border-radius:6px; text-decoration:none; text-align:center;"
+        >
+            Continue with Google
+        </a>
+    </p>
+
     <p>
         New here?
         <a href="{{ route('register') }}">Create an account</a>
