@@ -43,7 +43,18 @@
     @endif
 
     <div class="header">
-        <div class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($profileUser->name, 0, 1)) }}</div>
+        @if (! $isRestricted && $profileUser->avatar_path)
+            <img
+                class="avatar"
+                src="{{ asset('storage/'.$profileUser->avatar_path) }}"
+                alt="{{ $profileUser->name }}'s avatar"
+                style="object-fit:cover;"
+            >
+        @else
+            <div class="avatar" aria-hidden="true">
+                {{ mb_strtoupper(mb_substr($profileUser->name, 0, 1)) }}
+            </div>
+        @endif
         <div>
             <h1>{{ $profileUser->name }}</h1>
 
@@ -74,7 +85,13 @@
     </div>
 
     @if($isOwner)
-        <p class="note">This is how other members see your profile.</p>
+        <p class="note">
+            This is how other members see your profile.
+
+            <a href="{{ route('profile.edit') }}" style="color:#fca5a5;">
+                Edit my profile
+            </a>
+        </p>
     @endif
 
     @if($isRestricted)

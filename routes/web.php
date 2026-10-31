@@ -50,6 +50,12 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('item')
         ->name('watchlist.watched');
 
+    Route::get('/profile/edit', [UserProfileController::class, 'edit'])
+        ->name('profile.edit');
+
+    Route::patch('/profile', [UserProfileController::class, 'update'])
+        ->name('profile.update');
+
     Route::get('/users/{user}', [UserProfileController::class, 'show']) // ADDED
         ->whereNumber('user')
         ->name('users.show');
