@@ -22,6 +22,9 @@ class UserProfileController extends Controller
         // "Activity" means reviews and public lists; the owner and admins always see it.
         $showActivity = ! $isRestricted && ($user->show_activity || $canSeeEverything);
 
+        $isFollowing = ! $isOwner
+            && $viewer->following()->where('users.id', $user->id)->exists();
+
         $reviews = collect();
         $lists = collect();
 
@@ -30,8 +33,9 @@ class UserProfileController extends Controller
         }
 
         if ($showActivity) {
+            // Reviews hidden by a moderator (is_hidden) never appear on a profile.
             $reviews = $user->reviews()
-                ->where('moderation_status', 'visible')
+                ->where('is_hidden', false)
                 ->with('movie')
                 ->latest()
                 ->limit(10)
@@ -48,6 +52,7 @@ class UserProfileController extends Controller
         return view('users.show', [
             'profileUser' => $user,
             'isOwner' => $isOwner,
+            'isFollowing' => $isFollowing,
             'isRestricted' => $isRestricted,
             'showActivity' => $showActivity,
             'reviews' => $reviews,

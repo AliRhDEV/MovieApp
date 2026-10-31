@@ -15,6 +15,11 @@
         .counts { display: flex; gap: 20px; color: #9ca3af; font-size: 14px; }
         .counts strong { color: #f9fafb; }
         .note { background: #1f2937; padding: 16px; border-radius: 8px; margin-bottom: 20px; color: #d1d5db; }
+        .note.success { color: #bbf7d0; }
+        .note.error { color: #fecaca; }
+        .follow-form { margin: 12px 0 0; }
+        .follow-button { padding: 9px 18px; border: 0; border-radius: 6px; background: #dc2626; color: white; cursor: pointer; font-size: 14px; }
+        .follow-button.following { background: #4b5563; }
         h2 { margin: 32px 0 12px; font-size: 22px; }
         .card { background: #1f2937; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
         .card h3 { margin: 0 0 6px; font-size: 18px; }
@@ -28,6 +33,14 @@
 <body>
 <div class="container">
     @include('partials.account-nav')
+
+    @if(session('status'))
+        <p class="note success" role="status">{{ session('status') }}</p>
+    @endif
+
+    @if(session('error'))
+        <p class="note error" role="alert">{{ session('error') }}</p>
+    @endif
 
     <div class="header">
         <div class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($profileUser->name, 0, 1)) }}</div>
@@ -43,6 +56,19 @@
                     <span><strong>{{ $profileUser->followers_count }}</strong> followers</span>
                     <span><strong>{{ $profileUser->following_count }}</strong> following</span>
                 </div>
+            @endunless
+
+            @unless($isOwner)
+                <form class="follow-form" method="POST"
+                      action="{{ $isFollowing ? route('users.unfollow', ['user' => $profileUser->id]) : route('users.follow', ['user' => $profileUser->id]) }}">
+                    @csrf
+                    @if($isFollowing)
+                        @method('DELETE')
+                    @endif
+                    <button type="submit" class="follow-button {{ $isFollowing ? 'following' : '' }}">
+                        {{ $isFollowing ? 'Unfollow' : 'Follow' }}
+                    </button>
+                </form>
             @endunless
         </div>
     </div>
