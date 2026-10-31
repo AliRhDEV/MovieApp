@@ -54,14 +54,18 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('user')
         ->name('users.show');
 
-    Route::view('/admin/dashboard', 'admin.dashboard')
+        Route::prefix('admin')
+        ->name('admin.')
         ->middleware('admin')
-        ->name('admin.dashboard');
-    
-    Route::get('/history', [WatchHistoryController::class, 'index'])
-    ->name('history.index');
+        ->group(function () {
+            Route::view('/dashboard', 'admin.dashboard')
+                ->name('dashboard');
+        });
 
-        Route::post('/users/{user}/follow', [FollowController::class, 'store'])
+    Route::get('/history', [WatchHistoryController::class, 'index'])
+        ->name('history.index');
+
+    Route::post('/users/{user}/follow', [FollowController::class, 'store'])
         ->whereNumber('user')
         ->middleware('throttle:30,1')
         ->name('users.follow');
@@ -70,5 +74,4 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('user')
         ->middleware('throttle:30,1')
         ->name('users.unfollow');
-        
 });
