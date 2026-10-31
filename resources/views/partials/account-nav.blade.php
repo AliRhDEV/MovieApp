@@ -11,6 +11,10 @@
     <a href="{{ route('watchlist.index') }}" style="color:#fca5a5;">
         Watchlist
     </a>
+    
+    <a href="{{ route('users.show', ['user' => auth()->id()]) }}" style="color:#fca5a5;">
+        My profile
+    </a>
 
     @if(auth()->user()->isAdmin())
         <a href="{{ route('admin.dashboard') }}" style="color:#fca5a5;">

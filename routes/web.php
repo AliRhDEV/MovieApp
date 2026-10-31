@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MovieController;
+use App\Http\Controllers\UserProfileController; // ADDED
 use App\Http\Controllers\WatchlistController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,6 +47,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/watchlist/{item}/watched', [WatchlistController::class, 'watched'])
         ->whereNumber('item')
         ->name('watchlist.watched');
+
+    Route::get('/users/{user}', [UserProfileController::class, 'show']) // ADDED
+        ->whereNumber('user')
+        ->name('users.show');
 
     Route::view('/admin/dashboard', 'admin.dashboard')
         ->middleware('admin')
