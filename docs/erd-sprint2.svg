@@ -1,0 +1,294 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="6600" height="3500" viewBox="0 0 6600 3500">
+<defs><marker id="arrow" markerWidth="11" markerHeight="8" refX="10" refY="4" orient="auto"><path d="M0 0 L11 4 L0 8 Z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="3300" y="69" text-anchor="middle" font-size="52" font-family="DejaVu Sans" font-weight="700" fill="#172b4d">Sprint 2 movie platform database ERD</text>
+<text x="3300" y="3430" text-anchor="middle" font-size="24" font-family="DejaVu Sans" fill="#52627b">Arrow: referenced row (one) → row with foreign key (many). Repeated users / movies / movie_nights boxes refer to the same table.</text>
+<rect x="50" y="110" width="3200" height="1560" rx="28" fill="#fff" stroke="#d7e0eb" stroke-width="3"/>
+<text x="125" y="200" font-size="39" font-family="DejaVu Sans" font-weight="700" fill="#2553a6">A  Accounts, movie discovery and preferences</text>
+<text x="125" y="242" font-size="22" font-family="DejaVu Sans" fill="#5b6b80">Tables shown in this section: 10  ·  Key fields and constraints</text>
+<path d="M 410 400 V 325 H 1030 V 396" fill="none" stroke="#2553a6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 1030 400 V 305 H 1650 V 396" fill="none" stroke="#2553a6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 1030 400 V 285 H 2270 V 396" fill="none" stroke="#2553a6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 2890 400 V 265 H 2270 V 396" fill="none" stroke="#2553a6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 1030 720 V 889 H 410 V 1006" fill="none" stroke="#2553a6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 1030 1010 V 915 H 410 V 1006" fill="none" stroke="#2553a6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 1030 1010 V 895 H 1650 V 1006" fill="none" stroke="#2553a6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 2270 1010 V 875 H 1650 V 1006" fill="none" stroke="#2553a6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 2270 1010 V 935 H 2890 V 1006" fill="none" stroke="#2553a6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 2890 720 V 889 H 2890 V 1006" fill="none" stroke="#2553a6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<rect x="125" y="400" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="125" y="400" width="570" height="55" rx="14" fill="#2553a6"/>
+<rect x="125" y="442" width="570" height="13" fill="#2553a6"/>
+<text x="145" y="439" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">roles</text>
+<text x="147" y="491" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK</text>
+<text x="147" y="525" font-size="21" fill="#27394f" font-family="DejaVu Sans">name  UNIQUE</text>
+<text x="147" y="559" font-size="21" fill="#27394f" font-family="DejaVu Sans">created_at, updated_at</text>
+<rect x="745" y="400" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="745" y="400" width="570" height="55" rx="14" fill="#2553a6"/>
+<rect x="745" y="442" width="570" height="13" fill="#2553a6"/>
+<text x="765" y="439" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">users</text>
+<text x="767" y="491" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK  |  role_id  FK, NULL</text>
+<text x="767" y="525" font-size="21" fill="#27394f" font-family="DejaVu Sans">name, email  UNIQUE</text>
+<text x="767" y="559" font-size="21" fill="#27394f" font-family="DejaVu Sans">password  NULL  |  bio, avatar_path</text>
+<text x="767" y="593" font-size="21" fill="#27394f" font-family="DejaVu Sans">avatar, is_blocked</text>
+<text x="767" y="627" font-size="21" fill="#27394f" font-family="DejaVu Sans">provider + provider_id  UNIQUE</text>
+<text x="767" y="661" font-size="21" fill="#27394f" font-family="DejaVu Sans">is_profile_public, show_activity</text>
+<rect x="1365" y="400" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="1365" y="400" width="570" height="55" rx="14" fill="#2553a6"/>
+<rect x="1365" y="442" width="570" height="13" fill="#2553a6"/>
+<text x="1385" y="439" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">social_accounts</text>
+<text x="1387" y="491" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK  |  user_id  FK</text>
+<text x="1387" y="525" font-size="21" fill="#27394f" font-family="DejaVu Sans">provider, provider_user_id</text>
+<text x="1387" y="559" font-size="21" fill="#27394f" font-family="DejaVu Sans">UNIQUE (provider, provider_user_id)</text>
+<text x="1387" y="593" font-size="21" fill="#27394f" font-family="DejaVu Sans">UNIQUE (user_id, provider)</text>
+<rect x="1985" y="400" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="1985" y="400" width="570" height="55" rx="14" fill="#2553a6"/>
+<rect x="1985" y="442" width="570" height="13" fill="#2553a6"/>
+<text x="2005" y="439" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">user_genre_preferences</text>
+<text x="2007" y="491" font-size="21" fill="#27394f" font-family="DejaVu Sans">user_id  PK, FK</text>
+<text x="2007" y="525" font-size="21" fill="#27394f" font-family="DejaVu Sans">genre_id  PK, FK</text>
+<rect x="2605" y="400" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="2605" y="400" width="570" height="55" rx="14" fill="#2553a6"/>
+<rect x="2605" y="442" width="570" height="13" fill="#2553a6"/>
+<text x="2625" y="439" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">genres</text>
+<text x="2627" y="491" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK  |  tmdb_id  UNIQUE</text>
+<text x="2627" y="525" font-size="21" fill="#27394f" font-family="DejaVu Sans">name</text>
+<rect x="125" y="1010" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="125" y="1010" width="570" height="55" rx="14" fill="#2553a6"/>
+<rect x="125" y="1052" width="570" height="13" fill="#2553a6"/>
+<text x="145" y="1049" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">user_person_preferences</text>
+<text x="147" y="1101" font-size="21" fill="#27394f" font-family="DejaVu Sans">user_id  PK, FK</text>
+<text x="147" y="1135" font-size="21" fill="#27394f" font-family="DejaVu Sans">person_id  PK, FK</text>
+<rect x="745" y="1010" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="745" y="1010" width="570" height="55" rx="14" fill="#2553a6"/>
+<rect x="745" y="1052" width="570" height="13" fill="#2553a6"/>
+<text x="765" y="1049" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">people</text>
+<text x="767" y="1101" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK  |  tmdb_id  UNIQUE, NULL</text>
+<text x="767" y="1135" font-size="21" fill="#27394f" font-family="DejaVu Sans">name, profile_path</text>
+<rect x="1365" y="1010" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="1365" y="1010" width="570" height="55" rx="14" fill="#2553a6"/>
+<rect x="1365" y="1052" width="570" height="13" fill="#2553a6"/>
+<text x="1385" y="1049" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">movie_credits</text>
+<text x="1387" y="1101" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK  |  movie_id  FK</text>
+<text x="1387" y="1135" font-size="21" fill="#27394f" font-family="DejaVu Sans">person_id  FK  |  credit_type</text>
+<text x="1387" y="1169" font-size="21" fill="#27394f" font-family="DejaVu Sans">character_name, cast_order</text>
+<text x="1387" y="1203" font-size="21" fill="#27394f" font-family="DejaVu Sans">tmdb_credit_id  UNIQUE, NULL</text>
+<rect x="1985" y="1010" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="1985" y="1010" width="570" height="55" rx="14" fill="#2553a6"/>
+<rect x="1985" y="1052" width="570" height="13" fill="#2553a6"/>
+<text x="2005" y="1049" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">movies</text>
+<text x="2007" y="1101" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK  |  tmdb_id  UNIQUE</text>
+<text x="2007" y="1135" font-size="21" fill="#27394f" font-family="DejaVu Sans">title, overview, release_date</text>
+<text x="2007" y="1169" font-size="21" fill="#27394f" font-family="DejaVu Sans">runtime, poster_path</text>
+<text x="2007" y="1203" font-size="21" fill="#27394f" font-family="DejaVu Sans">backdrop_path, trailer_url</text>
+<text x="2007" y="1237" font-size="21" fill="#27394f" font-family="DejaVu Sans">tmdb_vote_average / count / popularity</text>
+<rect x="2605" y="1010" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="2605" y="1010" width="570" height="55" rx="14" fill="#2553a6"/>
+<rect x="2605" y="1052" width="570" height="13" fill="#2553a6"/>
+<text x="2625" y="1049" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">movie_genre</text>
+<text x="2627" y="1101" font-size="21" fill="#27394f" font-family="DejaVu Sans">movie_id  PK, FK</text>
+<text x="2627" y="1135" font-size="21" fill="#27394f" font-family="DejaVu Sans">genre_id  PK, FK</text>
+
+<rect x="3350" y="110" width="3200" height="1560" rx="28" fill="#fff" stroke="#d7e0eb" stroke-width="3"/>
+<text x="3425" y="200" font-size="39" font-family="DejaVu Sans" font-weight="700" fill="#7630b6">B  Reviews, watchlists, lists and follows</text>
+<text x="3425" y="242" font-size="22" font-family="DejaVu Sans" fill="#5b6b80">Tables shown in this section: 10  ·  Key fields and constraints</text>
+<path d="M 3710 400 V 325 H 4950 V 396" fill="none" stroke="#7630b6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 4950 400 V 305 H 5570 V 396" fill="none" stroke="#7630b6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 4330 400 V 285 H 5570 V 396" fill="none" stroke="#7630b6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 3710 400 V 265 H 6190 V 396" fill="none" stroke="#7630b6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 4330 400 V 325 H 6190 V 396" fill="none" stroke="#7630b6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 3710 400 V 305 H 6190 V 396" fill="none" stroke="#7630b6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 3710 720 V 853 H 3710 V 1006" fill="none" stroke="#7630b6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 3710 720 V 865 H 4330 V 1006" fill="none" stroke="#7630b6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 4330 720 V 877 H 4330 V 1006" fill="none" stroke="#7630b6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 3710 720 V 889 H 4950 V 1006" fill="none" stroke="#7630b6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 4330 720 V 841 H 4950 V 1006" fill="none" stroke="#7630b6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 3710 720 V 853 H 5570 V 1006" fill="none" stroke="#7630b6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 6190 720 V 865 H 5570 V 1006" fill="none" stroke="#7630b6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 3710 720 V 877 H 6190 V 1006" fill="none" stroke="#7630b6" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)" stroke-dasharray="14 10"/>
+<rect x="3425" y="400" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="3425" y="400" width="570" height="55" rx="14" fill="#7630b6"/>
+<rect x="3425" y="442" width="570" height="13" fill="#7630b6"/>
+<text x="3445" y="439" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">users</text>
+<text x="3447" y="491" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK</text>
+<text x="3447" y="525" font-size="21" fill="#27394f" font-family="DejaVu Sans">account and profile</text>
+<text x="3447" y="559" font-size="21" fill="#27394f" font-family="DejaVu Sans">repeated from panel A</text>
+<rect x="4045" y="400" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="4045" y="400" width="570" height="55" rx="14" fill="#7630b6"/>
+<rect x="4045" y="442" width="570" height="13" fill="#7630b6"/>
+<text x="4065" y="439" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">movies</text>
+<text x="4067" y="491" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK  |  tmdb_id  UNIQUE</text>
+<text x="4067" y="525" font-size="21" fill="#27394f" font-family="DejaVu Sans">repeated from panel A</text>
+<rect x="4665" y="400" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="4665" y="400" width="570" height="55" rx="14" fill="#7630b6"/>
+<rect x="4665" y="442" width="570" height="13" fill="#7630b6"/>
+<text x="4685" y="439" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">movie_lists</text>
+<text x="4687" y="491" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK  |  user_id  FK</text>
+<text x="4687" y="525" font-size="21" fill="#27394f" font-family="DejaVu Sans">title, description</text>
+<text x="4687" y="559" font-size="21" fill="#27394f" font-family="DejaVu Sans">is_public</text>
+<rect x="5285" y="400" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="5285" y="400" width="570" height="55" rx="14" fill="#7630b6"/>
+<rect x="5285" y="442" width="570" height="13" fill="#7630b6"/>
+<text x="5305" y="439" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">movie_list_items</text>
+<text x="5307" y="491" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK  |  movie_list_id  FK</text>
+<text x="5307" y="525" font-size="21" fill="#27394f" font-family="DejaVu Sans">movie_id  FK</text>
+<text x="5307" y="559" font-size="21" fill="#27394f" font-family="DejaVu Sans">UNIQUE (movie_list_id, movie_id)</text>
+<rect x="5905" y="400" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="5905" y="400" width="570" height="55" rx="14" fill="#7630b6"/>
+<rect x="5905" y="442" width="570" height="13" fill="#7630b6"/>
+<text x="5925" y="439" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">reviews</text>
+<text x="5927" y="491" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK  |  user_id  FK</text>
+<text x="5927" y="525" font-size="21" fill="#27394f" font-family="DejaVu Sans">movie_id  FK  |  moderated_by  FK, NULL</text>
+<text x="5927" y="559" font-size="21" fill="#27394f" font-family="DejaVu Sans">rating, body, sentiment</text>
+<text x="5927" y="593" font-size="21" fill="#27394f" font-family="DejaVu Sans">moderation_status, is_hidden</text>
+<text x="5927" y="627" font-size="21" fill="#27394f" font-family="DejaVu Sans">UNIQUE (user_id, movie_id)</text>
+<rect x="3425" y="1010" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="3425" y="1010" width="570" height="55" rx="14" fill="#7630b6"/>
+<rect x="3425" y="1052" width="570" height="13" fill="#7630b6"/>
+<text x="3445" y="1049" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">user_follows</text>
+<text x="3447" y="1101" font-size="21" fill="#27394f" font-family="DejaVu Sans">follower_id  PK, FK</text>
+<text x="3447" y="1135" font-size="21" fill="#27394f" font-family="DejaVu Sans">following_id  PK, FK</text>
+<text x="3447" y="1169" font-size="21" fill="#27394f" font-family="DejaVu Sans">CHECK follower_id != following_id</text>
+<rect x="4045" y="1010" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="4045" y="1010" width="570" height="55" rx="14" fill="#7630b6"/>
+<rect x="4045" y="1052" width="570" height="13" fill="#7630b6"/>
+<text x="4065" y="1049" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">watchlist_items</text>
+<text x="4067" y="1101" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK  |  user_id  FK</text>
+<text x="4067" y="1135" font-size="21" fill="#27394f" font-family="DejaVu Sans">movie_id  FK  |  watched_at  NULL</text>
+<text x="4067" y="1169" font-size="21" fill="#27394f" font-family="DejaVu Sans">UNIQUE (user_id, movie_id)</text>
+<rect x="4665" y="1010" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="4665" y="1010" width="570" height="55" rx="14" fill="#7630b6"/>
+<rect x="4665" y="1052" width="570" height="13" fill="#7630b6"/>
+<text x="4685" y="1049" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">watch_history</text>
+<text x="4687" y="1101" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK  |  user_id  FK</text>
+<text x="4687" y="1135" font-size="21" fill="#27394f" font-family="DejaVu Sans">movie_id  FK  |  watched_at</text>
+<rect x="5285" y="1010" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#e79821" stroke-width="3"/>
+<rect x="5285" y="1010" width="570" height="55" rx="14" fill="#a85108"/>
+<rect x="5285" y="1052" width="570" height="13" fill="#a85108"/>
+<text x="5305" y="1049" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">review_likes</text>
+<text x="5307" y="1101" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK  |  user_id  FK</text>
+<text x="5307" y="1135" font-size="21" fill="#27394f" font-family="DejaVu Sans">review_id  FK</text>
+<text x="5307" y="1169" font-size="21" fill="#27394f" font-family="DejaVu Sans">UNIQUE (user_id, review_id)</text>
+<rect x="5905" y="1010" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#e79821" stroke-width="3"/>
+<rect x="5905" y="1010" width="570" height="55" rx="14" fill="#a85108"/>
+<rect x="5905" y="1052" width="570" height="13" fill="#a85108"/>
+<text x="5925" y="1049" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">notifications</text>
+<text x="5927" y="1101" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  UUID, PK  |  type</text>
+<text x="5927" y="1135" font-size="21" fill="#27394f" font-family="DejaVu Sans">notifiable_type + notifiable_id</text>
+<text x="5927" y="1169" font-size="21" fill="#27394f" font-family="DejaVu Sans">data, read_at</text>
+<text x="5927" y="1203" font-size="21" fill="#27394f" font-family="DejaVu Sans">polymorphic recipient; no FK</text>
+<text x="3425" y="1625" font-size="20" fill="#5a6576" font-family="DejaVu Sans">Solid arrows = declared foreign keys. Dotted line = polymorphic recipient, indexed but without a foreign key.</text>
+<rect x="50" y="1800" width="3200" height="1560" rx="28" fill="#fff" stroke="#d7e0eb" stroke-width="3"/>
+<text x="125" y="1890" font-size="39" font-family="DejaVu Sans" font-weight="700" fill="#bc5b0c">C  Movie night planner</text>
+<text x="125" y="1932" font-size="22" font-family="DejaVu Sans" fill="#5b6b80">Tables shown in this section: 6  ·  Key fields and constraints</text>
+<path d="M 410 2090 V 2015 H 1650 V 2086" fill="none" stroke="#bc5b0c" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 2890 2090 V 1995 H 1650 V 2086" fill="none" stroke="#bc5b0c" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 1650 2410 V 2555 H 410 V 2696" fill="none" stroke="#bc5b0c" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 410 2410 V 2567 H 410 V 2696" fill="none" stroke="#bc5b0c" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 1650 2410 V 2579 H 2890 V 2696" fill="none" stroke="#bc5b0c" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 2890 2410 V 2531 H 2890 V 2696" fill="none" stroke="#bc5b0c" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 410 2410 V 2543 H 2890 V 2696" fill="none" stroke="#bc5b0c" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 410 2700 V 2565 H 1650 V 2696" fill="none" stroke="#bc5b0c" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 2890 2700 V 2625 H 1650 V 2696" fill="none" stroke="#bc5b0c" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<rect x="125" y="2090" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="125" y="2090" width="570" height="55" rx="14" fill="#bc5b0c"/>
+<rect x="125" y="2132" width="570" height="13" fill="#bc5b0c"/>
+<text x="145" y="2129" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">users</text>
+<text x="147" y="2181" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK</text>
+<text x="147" y="2215" font-size="21" fill="#27394f" font-family="DejaVu Sans">host, invitee and proposer</text>
+<text x="147" y="2249" font-size="21" fill="#27394f" font-family="DejaVu Sans">repeated from panel A</text>
+<rect x="1365" y="2090" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="1365" y="2090" width="570" height="55" rx="14" fill="#bc5b0c"/>
+<rect x="1365" y="2132" width="570" height="13" fill="#bc5b0c"/>
+<text x="1385" y="2129" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">movie_nights</text>
+<text x="1387" y="2181" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK  |  host_user_id  FK</text>
+<text x="1387" y="2215" font-size="21" fill="#27394f" font-family="DejaVu Sans">selected_movie_id  FK, NULL</text>
+<text x="1387" y="2249" font-size="21" fill="#27394f" font-family="DejaVu Sans">title, starts_at, status</text>
+<text x="1387" y="2283" font-size="21" fill="#27394f" font-family="DejaVu Sans">location, meeting_url</text>
+<rect x="2605" y="2090" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="2605" y="2090" width="570" height="55" rx="14" fill="#bc5b0c"/>
+<rect x="2605" y="2132" width="570" height="13" fill="#bc5b0c"/>
+<text x="2625" y="2129" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">movies</text>
+<text x="2627" y="2181" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK</text>
+<text x="2627" y="2215" font-size="21" fill="#27394f" font-family="DejaVu Sans">candidate or selected movie</text>
+<text x="2627" y="2249" font-size="21" fill="#27394f" font-family="DejaVu Sans">repeated from panel A</text>
+<rect x="125" y="2700" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="125" y="2700" width="570" height="55" rx="14" fill="#bc5b0c"/>
+<rect x="125" y="2742" width="570" height="13" fill="#bc5b0c"/>
+<text x="145" y="2739" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">movie_night_participants</text>
+<text x="147" y="2791" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK  |  movie_night_id  FK</text>
+<text x="147" y="2825" font-size="21" fill="#27394f" font-family="DejaVu Sans">user_id  FK  |  response</text>
+<text x="147" y="2859" font-size="21" fill="#27394f" font-family="DejaVu Sans">responded_at</text>
+<text x="147" y="2893" font-size="21" fill="#27394f" font-family="DejaVu Sans">UNIQUE (movie_night_id, user_id)</text>
+<rect x="1365" y="2700" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="1365" y="2700" width="570" height="55" rx="14" fill="#bc5b0c"/>
+<rect x="1365" y="2742" width="570" height="13" fill="#bc5b0c"/>
+<text x="1385" y="2739" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">movie_night_votes</text>
+<text x="1387" y="2791" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK</text>
+<text x="1387" y="2825" font-size="21" fill="#27394f" font-family="DejaVu Sans">movie_night_participant_id  FK</text>
+<text x="1387" y="2859" font-size="21" fill="#27394f" font-family="DejaVu Sans">movie_night_candidate_id  FK</text>
+<text x="1387" y="2893" font-size="21" fill="#27394f" font-family="DejaVu Sans">UNIQUE (movie_night_participant_id)</text>
+<rect x="2605" y="2700" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="2605" y="2700" width="570" height="55" rx="14" fill="#bc5b0c"/>
+<rect x="2605" y="2742" width="570" height="13" fill="#bc5b0c"/>
+<text x="2625" y="2739" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">movie_night_candidates</text>
+<text x="2627" y="2791" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK  |  movie_night_id  FK</text>
+<text x="2627" y="2825" font-size="21" fill="#27394f" font-family="DejaVu Sans">movie_id  FK  |  proposed_by  FK, NULL</text>
+<text x="2627" y="2859" font-size="21" fill="#27394f" font-family="DejaVu Sans">UNIQUE (movie_night_id, movie_id)</text>
+
+<rect x="3350" y="1800" width="3200" height="1560" rx="28" fill="#fff" stroke="#d7e0eb" stroke-width="3"/>
+<text x="3425" y="1890" font-size="39" font-family="DejaVu Sans" font-weight="700" fill="#087e77">D  Discussions and calendar sync</text>
+<text x="3425" y="1932" font-size="22" font-family="DejaVu Sans" fill="#5b6b80">Tables shown in this section: 6  ·  Key fields and constraints</text>
+<path d="M 3710 2090 V 2015 H 4950 V 2086" fill="none" stroke="#087e77" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 6190 2090 V 1995 H 4950 V 2086" fill="none" stroke="#087e77" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 4950 2410 V 2555 H 3710 V 2696" fill="none" stroke="#087e77" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 3710 2410 V 2567 H 3710 V 2696" fill="none" stroke="#087e77" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 3710 2410 V 2579 H 4950 V 2696" fill="none" stroke="#087e77" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 6190 2410 V 2531 H 4950 V 2696" fill="none" stroke="#087e77" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<path d="M 6190 2700 V 2585 H 4950 V 2696" fill="none" stroke="#087e77" stroke-width="3.2" stroke-opacity=".48" marker-end="url(#arrow)"/>
+<rect x="3425" y="2090" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="3425" y="2090" width="570" height="55" rx="14" fill="#087e77"/>
+<rect x="3425" y="2132" width="570" height="13" fill="#087e77"/>
+<text x="3445" y="2129" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">users</text>
+<text x="3447" y="2181" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK</text>
+<text x="3447" y="2215" font-size="21" fill="#27394f" font-family="DejaVu Sans">creator, sender and event owner</text>
+<text x="3447" y="2249" font-size="21" fill="#27394f" font-family="DejaVu Sans">repeated from panel A</text>
+<rect x="4665" y="2090" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="4665" y="2090" width="570" height="55" rx="14" fill="#087e77"/>
+<rect x="4665" y="2132" width="570" height="13" fill="#087e77"/>
+<text x="4685" y="2129" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">discussion_rooms</text>
+<text x="4687" y="2181" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK  |  created_by  FK, NULL</text>
+<text x="4687" y="2215" font-size="21" fill="#27394f" font-family="DejaVu Sans">movie_id  FK, NULL</text>
+<text x="4687" y="2249" font-size="21" fill="#27394f" font-family="DejaVu Sans">name, is_public</text>
+<rect x="5905" y="2090" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="5905" y="2090" width="570" height="55" rx="14" fill="#087e77"/>
+<rect x="5905" y="2132" width="570" height="13" fill="#087e77"/>
+<text x="5925" y="2129" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">movies</text>
+<text x="5927" y="2181" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK</text>
+<text x="5927" y="2215" font-size="21" fill="#27394f" font-family="DejaVu Sans">room topic or release</text>
+<text x="5927" y="2249" font-size="21" fill="#27394f" font-family="DejaVu Sans">repeated from panel A</text>
+<rect x="3425" y="2700" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="3425" y="2700" width="570" height="55" rx="14" fill="#087e77"/>
+<rect x="3425" y="2742" width="570" height="13" fill="#087e77"/>
+<text x="3445" y="2739" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">discussion_messages</text>
+<text x="3447" y="2791" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK  |  discussion_room_id  FK</text>
+<text x="3447" y="2825" font-size="21" fill="#27394f" font-family="DejaVu Sans">user_id  FK  |  body</text>
+<rect x="4665" y="2700" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="4665" y="2700" width="570" height="55" rx="14" fill="#087e77"/>
+<rect x="4665" y="2742" width="570" height="13" fill="#087e77"/>
+<text x="4685" y="2739" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">calendar_sync_events</text>
+<text x="4687" y="2791" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK  |  user_id  FK</text>
+<text x="4687" y="2825" font-size="21" fill="#27394f" font-family="DejaVu Sans">movie_id  FK, NULL</text>
+<text x="4687" y="2859" font-size="21" fill="#27394f" font-family="DejaVu Sans">movie_night_id  FK, NULL</text>
+<text x="4687" y="2893" font-size="21" fill="#27394f" font-family="DejaVu Sans">provider, external_event_id</text>
+<text x="4687" y="2927" font-size="21" fill="#27394f" font-family="DejaVu Sans">starts_at</text>
+<text x="4687" y="2961" font-size="21" fill="#27394f" font-family="DejaVu Sans">UNIQUE (user_id, provider, external_event_id)</text>
+<rect x="5905" y="2700" width="570" height="320" rx="14" fill="#f9fbfd" stroke="#c7d5e5" stroke-width="3"/>
+<rect x="5905" y="2700" width="570" height="55" rx="14" fill="#087e77"/>
+<rect x="5905" y="2742" width="570" height="13" fill="#087e77"/>
+<text x="5925" y="2739" font-size="27" font-weight="700" fill="#fff" font-family="DejaVu Sans">movie_nights</text>
+<text x="5927" y="2791" font-size="21" fill="#27394f" font-family="DejaVu Sans">id  PK</text>
+<text x="5927" y="2825" font-size="21" fill="#27394f" font-family="DejaVu Sans">optional calendar event</text>
+<text x="5927" y="2859" font-size="21" fill="#27394f" font-family="DejaVu Sans">repeated from panel C</text>
+
+</svg>
