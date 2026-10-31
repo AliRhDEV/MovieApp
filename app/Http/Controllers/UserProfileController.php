@@ -5,9 +5,67 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\Rule;
 
 class UserProfileController extends Controller
 {
+    public function edit(Request $request): View
+    {
+        return view('users.edit', [
+            'user' => $request->user(),
+        ]);
+    }
+
+    public function update(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+            'bio' => ['nullable', 'string', 'max:2000'],
+            'avatar' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
+        ]);
+
+        $user->name = $validated['name'];
+        $user->bio = $validated['bio'] ?? null;
+
+        if ($user->email !== $validated['email']) {
+            $user->email = $validated['email'];
+            $user->email_verified_at = null;
+        }
+
+        if ($request->hasFile('avatar')) {
+            $path = $request->file('avatar')->store('avatars', 'public');
+
+            if ($path === false) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'avatar' => 'The avatar could not be uploaded. Please try again.',
+                ]);
+            }
+
+            $user->avatar_path = $path;
+        }
+
+        $user->save();
+
+        return redirect()
+            ->route('profile.edit')
+            ->with('status', 'Your profile has been updated.');
+    }
+
     /** Show a user's public profile, respecting their privacy settings. */
     public function show(Request $request, User $user): View
     {
