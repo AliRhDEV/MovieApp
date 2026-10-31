@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DiscussionMessage extends Model
 {
+    use HasFactory;
+
     protected $fillable = ['discussion_room_id', 'body'];
 
     public function discussionRoom(): BelongsTo

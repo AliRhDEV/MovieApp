@@ -25,12 +25,12 @@ class ExpandedDemoSeeder extends Seeder
 
         $users = User::whereHas('role', fn ($query) => $query->where('name', 'user'))
             ->orderBy('id')->take(3)->get();
-        $movies = Movie::where('title', 'like', 'Demo Movie %')->orderBy('id')->take(3)->get();
-        $genres = Genre::where('name', 'like', 'Demo %')->orderBy('id')->take(2)->get();
+        $movies = Movie::whereIn('tmdb_id', [550, 27205, 157336])->orderBy('tmdb_id')->get();
+        $genres = Genre::whereIn('tmdb_id', [12, 28])->orderBy('tmdb_id')->get();
 
         // The original DatabaseSeeder provides these records on a fresh local setup.
         if ($users->count() < 3 || $movies->count() < 3 || $genres->count() < 2) {
-            $this->command?->warn('Expanded demo data needs three users, three demo movies and two demo genres.');
+            $this->command?->warn('Expanded demo data needs three users, three seeded movies and two genres.');
             return;
         }
 

@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MovieNightCandidate extends Model
 {
+    use HasFactory;
+
     protected $fillable = ['movie_id', 'proposed_by'];
 
     public function movieNight(): BelongsTo
