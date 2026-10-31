@@ -21,8 +21,11 @@ class User extends Authenticatable
         'password',
         'bio',
         'avatar_path',
+        'avatar',
         'is_profile_public',
         'show_activity',
+        'provider',
+        'provider_id',
     ];
 
     protected $hidden = [
@@ -37,6 +40,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_profile_public' => 'boolean',
             'show_activity' => 'boolean',
+            'is_blocked' => 'boolean',
         ];
     }
 
@@ -53,6 +57,11 @@ class User extends Authenticatable
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
+    }
+
+    public function reviewLikes(): HasMany
+    {
+        return $this->hasMany(ReviewLike::class);
     }
 
     public function moderatedReviews(): HasMany
@@ -75,7 +84,7 @@ class User extends Authenticatable
         return $this->belongsToMany(
             Movie::class,
             'watchlist_items'
-        )->withTimestamps();
+        )->withPivot('watched_at')->withTimestamps();
     }
 
     public function socialAccounts(): HasMany
