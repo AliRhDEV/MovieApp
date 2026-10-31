@@ -5,6 +5,7 @@ use App\Http\Controllers\MovieController;
 use App\Http\Controllers\UserProfileController; // ADDED
 use App\Http\Controllers\WatchlistController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\WatchHistoryController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -55,4 +56,8 @@ Route::middleware('auth')->group(function () {
     Route::view('/admin/dashboard', 'admin.dashboard')
         ->middleware('admin')
         ->name('admin.dashboard');
+    
+    Route::get('/history', [WatchHistoryController::class, 'index'])
+    ->name('history.index');
+        
 });

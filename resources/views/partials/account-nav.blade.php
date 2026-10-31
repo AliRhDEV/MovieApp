@@ -15,7 +15,11 @@
     <a href="{{ route('users.show', ['user' => auth()->id()]) }}" style="color:#fca5a5;">
         My profile
     </a>
-
+    
+    <a href="{{ route('history.index') }}" style="color:#fca5a5;">
+        History
+    </a>
+    
     @if(auth()->user()->isAdmin())
         <a href="{{ route('admin.dashboard') }}" style="color:#fca5a5;">
             Admin dashboard
