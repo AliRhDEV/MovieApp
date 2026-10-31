@@ -187,3 +187,45 @@ Google responses are mocked; tests require no real Google credentials
 or network access. The full suite passed with 91 tests and 429 assertions.
 
 Avatar upload tests also require PHP's GD extension.
+
+## GitHub Login — S2-14
+
+GitHub login uses Laravel Socialite and the existing social_accounts table.
+
+### Local setup
+
+1. In GitHub, open Settings → Developer settings → OAuth Apps.
+2. Register an OAuth app with:
+   - Homepage URL: http://127.0.0.1:8000
+   - Authorization callback URL: http://127.0.0.1:8000/auth/github/callback
+3. Generate a client secret.
+4. Set the credentials only in your local `.env`:
+
+   ```env
+   GITHUB_CLIENT_ID=your_github_client_id
+   GITHUB_CLIENT_SECRET=your_github_client_secret
+   GITHUB_REDIRECT_URI=http://127.0.0.1:8000/auth/github/callback
+   ```
+
+5. Run `php artisan config:clear`.
+6. Open http://127.0.0.1:8000/login and select Continue with GitHub.
+
+Keep credential placeholders empty in `.env.example`.
+Never commit real credentials.
+
+### Account behavior
+
+- Requires a verified primary GitHub email, including private addresses.
+- A matching email links GitHub to the existing user, including Google users.
+- Existing passwords and roles are preserved.
+- New accounts receive the regular user role and a null local password.
+- Returning users are identified by their GitHub provider ID.
+- Blocked accounts cannot sign in.
+- OAuth access tokens are not stored in the database.
+
+### Tests
+
+Run `php artisan test --filter=GitHubLoginTest`.
+
+Tests mock Socialite and GitHub's email API and require no real credentials.
+The full suite passed with 105 tests and 550 assertions.
