@@ -52,7 +52,11 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('user')
         ->name('users.show');
 
-    Route::view('/admin/dashboard', 'admin.dashboard')
+    Route::prefix('admin')
+        ->name('admin.')
         ->middleware('admin')
-        ->name('admin.dashboard');
+        ->group(function () {
+            Route::view('/dashboard', 'admin.dashboard')
+                ->name('dashboard');
+        });
 });
