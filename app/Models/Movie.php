@@ -59,7 +59,7 @@ class Movie extends Model
 
     public function watchlistedByUsers(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'watchlist_items')->withTimestamps();
+        return $this->belongsToMany(User::class, 'watchlist_items')->withPivot('watched_at')->withTimestamps();
     }
 
     public function credits(): HasMany

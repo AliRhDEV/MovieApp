@@ -11,7 +11,12 @@ class WatchlistItem extends Model
     use HasFactory;
 
     // Create items through $user->watchlistItems() so user_id cannot be supplied by a request.
-    protected $fillable = ['movie_id'];
+    protected $fillable = ['movie_id', 'watched_at'];
+
+    protected function casts(): array
+    {
+        return ['watched_at' => 'datetime'];
+    }
 
     public function user(): BelongsTo
     {
