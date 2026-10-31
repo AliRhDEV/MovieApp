@@ -14,12 +14,12 @@ class UserProfileTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function reviewBy(User $user, string $movieTitle, string $status = 'visible'): Review
+       private function reviewBy(User $user, string $movieTitle, bool $hidden = false): Review
     {
         return Review::factory()
             ->for($user, 'user')
             ->for(Movie::factory()->create(['title' => $movieTitle]), 'movie')
-            ->create(['moderation_status' => $status]);
+            ->create(['is_hidden' => $hidden]);
     }
 
     private function listBy(User $user, string $title, bool $public): MovieList
@@ -69,7 +69,7 @@ class UserProfileTest extends TestCase
         $profile = User::factory()->create();
 
         $this->reviewBy($profile, 'Visible Film');
-        $this->reviewBy($profile, 'Hidden Film', 'hidden');
+        $this->reviewBy($profile, 'Hidden Film', true);
 
         $this->actingAs(User::factory()->create())
             ->get(route('users.show', ['user' => $profile->id]))
