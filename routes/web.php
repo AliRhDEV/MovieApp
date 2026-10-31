@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\WatchHistoryController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\GitHubAuthController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -32,6 +33,12 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])
         ->name('auth.google.callback');
+
+    Route::get('/auth/github', [GitHubAuthController::class, 'redirect'])
+        ->name('auth.github');
+
+    Route::get('/auth/github/callback', [GitHubAuthController::class, 'callback'])
+        ->name('auth.github.callback');
 });
 
 Route::middleware('auth')->group(function () {

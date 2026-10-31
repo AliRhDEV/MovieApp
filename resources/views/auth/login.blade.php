@@ -39,6 +39,15 @@
         </a>
     </p>
 
+    <p style="text-align:center;">
+        <a
+            href="{{ route('auth.github') }}"
+            style="display:block; padding:12px; border:1px solid #9ca3af; border-radius:6px; text-decoration:none; text-align:center;"
+        >
+            Continue with GitHub
+        </a>
+    </p>
+
     <p>
         New here?
         <a href="{{ route('register') }}">Create an account</a>
