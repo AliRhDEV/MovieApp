@@ -74,4 +74,55 @@
 
         <button type="submit">Save profile</button>
     </form>
+
+    <hr style="margin:32px 0; border:0; border-top:1px solid #4b5563;">
+
+    <h2>Change password</h2>
+
+    @if ($user->password === null)
+        <p>
+            Your account uses Google or GitHub sign-in.
+            Password reset will let you create a local password once
+            that feature is available.
+        </p>
+    @else
+        <form
+            method="POST"
+            action="{{ route('profile.password.update') }}"
+        >
+            @csrf
+            @method('PUT')
+
+            <label for="current_password">Current password</label>
+            <input
+                id="current_password"
+                type="password"
+                name="current_password"
+                required
+                autocomplete="current-password"
+            >
+
+            <label for="new_password">New password</label>
+            <input
+                id="new_password"
+                type="password"
+                name="password"
+                required
+                minlength="8"
+                autocomplete="new-password"
+            >
+
+            <label for="password_confirmation">Confirm new password</label>
+            <input
+                id="password_confirmation"
+                type="password"
+                name="password_confirmation"
+                required
+                minlength="8"
+                autocomplete="new-password"
+            >
+
+            <button type="submit">Change password</button>
+        </form>
+    @endif
 @endsection
