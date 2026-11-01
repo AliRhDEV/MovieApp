@@ -11,6 +11,7 @@ use App\Http\Controllers\FollowController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\GitHubAuthController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\AdminUserController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -101,12 +102,27 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('user')
         ->name('users.following');
 
-        Route::prefix('admin')
+    Route::prefix('admin')
         ->name('admin.')
         ->middleware('admin')
         ->group(function () {
             Route::view('/dashboard', 'admin.dashboard')
                 ->name('dashboard');
+
+            Route::get('/users', [AdminUserController::class, 'index'])
+                ->name('users.index');
+
+            Route::patch('/users/{user}/block', [AdminUserController::class, 'block'])
+                ->whereNumber('user')
+                ->name('users.block');
+
+            Route::patch('/users/{user}/unblock', [AdminUserController::class, 'unblock'])
+                ->whereNumber('user')
+                ->name('users.unblock');
+
+            Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])
+                ->whereNumber('user')
+                ->name('users.destroy');
         });
 
     Route::get('/history', [WatchHistoryController::class, 'index'])
