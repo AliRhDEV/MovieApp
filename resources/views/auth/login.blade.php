@@ -30,6 +30,10 @@
         <button type="submit">Log in</button>
     </form>
 
+    <p>
+        <a href="{{ route('password.request') }}">Forgot password?</a>
+    </p>
+
     <p style="text-align:center;">
         <a
             href="{{ route('auth.google') }}"

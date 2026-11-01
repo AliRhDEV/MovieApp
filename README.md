@@ -240,9 +240,41 @@ Users with a local password can change it from My profile → Edit my profile.
 - Passwords are hashed automatically.
 - The session ID and remember token are rotated after a successful change.
 - Requests are limited to six attempts per minute.
-- Google/GitHub-only accounts must use the password-reset feature once available.
+- Google/GitHub-only accounts can use Forgot password to create a local password.
 
 Browser checks passed. The full suite passed with 117 tests and 607 assertions.
 
 Run the focused tests with:
 php artisan test --filter=ChangePasswordTest
+
+## Password Reset — S2-12
+
+Select Forgot password? on the login page to request a reset link.
+
+### Local testing
+
+Set these values in your local `.env`:
+
+```env
+APP_URL=http://127.0.0.1:8000
+MAIL_MAILER=log
+```
+
+Run `php artisan config:clear`.
+
+Reset emails are written to `storage/logs/laravel.log`, not sent to an inbox.
+Find the latest Reset Password Notification and open its reset URL locally.
+Do not share reset links or commit logs.
+
+### Behavior
+
+- Reset links expire after 60 minutes and can be used once.
+- Reset emails have a 60-second cooldown per account.
+- Request responses do not reveal whether an account exists.
+- Blocked accounts cannot request or complete resets.
+- Google/GitHub-only users can create a local password without losing social login.
+- Successful resets redirect to login and rotate the remember token.
+
+Real inbox delivery requires SMTP configuration and is deferred.
+
+Run focused tests with `php artisan test --filter=PasswordResetTest`.

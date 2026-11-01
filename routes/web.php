@@ -10,6 +10,7 @@ use App\Http\Controllers\WatchHistoryController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\GitHubAuthController;
+use App\Http\Controllers\PasswordResetController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -40,6 +41,20 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/auth/github/callback', [GitHubAuthController::class, 'callback'])
         ->name('auth.github.callback');
+
+    Route::get('/forgot-password', [PasswordResetController::class, 'requestForm'])
+        ->name('password.request');
+
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])
+        ->middleware('throttle:6,1')
+        ->name('password.email');
+
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'resetForm'])
+        ->name('password.reset');
+
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])
+        ->middleware('throttle:6,1')
+        ->name('password.update');
 });
 
 Route::middleware('auth')->group(function () {
