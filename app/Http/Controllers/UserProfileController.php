@@ -7,6 +7,9 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 
 class UserProfileController extends Controller
 {
@@ -64,6 +67,42 @@ class UserProfileController extends Controller
         return redirect()
             ->route('profile.edit')
             ->with('status', 'Your profile has been updated.');
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user->password === null) {
+            throw ValidationException::withMessages([
+                'current_password' => 'Your account uses Google or GitHub sign-in. Use password reset to create a local password once that feature is available.',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'current_password' => [
+                'required',
+                'string',
+                'current_password:web',
+            ],
+            'password' => [
+                'required',
+                'string',
+                'confirmed',
+                'different:current_password',
+                Password::min(8),
+            ],
+        ]);
+
+        $user->password = $validated['password'];
+        $user->remember_token = Str::random(60);
+        $user->save();
+
+        $request->session()->regenerate();
+
+        return redirect()
+            ->route('profile.edit')
+            ->with('status', 'Your password has been changed.');
     }
 
     /** Show a user's public profile, respecting their privacy settings. */

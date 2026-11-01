@@ -229,3 +229,20 @@ Run `php artisan test --filter=GitHubLoginTest`.
 
 Tests mock Socialite and GitHub's email API and require no real credentials.
 The full suite passed with 105 tests and 550 assertions.
+
+## Change Password — S2-11
+
+Users with a local password can change it from My profile → Edit my profile.
+
+- Requires the correct current password.
+- New passwords require at least 8 characters and matching confirmation.
+- The new password must differ from the current password.
+- Passwords are hashed automatically.
+- The session ID and remember token are rotated after a successful change.
+- Requests are limited to six attempts per minute.
+- Google/GitHub-only accounts must use the password-reset feature once available.
+
+Browser checks passed. The full suite passed with 117 tests and 607 assertions.
+
+Run the focused tests with:
+php artisan test --filter=ChangePasswordTest

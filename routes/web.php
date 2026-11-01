@@ -69,6 +69,10 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [UserProfileController::class, 'update'])
         ->name('profile.update');
 
+    Route::put('/profile/password', [UserProfileController::class, 'updatePassword'])
+        ->middleware('throttle:6,1')
+        ->name('profile.password.update');
+
     Route::get('/users/{user}', [UserProfileController::class, 'show']) // ADDED
         ->whereNumber('user')
         ->name('users.show');
