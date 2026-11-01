@@ -75,8 +75,7 @@ class UserProfileController extends Controller
 
         if ($user->password === null) {
             throw ValidationException::withMessages([
-                'current_password' => 'Your account uses Google or GitHub sign-in. Use password reset to create a local password once that feature is available.',
-            ]);
+                'current_password' => 'Your account uses Google or GitHub sign-in. Log out and use Forgot password to create a local password.',            ]);
         }
 
         $validated = $request->validate([

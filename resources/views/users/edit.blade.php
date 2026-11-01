@@ -82,8 +82,9 @@
     @if ($user->password === null)
         <p>
             Your account uses Google or GitHub sign-in.
-            Password reset will let you create a local password once
-            that feature is available.
+            To create a local password, log out and select
+            <a href="{{ route('password.request') }}">Forgot password?</a>
+            on the login page.
         </p>
     @else
         <form
