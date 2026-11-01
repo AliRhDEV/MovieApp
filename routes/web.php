@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MovieController;
+use App\Http\Controllers\UserConnectionsController;
 use App\Http\Controllers\UserProfileController; // ADDED
 use App\Http\Controllers\WatchlistController;
 use Illuminate\Support\Facades\Route;
@@ -91,6 +92,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/users/{user}', [UserProfileController::class, 'show']) // ADDED
         ->whereNumber('user')
         ->name('users.show');
+
+    Route::get('/users/{user}/followers', [UserConnectionsController::class, 'followers'])
+        ->whereNumber('user')
+        ->name('users.followers');
+
+    Route::get('/users/{user}/following', [UserConnectionsController::class, 'following'])
+        ->whereNumber('user')
+        ->name('users.following');
 
         Route::prefix('admin')
         ->name('admin.')

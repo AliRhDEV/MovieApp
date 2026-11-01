@@ -123,9 +123,12 @@ class UserProfileController extends Controller
 
         $reviews = collect();
         $lists = collect();
+        $followersCount = 0;
+        $followingCount = 0;
 
         if (! $isRestricted) {
-            $user->loadCount(['followers', 'following']);
+            $followersCount = $user->followers()->where('users.is_blocked', false)->count();
+            $followingCount = $user->following()->where('users.is_blocked', false)->count();
         }
 
         if ($showActivity) {
@@ -151,6 +154,8 @@ class UserProfileController extends Controller
             'isFollowing' => $isFollowing,
             'isRestricted' => $isRestricted,
             'showActivity' => $showActivity,
+            'followersCount' => $followersCount,
+            'followingCount' => $followingCount,
             'reviews' => $reviews,
             'lists' => $lists,
         ]);
