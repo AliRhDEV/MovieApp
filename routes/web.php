@@ -12,6 +12,7 @@ use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\GitHubAuthController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\AdminDashboardController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -106,7 +107,7 @@ Route::middleware('auth')->group(function () {
         ->name('admin.')
         ->middleware('admin')
         ->group(function () {
-            Route::view('/dashboard', 'admin.dashboard')
+            Route::get('/dashboard', [AdminDashboardController::class, 'index'])
                 ->name('dashboard');
 
             Route::get('/users', [AdminUserController::class, 'index'])
