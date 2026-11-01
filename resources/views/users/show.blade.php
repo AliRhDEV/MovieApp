@@ -14,6 +14,8 @@
         .bio { color: #d1d5db; margin: 0 0 10px; line-height: 1.5; }
         .counts { display: flex; gap: 20px; color: #9ca3af; font-size: 14px; }
         .counts strong { color: #f9fafb; }
+        .counts a { color: inherit; text-decoration: none; }
+        .counts a:hover { color: #f9fafb; text-decoration: underline; }
         .note { background: #1f2937; padding: 16px; border-radius: 8px; margin-bottom: 20px; color: #d1d5db; }
         .note.success { color: #bbf7d0; }
         .note.error { color: #fecaca; }
@@ -64,8 +66,8 @@
                 @endif
 
                 <div class="counts">
-                    <span><strong>{{ $profileUser->followers_count }}</strong> followers</span>
-                    <span><strong>{{ $profileUser->following_count }}</strong> following</span>
+                    <a href="{{ route('users.followers', ['user' => $profileUser->id]) }}"><strong>{{ $followersCount }}</strong> followers</a>
+                    <a href="{{ route('users.following', ['user' => $profileUser->id]) }}"><strong>{{ $followingCount }}</strong> following</a>
                 </div>
             @endunless
 
