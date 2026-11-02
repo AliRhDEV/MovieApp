@@ -105,6 +105,37 @@ PHP's pdo_sqlite extension must be enabled.
 Set TMDB_READ_ACCESS_TOKEN in .env to enable live movie searches
 and movie details. Never commit .env or API tokens.
 
+### Saving a movie locally — S2-06
+
+Movies come from TMDB. Before a user reviews a movie, adds it to the watchlist
+or puts it in a list, save it locally with `LocalMovieService`. Always use this
+service; never create `Movie` rows by hand.
+
+```php
+use App\Exceptions\TmdbMovieNotFoundException;
+use App\Services\LocalMovieService;
+
+public function store(Request $request, LocalMovieService $localMovies)
+{
+    try {
+        $movie = $localMovies->findOrCreate((int) $request->input('tmdb_id'));
+    } catch (TmdbMovieNotFoundException $e) {
+        abort(404, 'Movie not found.');
+    }
+
+    // Use $movie->id (the local id) for reviews, watchlist items and lists.
+}
+```
+
+- It returns the saved movie if `tmdb_id` already exists, without calling TMDB.
+- Otherwise it fetches the movie from TMDB and saves it and its genres in one
+  database transaction. Calling it twice with the same id gives one row.
+- An unknown TMDB id throws `TmdbMovieNotFoundException`, and nothing is saved.
+- Other TMDB failures (no connection, invalid token) are rethrown; catch
+  `ConnectionException`, `RequestException` or `RuntimeException` as in
+  `MovieController`.
+- Tests: `php artisan test --filter=LocalMovieServiceTest`
+
 ## Continuous Integration (Azure Pipelines)
 
 Every pull request into `dev` or `main` is built and tested automatically by
