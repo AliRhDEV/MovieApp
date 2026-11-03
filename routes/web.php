@@ -79,6 +79,18 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('id')
         ->name('reviews.store');
 
+    Route::get('/reviews/{review}/edit', [ReviewController::class, 'edit'])
+        ->whereNumber('review')
+        ->name('reviews.edit');
+
+    Route::put('/reviews/{review}', [ReviewController::class, 'update'])
+        ->whereNumber('review')
+        ->name('reviews.update');
+
+    Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])
+        ->whereNumber('review')
+        ->name('reviews.destroy');
+
     Route::get('/watchlist', [WatchlistController::class, 'index'])
         ->name('watchlist.index');
 

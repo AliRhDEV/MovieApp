@@ -8,6 +8,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use RuntimeException;
 
@@ -104,13 +105,26 @@ class MovieController extends Controller
     {
         try {
             $movie = $movieApiService->getMovieDetails($id);
-            $hasReviewed = Movie::where('tmdb_id', $id)
-                ->whereHas('reviews', fn ($query) => $query->where('user_id', auth()->id()))
-                ->exists();
+            $localMovie = Movie::where('tmdb_id', $id)->first();
+            $userReview = $localMovie?->reviews()
+                ->where('user_id', auth()->id())
+                ->first();
+            $ratings = $localMovie
+                ? DB::table('reviews')
+                    ->where('movie_id', $localMovie->id)
+                    ->where('is_hidden', false)
+                    ->selectRaw('COUNT(*) AS rating_count, AVG(rating) AS average_rating')
+                    ->first()
+                : null;
+            $ratingCount = (int) ($ratings?->rating_count ?? 0);
+            $averageRating = $ratingCount ? (float) $ratings->average_rating : null;
 
             return response()->view('movies.show', [
                 'movie' => $movie,
-                'hasReviewed' => $hasReviewed,
+                'hasReviewed' => $userReview !== null,
+                'userReview' => $userReview,
+                'ratingCount' => $ratingCount,
+                'averageRating' => $averageRating,
                 'director' => $this->directorNames($movie),
                 'runtime' => $this->formatRuntime($movie['runtime'] ?? null),
                 'cast' => array_slice($movie['credits']['cast'] ?? [], 0, 10),
