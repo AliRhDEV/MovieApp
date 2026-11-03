@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -17,6 +18,15 @@ class MovieList extends Model
     protected function casts(): array
     {
         return ['is_public' => 'boolean'];
+    }
+
+    /**
+     * Only public lists: MovieList::public()->get().
+     * Used by the "Public lists" page so private lists can never be listed.
+     */
+    public function scopePublic(Builder $query): Builder
+    {
+        return $query->where('is_public', true);
     }
 
     public function user(): BelongsTo

@@ -20,6 +20,10 @@
         My lists
     </a>
 
+    <a href="{{ route('lists.public') }}" style="color:#fca5a5;">
+        Public lists
+    </a>
+
     <a href="{{ route('users.show', ['user' => auth()->id()]) }}" style="color:#fca5a5;">
         My profile
     </a>
