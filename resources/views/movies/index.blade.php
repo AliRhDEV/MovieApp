@@ -31,6 +31,12 @@
         .movie-card p { color: #d1d5db; font-size: 14px; line-height: 1.45; }
         .details-link { display: inline-block; margin: 6px 0; color: #fca5a5; font-weight: bold; }
         .details-link:hover { color: #fff; }
+        .results-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px; }
+        .results-header a { color: #fca5a5; font-size: 14px; }
+        .pagination { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 30px; }
+        .pagination a, .pagination span.disabled { padding: 9px 16px; border-radius: 6px; background: #1f2937; color: #f9fafb; text-decoration: none; }
+        .pagination a:hover { background: #dc2626; }
+        .pagination span.disabled { color: #6b7280; }
         footer { text-align: center; color: #9ca3af; font-size: 12px; margin-top: 40px; }
         @media (max-width: 520px) { .search-form { flex-wrap: wrap; } .search-form input { width: 100%; } }
     </style>
@@ -134,7 +140,13 @@
         @if(count($movies) === 0)
             <p class="message">No movies found. Try different search terms or filters.</p>
         @else
-            <h2>{{ $mode === 'discover' ? 'Filtered movies' : 'Search results' }}</h2>
+            <div class="results-header">
+                <h2>{{ $mode === 'discover' ? 'Filtered movies' : 'Search results' }}</h2>
+                <span class="muted">
+                    {{ number_format($totalResults) }} {{ \Illuminate\Support\Str::plural('movie', $totalResults) }} found
+                    &middot; <a href="{{ route('movies.index') }}">Clear</a>
+                </span>
+            </div>
             <div class="movie-grid">
                 @foreach($movies as $movie)
                     <article class="movie-card">
@@ -153,6 +165,25 @@
                     </article>
                 @endforeach
             </div>
+
+            {{-- Pagination keeps the current search or filters in the link. --}}
+            @if($totalPages > 1)
+                <nav class="pagination" aria-label="Pages">
+                    @if($page > 1)
+                        <a href="{{ request()->fullUrlWithQuery(['page' => $page - 1]) }}" rel="prev">&larr; Previous</a>
+                    @else
+                        <span class="disabled">&larr; Previous</span>
+                    @endif
+
+                    <span class="muted">Page {{ $page }} of {{ $totalPages }}</span>
+
+                    @if($page < $totalPages)
+                        <a href="{{ request()->fullUrlWithQuery(['page' => $page + 1]) }}" rel="next">Next &rarr;</a>
+                    @else
+                        <span class="disabled">Next &rarr;</span>
+                    @endif
+                </nav>
+            @endif
         @endif
     @else
         <p class="message">Search for a title above, or explore movies using the filters.</p>

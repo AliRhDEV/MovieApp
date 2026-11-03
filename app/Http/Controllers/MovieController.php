@@ -12,6 +12,9 @@ use RuntimeException;
 
 class MovieController extends Controller
 {
+    /** TMDB's own limit for the page parameter. */
+    private const MAX_TMDB_PAGE = 500;
+
     public function index(Request $request, MovieApiService $movieApiService): View
     {
         $validated = $request->validate([
@@ -22,6 +25,7 @@ class MovieController extends Controller
             'rating' => ['nullable', 'numeric', 'between:0,10'],
             'language' => ['nullable', 'in:en,fr,ar,es,ja,ko,hi'],
             'sort' => ['nullable', 'in:popularity.desc,vote_average.desc,primary_release_date.desc,primary_release_date.asc'],
+            'page' => ['nullable', 'integer', 'between:1,' . self::MAX_TMDB_PAGE],
         ]);
 
         $mode = $validated['mode'] ?? 'search';
@@ -33,8 +37,12 @@ class MovieController extends Controller
             'language' => $validated['language'] ?? '',
             'sort' => $validated['sort'] ?? 'popularity.desc',
         ];
+        $page = (int) ($validated['page'] ?? 1);
+        $filters['page'] = $page;
 
         $movies = [];
+        $totalPages = 1;
+        $totalResults = 0;
         $error = null;
         $searched = $mode === 'discover' || $query !== '';
 
@@ -42,9 +50,12 @@ class MovieController extends Controller
             try {
                 $data = $mode === 'discover'
                     ? $movieApiService->discoverMovies($filters)
-                    : $movieApiService->searchMovies($query);
+                    : $movieApiService->searchMovies($query, $page);
 
                 $movies = $data['results'] ?? [];
+                // TMDB never returns more than 500 pages.
+                $totalPages = max(1, min((int) ($data['total_pages'] ?? 1), self::MAX_TMDB_PAGE));
+                $totalResults = (int) ($data['total_results'] ?? count($movies));
             } catch (ConnectionException | RequestException | RuntimeException $e) {
                 report($e);
                 $error = 'Movies are temporarily unavailable. Please try again later.';
@@ -52,7 +63,8 @@ class MovieController extends Controller
         }
 
         return view('movies.index', compact(
-            'movies', 'query', 'filters', 'mode', 'error', 'searched'
+            'movies', 'query', 'filters', 'mode', 'error', 'searched',
+            'page', 'totalPages', 'totalResults'
         ));
     }
 
