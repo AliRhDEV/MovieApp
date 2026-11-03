@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MovieController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ReviewLikeController;
 use App\Http\Controllers\MovieListController;
 use App\Http\Controllers\UserConnectionsController;
 use App\Http\Controllers\UserProfileController; // ADDED
@@ -90,6 +91,14 @@ Route::middleware('auth')->group(function () {
     Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])
         ->whereNumber('review')
         ->name('reviews.destroy');
+
+    Route::post('/reviews/{review}/likes', [ReviewLikeController::class, 'store'])
+        ->whereNumber('review')
+        ->name('reviews.like');
+
+    Route::delete('/reviews/{review}/likes', [ReviewLikeController::class, 'destroy'])
+        ->whereNumber('review')
+        ->name('reviews.unlike');
 
     Route::get('/watchlist', [WatchlistController::class, 'index'])
         ->name('watchlist.index');

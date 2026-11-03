@@ -43,6 +43,12 @@
         .review-card .review-meta { color: #9ca3af; font-size: 14px; margin: 0 0 10px; }
         .review-card .review-meta a { color: #fca5a5; }
         .review-card .review-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; line-height: 1.5; }
+        .review-sort { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+        .review-sort select, .review-sort button { padding: 8px 12px; border-radius: 6px; font: inherit; }
+        .review-sort select { background: #111827; color: #f9fafb; border: 1px solid #6b7280; }
+        .review-sort button, .helpful-action button { background: #dc2626; color: white; border: 0; cursor: pointer; }
+        .helpful-action { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+        .helpful-action button { padding: 8px 12px; border-radius: 6px; }
         footer { color: #9ca3af; font-size: 12px; margin-top: 45px; }
     </style>
 </head>
@@ -135,7 +141,15 @@
             <p>No user ratings yet.</p>
         @endif
         @include('movies.partials.review-form', ['movie' => $movie, 'hasReviewed' => $hasReviewed, 'userReview' => $userReview])
-        @include('movies.partials.reviews', ['reviews' => $reviews])
+        <form class="review-sort" method="GET" action="{{ route('movies.show', ['id' => $movie['id']]) }}">
+            <label for="review-sort">Sort reviews:</label>
+            <select id="review-sort" name="sort">
+                <option value="newest" @selected($reviewSort === 'newest')>Newest</option>
+                <option value="helpful" @selected($reviewSort === 'helpful')>Most helpful</option>
+            </select>
+            <button type="submit">Apply</button>
+        </form>
+        @include('movies.partials.reviews', ['reviews' => $reviews, 'reviewSort' => $reviewSort])
     @endif
 
     <footer>This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
