@@ -7,22 +7,39 @@ use RuntimeException;
 
 class MovieApiService
 {
+    /** Minimum TMDB votes a movie needs to appear in the "Highest rated" sort. */
+    public const MIN_VOTES_FOR_RATING_SORT = 200;
+
     /** Search movie titles. */
-    public function searchMovies(string $title): array
+    public function searchMovies(string $title, int $page = 1): array
     {
         return $this->get('search/movie', [
             'query' => $title,
             'include_adult' => 'false',
+            'page' => max(1, $page),
         ]);
     }
 
     /** Find movies using several filters together. */
     public function discoverMovies(array $filters = []): array
     {
+        $sort = $filters['sort'] ?? 'popularity.desc';
+
         $parameters = [
-            'sort_by' => $filters['sort'] ?? 'popularity.desc',
+            'sort_by' => $sort,
             'include_adult' => 'false',
+            'page' => max(1, (int) ($filters['page'] ?? 1)),
         ];
+
+        // "Highest rated": ignore movies with only a handful of votes.
+        if ($sort === 'vote_average.desc') {
+            $parameters['vote_count.gte'] = self::MIN_VOTES_FOR_RATING_SORT;
+        }
+
+        // "Newest first": do not list movies that are not released yet.
+        if ($sort === 'primary_release_date.desc') {
+            $parameters['primary_release_date.lte'] = now()->toDateString();
+        }
 
         if (!empty($filters['genre'])) {
             $parameters['with_genres'] = $filters['genre'];
