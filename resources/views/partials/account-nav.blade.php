@@ -16,6 +16,10 @@
         Watchlist
     </a>
     
+    <a href="{{ route('lists.index') }}" style="color:#fca5a5;">
+        My lists
+    </a>
+
     <a href="{{ route('users.show', ['user' => auth()->id()]) }}" style="color:#fca5a5;">
         My profile
     </a>
