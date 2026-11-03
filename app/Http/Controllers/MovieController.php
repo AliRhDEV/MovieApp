@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Movie;
 use App\Services\MovieApiService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -103,9 +104,13 @@ class MovieController extends Controller
     {
         try {
             $movie = $movieApiService->getMovieDetails($id);
+            $hasReviewed = Movie::where('tmdb_id', $id)
+                ->whereHas('reviews', fn ($query) => $query->where('user_id', auth()->id()))
+                ->exists();
 
             return response()->view('movies.show', [
                 'movie' => $movie,
+                'hasReviewed' => $hasReviewed,
                 'director' => $this->directorNames($movie),
                 'runtime' => $this->formatRuntime($movie['runtime'] ?? null),
                 'cast' => array_slice($movie['credits']['cast'] ?? [], 0, 10),
