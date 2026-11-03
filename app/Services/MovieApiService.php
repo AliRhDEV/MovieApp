@@ -60,6 +60,21 @@ class MovieApiService
         return $this->get('discover/movie', $parameters);
     }
 
+    /**
+     * Movies releasing after today, most popular first.
+     * TMDB's movie/upcoming list is mostly already-released movies, so we ask
+     * discover for future release dates only; every page is then full.
+     */
+    public function upcomingMovies(int $page = 1): array
+    {
+        return $this->get('discover/movie', [
+            'primary_release_date.gte' => now()->addDay()->toDateString(),
+            'sort_by' => 'popularity.desc',
+            'include_adult' => 'false',
+            'page' => max(1, $page),
+        ]);
+    }
+
     /** Fetch details and cast in a single TMDB request. */
     public function getMovieDetails(int $id): array
     {
