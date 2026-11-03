@@ -68,6 +68,37 @@ class MovieController extends Controller
         ));
     }
 
+    public function upcoming(Request $request, MovieApiService $movieApiService): View
+    {
+        $validated = $request->validate([
+            'page' => ['nullable', 'integer', 'between:1,' . self::MAX_TMDB_PAGE],
+        ]);
+
+        $page = (int) ($validated['page'] ?? 1);
+        $movies = [];
+        $totalPages = 1;
+        $error = null;
+
+        try {
+            $data = $movieApiService->upcomingMovies($page);
+            $today = now()->toDateString();
+
+            // TMDB is already asked for future dates; this is a safety net so a past
+            // or missing release date can never be shown.
+            $movies = collect($data['results'] ?? [])
+                ->filter(fn (array $movie) => !empty($movie['release_date']) && $movie['release_date'] > $today)
+                ->values()
+                ->all();
+
+            $totalPages = max(1, min((int) ($data['total_pages'] ?? 1), self::MAX_TMDB_PAGE));
+        } catch (ConnectionException | RequestException | RuntimeException $e) {
+            report($e);
+            $error = 'Upcoming movies are temporarily unavailable. Please try again later.';
+        }
+
+        return view('movies.upcoming', compact('movies', 'page', 'totalPages', 'error'));
+    }
+
     public function show(int $id, MovieApiService $movieApiService): Response
     {
         try {

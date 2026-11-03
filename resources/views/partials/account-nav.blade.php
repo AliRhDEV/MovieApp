@@ -8,6 +8,10 @@
         Movies
     </a>
 
+    <a href="{{ route('movies.upcoming') }}" style="color:#fca5a5;">
+        Upcoming
+    </a>
+
     <a href="{{ route('watchlist.index') }}" style="color:#fca5a5;">
         Watchlist
     </a>
