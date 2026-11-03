@@ -63,6 +63,9 @@ class MovieController extends Controller
 
             return response()->view('movies.show', [
                 'movie' => $movie,
+                'director' => $this->directorNames($movie),
+                'runtime' => $this->formatRuntime($movie['runtime'] ?? null),
+                'cast' => array_slice($movie['credits']['cast'] ?? [], 0, 10),
                 'error' => null,
             ]);
         } catch (RequestException $e) {
@@ -84,5 +87,37 @@ class MovieController extends Controller
                 'error' => 'Movie details are temporarily unavailable. Please try again later.',
             ], 503);
         }
+    }
+
+    /** Names of the director(s) from the TMDB crew list, or null if none. */
+    private function directorNames(array $movie): ?string
+    {
+        $names = collect($movie['credits']['crew'] ?? [])
+            ->where('job', 'Director')
+            ->pluck('name')
+            ->filter()
+            ->unique()
+            ->implode(', ');
+
+        return $names !== '' ? $names : null;
+    }
+
+    /** Turn minutes into "2h 28m" (or "45m"); null when unknown. */
+    private function formatRuntime(mixed $minutes): ?string
+    {
+        $minutes = (int) $minutes;
+
+        if ($minutes <= 0) {
+            return null;
+        }
+
+        $hours = intdiv($minutes, 60);
+        $rest = $minutes % 60;
+
+        if ($hours === 0) {
+            return "{$rest}m";
+        }
+
+        return $rest === 0 ? "{$hours}h" : "{$hours}h {$rest}m";
     }
 }
