@@ -4,21 +4,21 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\TmdbMovieNotFoundException;
 use App\Models\Movie;
+use App\Models\Review;
 use App\Services\LocalMovieService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 use RuntimeException;
 
 class ReviewController extends Controller
 {
     public function store(Request $request, int $id, LocalMovieService $localMovies): RedirectResponse
     {
-        $validated = $request->validate([
-            'rating' => ['required', 'integer', 'between:1,5'],
-            'body' => ['nullable', 'string', 'max:5000'],
-        ]);
+        $validated = $this->validatedReview($request);
 
         // A saved review can be checked without making another TMDB request.
         $existingMovie = Movie::where('tmdb_id', $id)->first();
@@ -52,5 +52,47 @@ class ReviewController extends Controller
 
         return redirect()->route('movies.show', $id)
             ->with('status', 'Your review was added.');
+    }
+
+    public function edit(Review $review): View
+    {
+        Gate::authorize('update', $review);
+
+        $review->load('movie');
+
+        return view('reviews.edit', compact('review'));
+    }
+
+    public function update(Request $request, Review $review): RedirectResponse
+    {
+        Gate::authorize('update', $review);
+
+        $validated = $this->validatedReview($request);
+        $review->update([
+            'rating' => $validated['rating'],
+            'body' => $validated['body'] ?? null,
+        ]);
+
+        return redirect()->route('movies.show', $review->movie->tmdb_id)
+            ->with('status', 'Your review was updated.');
+    }
+
+    public function destroy(Review $review): RedirectResponse
+    {
+        Gate::authorize('delete', $review);
+
+        $tmdbId = $review->movie->tmdb_id;
+        $review->delete();
+
+        return redirect()->route('movies.show', $tmdbId)
+            ->with('status', 'Your review was deleted.');
+    }
+
+    private function validatedReview(Request $request): array
+    {
+        return $request->validate([
+            'rating' => ['required', 'integer', 'between:1,5'],
+            'body' => ['nullable', 'string', 'max:5000'],
+        ]);
     }
 }

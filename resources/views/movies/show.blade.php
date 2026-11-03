@@ -36,6 +36,9 @@
         .review-message { background: #1f2937; border-radius: 8px; padding: 12px 16px; margin: 16px 0; }
         .review-message.success { color: #bbf7d0; }
         .review-message.error { color: #fecaca; }
+        .review-actions { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+        .review-actions a { color: #fca5a5; }
+        .review-actions button { border: 0; border-radius: 6px; padding: 8px 12px; background: #dc2626; color: white; cursor: pointer; }
         footer { color: #9ca3af; font-size: 12px; margin-top: 45px; }
     </style>
 </head>
@@ -123,7 +126,12 @@
 
         {{-- Reviews section: the reviews feature adds resources/views/movies/partials/reviews.blade.php --}}
         <h2 id="reviews">Reviews</h2>
-        @include('movies.partials.review-form', ['movie' => $movie, 'hasReviewed' => $hasReviewed])
+        @if($ratingCount)
+            <p>Average user rating: {{ number_format($averageRating, 1) }}/5 ({{ $ratingCount }} {{ \Illuminate\Support\Str::plural('rating', $ratingCount) }})</p>
+        @else
+            <p>No user ratings yet.</p>
+        @endif
+        @include('movies.partials.review-form', ['movie' => $movie, 'hasReviewed' => $hasReviewed, 'userReview' => $userReview])
         @if(view()->exists('movies.partials.reviews'))
             @include('movies.partials.reviews', ['movie' => $movie])
         @else

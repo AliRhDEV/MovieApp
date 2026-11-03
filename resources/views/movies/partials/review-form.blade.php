@@ -8,6 +8,24 @@
 
 @if($hasReviewed)
     <p class="review-message">You have already reviewed this movie.</p>
+    <article class="review-form">
+        <h3>Your review</h3>
+        <p>Rating: {{ $userReview->rating }}/5</p>
+        @if($userReview->body)
+            <p>{{ $userReview->body }}</p>
+        @endif
+        @can('update', $userReview)
+            <div class="review-actions">
+                <a href="{{ route('reviews.edit', $userReview) }}">Edit review</a>
+                <form action="{{ route('reviews.destroy', $userReview) }}" method="POST"
+                      onsubmit="return confirm('Delete your review?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit">Delete review</button>
+                </form>
+            </div>
+        @endcan
+    </article>
 @else
     <form class="review-form" action="{{ route('reviews.store', ['id' => $movie['id']]) }}" method="POST">
         @csrf
