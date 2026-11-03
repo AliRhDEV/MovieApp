@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Movie;
 use App\Services\MovieApiService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -99,7 +100,7 @@ class MovieController extends Controller
         return view('movies.upcoming', compact('movies', 'page', 'totalPages', 'error'));
     }
 
-    public function show(int $id, MovieApiService $movieApiService): Response
+    public function show(Request $request, int $id, MovieApiService $movieApiService): Response
     {
         try {
             $movie = $movieApiService->getMovieDetails($id);
@@ -109,6 +110,7 @@ class MovieController extends Controller
                 'director' => $this->directorNames($movie),
                 'runtime' => $this->formatRuntime($movie['runtime'] ?? null),
                 'cast' => array_slice($movie['credits']['cast'] ?? [], 0, 10),
+                'myLists' => $this->listsForAddMenu($request, $id),
                 'error' => null,
             ]);
         } catch (RequestException $e) {
@@ -130,6 +132,21 @@ class MovieController extends Controller
                 'error' => 'Movie details are temporarily unavailable. Please try again later.',
             ], 503);
         }
+    }
+
+    /**
+     * The signed-in user's lists for the "Add to list" menu, each marked with
+     * has_movie = true when this movie is already in it.
+     */
+    private function listsForAddMenu(Request $request, int $tmdbId)
+    {
+        $localMovieId = Movie::where('tmdb_id', $tmdbId)->value('id');
+
+        return $request->user()
+            ->movieLists()
+            ->withExists(['movies as has_movie' => fn ($query) => $query->where('movies.id', $localMovieId ?? 0)])
+            ->orderBy('title')
+            ->get(['id', 'title', 'is_public']);
     }
 
     /** Names of the director(s) from the TMDB crew list, or null if none. */
