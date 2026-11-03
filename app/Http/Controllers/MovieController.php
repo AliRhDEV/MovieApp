@@ -101,8 +101,12 @@ class MovieController extends Controller
         return view('movies.upcoming', compact('movies', 'page', 'totalPages', 'error'));
     }
 
-    public function show(int $id, MovieApiService $movieApiService): Response
+    public function show(int $id, MovieApiService $movieApiService, Request $request): Response
     {
+        $reviewSort = $request->validate([
+            'sort' => ['nullable', 'in:newest,helpful'],
+        ])['sort'] ?? 'newest';
+
         try {
             $movie = $movieApiService->getMovieDetails($id);
             $localMovie = Movie::where('tmdb_id', $id)->first();
@@ -121,9 +125,17 @@ class MovieController extends Controller
             $reviews = $localMovie?->reviews()
                 ->where('is_hidden', false)
                 ->with('user')
-                ->latest()
+                ->withCount('likes')
+                ->withExists(['likes as liked_by_me' => fn ($query) => $query->where('user_id', auth()->id())]);
+
+            if ($reviewSort === 'helpful') {
+                $reviews?->orderByDesc('likes_count');
+            }
+
+            $reviews = $reviews?->latest()
                 ->orderByDesc('id')
-                ->paginate(10);
+                ->paginate(10)
+                ->appends(['sort' => $reviewSort]);
 
             return response()->view('movies.show', [
                 'movie' => $movie,
@@ -132,6 +144,7 @@ class MovieController extends Controller
                 'ratingCount' => $ratingCount,
                 'averageRating' => $averageRating,
                 'reviews' => $reviews,
+                'reviewSort' => $reviewSort,
                 'director' => $this->directorNames($movie),
                 'runtime' => $this->formatRuntime($movie['runtime'] ?? null),
                 'cast' => array_slice($movie['credits']['cast'] ?? [], 0, 10),

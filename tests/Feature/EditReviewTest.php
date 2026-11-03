@@ -126,13 +126,13 @@ class EditReviewTest extends TestCase
             ->get(route('movies.show', 27205))
             ->assertOk()
             ->assertSee(route('reviews.edit', $review), false)
-            ->assertSee(route('reviews.destroy', $review), false);
+            ->assertSee('action="'.route('reviews.destroy', $review).'"', false);
 
         $this->actingAs(User::factory()->create())
             ->get(route('movies.show', 27205))
             ->assertOk()
             ->assertDontSee(route('reviews.edit', $review), false)
-            ->assertDontSee(route('reviews.destroy', $review), false);
+            ->assertDontSee('action="'.route('reviews.destroy', $review).'"', false);
     }
 
     public function test_average_user_rating_changes_after_edit_and_delete_and_ignores_hidden_reviews(): void
