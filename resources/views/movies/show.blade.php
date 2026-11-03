@@ -39,6 +39,10 @@
         .review-actions { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
         .review-actions a { color: #fca5a5; }
         .review-actions button { border: 0; border-radius: 6px; padding: 8px 12px; background: #dc2626; color: white; cursor: pointer; }
+        .review-card { background: #1f2937; border-radius: 10px; padding: 18px; margin: 12px 0; }
+        .review-card .review-meta { color: #9ca3af; font-size: 14px; margin: 0 0 10px; }
+        .review-card .review-meta a { color: #fca5a5; }
+        .review-card .review-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; line-height: 1.5; }
         footer { color: #9ca3af; font-size: 12px; margin-top: 45px; }
     </style>
 </head>
@@ -124,7 +128,6 @@
             <p class="section-box">Not available</p>
         @endif
 
-        {{-- Reviews section: the reviews feature adds resources/views/movies/partials/reviews.blade.php --}}
         <h2 id="reviews">Reviews</h2>
         @if($ratingCount)
             <p>Average user rating: {{ number_format($averageRating, 1) }}/5 ({{ $ratingCount }} {{ \Illuminate\Support\Str::plural('rating', $ratingCount) }})</p>
@@ -132,11 +135,7 @@
             <p>No user ratings yet.</p>
         @endif
         @include('movies.partials.review-form', ['movie' => $movie, 'hasReviewed' => $hasReviewed, 'userReview' => $userReview])
-        @if(view()->exists('movies.partials.reviews'))
-            @include('movies.partials.reviews', ['movie' => $movie])
-        @else
-            <div class="section-box" data-placeholder="reviews">Reviews coming soon</div>
-        @endif
+        @include('movies.partials.reviews', ['reviews' => $reviews])
     @endif
 
     <footer>This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>

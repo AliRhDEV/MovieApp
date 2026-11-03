@@ -118,6 +118,12 @@ class MovieController extends Controller
                 : null;
             $ratingCount = (int) ($ratings?->rating_count ?? 0);
             $averageRating = $ratingCount ? (float) $ratings->average_rating : null;
+            $reviews = $localMovie?->reviews()
+                ->where('is_hidden', false)
+                ->with('user')
+                ->latest()
+                ->orderByDesc('id')
+                ->paginate(10);
 
             return response()->view('movies.show', [
                 'movie' => $movie,
@@ -125,6 +131,7 @@ class MovieController extends Controller
                 'userReview' => $userReview,
                 'ratingCount' => $ratingCount,
                 'averageRating' => $averageRating,
+                'reviews' => $reviews,
                 'director' => $this->directorNames($movie),
                 'runtime' => $this->formatRuntime($movie['runtime'] ?? null),
                 'cast' => array_slice($movie['credits']['cast'] ?? [], 0, 10),
