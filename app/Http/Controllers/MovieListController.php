@@ -22,6 +22,27 @@ class MovieListController extends Controller
         return view('lists.index', compact('lists'));
     }
 
+    /** Every member's public lists (S2-22). */
+    public function publicIndex(Request $request): View
+    {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim((string) ($validated['search'] ?? ''));
+
+        $lists = MovieList::public()
+            // Hide lists of blocked accounts, like the rest of the site does.
+            ->whereHas('user', fn ($query) => $query->where('is_blocked', false))
+            ->when($search !== '', fn ($query) => $query->where('title', 'like', '%' . $search . '%'))
+            ->with('user:id,name')
+            ->withCount('movies')
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('lists.public', compact('lists', 'search'));
+    }
+
     public function create(): View
     {
         return view('lists.create', ['list' => new MovieList(['is_public' => false])]);

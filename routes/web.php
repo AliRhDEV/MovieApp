@@ -116,6 +116,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/lists', [MovieListController::class, 'index'])
         ->name('lists.index');
 
+    Route::get('/lists/public', [MovieListController::class, 'publicIndex'])
+        ->name('lists.public');
+
     Route::get('/lists/create', [MovieListController::class, 'create'])
         ->name('lists.create');
 
