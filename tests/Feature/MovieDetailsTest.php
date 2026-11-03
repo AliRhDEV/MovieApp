@@ -88,7 +88,7 @@ class MovieDetailsTest extends TestCase
         );
     }
 
-    public function test_page_has_empty_reviews_and_placeholders_for_watchlist_and_lists(): void
+    public function test_page_has_empty_reviews_watchlist_placeholder_and_add_to_list_menu(): void
     {
         $this->fakeMovie();
 
@@ -97,7 +97,7 @@ class MovieDetailsTest extends TestCase
             ->assertOk()
             ->assertSee('No reviews yet.')
             ->assertSee('data-placeholder="watchlist"', false)
-            ->assertSee('data-placeholder="lists"', false);
+            ->assertSee('data-feature="add-to-list"', false);
     }
 
     public function test_unknown_movie_returns_404(): void

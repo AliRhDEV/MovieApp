@@ -68,7 +68,14 @@
                         <h3><a href="{{ route('movies.show', ['id' => $movie->tmdb_id]) }}">{{ $movie->title }}</a></h3>
                         <p class="meta">{{ $movie->release_date ? \Illuminate\Support\Carbon::parse($movie->release_date)->format('Y') : 'Year not available' }}</p>
                     </div>
-                    {{-- S2-21 adds the "Remove" button here. --}}
+                    @can('update', $list)
+                        <form method="POST" action="{{ route('lists.movies.destroy', [$list, $movie]) }}"
+                              onsubmit="return confirm('Remove this movie from the list?');">
+                            @csrf
+                            @method('DELETE')
+                            <button class="button secondary" type="submit">Remove</button>
+                        </form>
+                    @endcan
                 </article>
             @endforeach
         </div>

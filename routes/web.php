@@ -5,6 +5,7 @@ use App\Http\Controllers\MovieController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewLikeController;
 use App\Http\Controllers\MovieListController;
+use App\Http\Controllers\MovieListItemController;
 use App\Http\Controllers\UserConnectionsController;
 use App\Http\Controllers\UserProfileController; // ADDED
 use App\Http\Controllers\WatchlistController;
@@ -136,6 +137,14 @@ Route::middleware('auth')->group(function () {
     Route::delete('/lists/{list}', [MovieListController::class, 'destroy'])
         ->whereNumber('list')
         ->name('lists.destroy');
+
+    // Movies inside a list (S2-21).
+    Route::post('/lists/movies', [MovieListItemController::class, 'store'])
+        ->name('lists.movies.store');
+
+    Route::delete('/lists/{list}/movies/{movie}', [MovieListItemController::class, 'destroy'])
+        ->whereNumber(['list', 'movie'])
+        ->name('lists.movies.destroy');
 
     Route::get('/profile/edit', [UserProfileController::class, 'edit'])
         ->name('profile.edit');
