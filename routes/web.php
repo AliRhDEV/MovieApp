@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MovieController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\MovieListController;
 use App\Http\Controllers\UserConnectionsController;
 use App\Http\Controllers\UserProfileController; // ADDED
@@ -73,6 +74,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/movies/{id}', [MovieController::class, 'show'])
         ->whereNumber('id')
         ->name('movies.show');
+
+    Route::post('/movies/{id}/reviews', [ReviewController::class, 'store'])
+        ->whereNumber('id')
+        ->name('reviews.store');
 
     Route::get('/watchlist', [WatchlistController::class, 'index'])
         ->name('watchlist.index');

@@ -29,6 +29,13 @@
         .cast-card .actor { color: #f9fafb; font-weight: bold; }
         .cast-card .character { color: #9ca3af; }
         .section-box { background: #1f2937; border-radius: 10px; padding: 18px; color: #9ca3af; }
+        .review-form { background: #1f2937; border-radius: 10px; padding: 18px; margin: 16px 0; }
+        .review-form label { display: block; margin: 12px 0 6px; }
+        .review-form select, .review-form textarea { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #6b7280; background: #111827; color: #f9fafb; font: inherit; }
+        .review-form button { margin-top: 14px; padding: 10px 18px; border: 0; border-radius: 6px; background: #dc2626; color: white; cursor: pointer; }
+        .review-message { background: #1f2937; border-radius: 8px; padding: 12px 16px; margin: 16px 0; }
+        .review-message.success { color: #bbf7d0; }
+        .review-message.error { color: #fecaca; }
         footer { color: #9ca3af; font-size: 12px; margin-top: 45px; }
     </style>
 </head>
@@ -116,6 +123,7 @@
 
         {{-- Reviews section: the reviews feature adds resources/views/movies/partials/reviews.blade.php --}}
         <h2 id="reviews">Reviews</h2>
+        @include('movies.partials.review-form', ['movie' => $movie, 'hasReviewed' => $hasReviewed])
         @if(view()->exists('movies.partials.reviews'))
             @include('movies.partials.reviews', ['movie' => $movie])
         @else
