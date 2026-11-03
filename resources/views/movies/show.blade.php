@@ -29,6 +29,26 @@
         .cast-card .actor { color: #f9fafb; font-weight: bold; }
         .cast-card .character { color: #9ca3af; }
         .section-box { background: #1f2937; border-radius: 10px; padding: 18px; color: #9ca3af; }
+        .review-form { background: #1f2937; border-radius: 10px; padding: 18px; margin: 16px 0; }
+        .review-form label { display: block; margin: 12px 0 6px; }
+        .review-form select, .review-form textarea { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #6b7280; background: #111827; color: #f9fafb; font: inherit; }
+        .review-form button { margin-top: 14px; padding: 10px 18px; border: 0; border-radius: 6px; background: #dc2626; color: white; cursor: pointer; }
+        .review-message { background: #1f2937; border-radius: 8px; padding: 12px 16px; margin: 16px 0; }
+        .review-message.success { color: #bbf7d0; }
+        .review-message.error { color: #fecaca; }
+        .review-actions { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+        .review-actions a { color: #fca5a5; }
+        .review-actions button { border: 0; border-radius: 6px; padding: 8px 12px; background: #dc2626; color: white; cursor: pointer; }
+        .review-card { background: #1f2937; border-radius: 10px; padding: 18px; margin: 12px 0; }
+        .review-card .review-meta { color: #9ca3af; font-size: 14px; margin: 0 0 10px; }
+        .review-card .review-meta a { color: #fca5a5; }
+        .review-card .review-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; line-height: 1.5; }
+        .review-sort { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+        .review-sort select, .review-sort button { padding: 8px 12px; border-radius: 6px; font: inherit; }
+        .review-sort select { background: #111827; color: #f9fafb; border: 1px solid #6b7280; }
+        .review-sort button, .helpful-action button { background: #dc2626; color: white; border: 0; cursor: pointer; }
+        .helpful-action { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+        .helpful-action button { padding: 8px 12px; border-radius: 6px; }
         footer { color: #9ca3af; font-size: 12px; margin-top: 45px; }
     </style>
 </head>
@@ -114,13 +134,22 @@
             <p class="section-box">Not available</p>
         @endif
 
-        {{-- Reviews section: the reviews feature adds resources/views/movies/partials/reviews.blade.php --}}
         <h2 id="reviews">Reviews</h2>
-        @if(view()->exists('movies.partials.reviews'))
-            @include('movies.partials.reviews', ['movie' => $movie])
+        @if($ratingCount)
+            <p>Average user rating: {{ number_format($averageRating, 1) }}/5 ({{ $ratingCount }} {{ \Illuminate\Support\Str::plural('rating', $ratingCount) }})</p>
         @else
-            <div class="section-box" data-placeholder="reviews">Reviews coming soon</div>
+            <p>No user ratings yet.</p>
         @endif
+        @include('movies.partials.review-form', ['movie' => $movie, 'hasReviewed' => $hasReviewed, 'userReview' => $userReview])
+        <form class="review-sort" method="GET" action="{{ route('movies.show', ['id' => $movie['id']]) }}">
+            <label for="review-sort">Sort reviews:</label>
+            <select id="review-sort" name="sort">
+                <option value="newest" @selected($reviewSort === 'newest')>Newest</option>
+                <option value="helpful" @selected($reviewSort === 'helpful')>Most helpful</option>
+            </select>
+            <button type="submit">Apply</button>
+        </form>
+        @include('movies.partials.reviews', ['reviews' => $reviews, 'reviewSort' => $reviewSort])
     @endif
 
     <footer>This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>

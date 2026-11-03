@@ -8,6 +8,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use RuntimeException;
 
@@ -102,11 +103,48 @@ class MovieController extends Controller
 
     public function show(Request $request, int $id, MovieApiService $movieApiService): Response
     {
+        $reviewSort = $request->validate([
+            'sort' => ['nullable', 'in:newest,helpful'],
+        ])['sort'] ?? 'newest';
+
         try {
             $movie = $movieApiService->getMovieDetails($id);
+            $localMovie = Movie::where('tmdb_id', $id)->first();
+            $userReview = $localMovie?->reviews()
+                ->where('user_id', auth()->id())
+                ->first();
+            $ratings = $localMovie
+                ? DB::table('reviews')
+                    ->where('movie_id', $localMovie->id)
+                    ->where('is_hidden', false)
+                    ->selectRaw('COUNT(*) AS rating_count, AVG(rating) AS average_rating')
+                    ->first()
+                : null;
+            $ratingCount = (int) ($ratings?->rating_count ?? 0);
+            $averageRating = $ratingCount ? (float) $ratings->average_rating : null;
+            $reviews = $localMovie?->reviews()
+                ->where('is_hidden', false)
+                ->with('user')
+                ->withCount('likes')
+                ->withExists(['likes as liked_by_me' => fn ($query) => $query->where('user_id', auth()->id())]);
+
+            if ($reviewSort === 'helpful') {
+                $reviews?->orderByDesc('likes_count');
+            }
+
+            $reviews = $reviews?->latest()
+                ->orderByDesc('id')
+                ->paginate(10)
+                ->appends(['sort' => $reviewSort]);
 
             return response()->view('movies.show', [
                 'movie' => $movie,
+                'hasReviewed' => $userReview !== null,
+                'userReview' => $userReview,
+                'ratingCount' => $ratingCount,
+                'averageRating' => $averageRating,
+                'reviews' => $reviews,
+                'reviewSort' => $reviewSort,
                 'director' => $this->directorNames($movie),
                 'runtime' => $this->formatRuntime($movie['runtime'] ?? null),
                 'cast' => array_slice($movie['credits']['cast'] ?? [], 0, 10),

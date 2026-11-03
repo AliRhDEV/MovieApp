@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MovieController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ReviewLikeController;
 use App\Http\Controllers\MovieListController;
 use App\Http\Controllers\MovieListItemController;
 use App\Http\Controllers\UserConnectionsController;
@@ -74,6 +76,30 @@ Route::middleware('auth')->group(function () {
     Route::get('/movies/{id}', [MovieController::class, 'show'])
         ->whereNumber('id')
         ->name('movies.show');
+
+    Route::post('/movies/{id}/reviews', [ReviewController::class, 'store'])
+        ->whereNumber('id')
+        ->name('reviews.store');
+
+    Route::get('/reviews/{review}/edit', [ReviewController::class, 'edit'])
+        ->whereNumber('review')
+        ->name('reviews.edit');
+
+    Route::put('/reviews/{review}', [ReviewController::class, 'update'])
+        ->whereNumber('review')
+        ->name('reviews.update');
+
+    Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])
+        ->whereNumber('review')
+        ->name('reviews.destroy');
+
+    Route::post('/reviews/{review}/likes', [ReviewLikeController::class, 'store'])
+        ->whereNumber('review')
+        ->name('reviews.like');
+
+    Route::delete('/reviews/{review}/likes', [ReviewLikeController::class, 'destroy'])
+        ->whereNumber('review')
+        ->name('reviews.unlike');
 
     Route::get('/watchlist', [WatchlistController::class, 'index'])
         ->name('watchlist.index');

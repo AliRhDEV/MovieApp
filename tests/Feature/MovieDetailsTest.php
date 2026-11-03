@@ -88,14 +88,14 @@ class MovieDetailsTest extends TestCase
         );
     }
 
-    public function test_page_has_reviews_and_watchlist_placeholders_and_the_add_to_list_menu(): void
+    public function test_page_has_empty_reviews_watchlist_placeholder_and_add_to_list_menu(): void
     {
         $this->fakeMovie();
 
         $this->actingAs(User::factory()->create())
             ->get(route('movies.show', 27205))
             ->assertOk()
-            ->assertSee('data-placeholder="reviews"', false)
+            ->assertSee('No reviews yet.')
             ->assertSee('data-placeholder="watchlist"', false)
             ->assertSee('data-feature="add-to-list"', false);
     }
