@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MovieController;
+use App\Http\Controllers\MovieListController;
 use App\Http\Controllers\UserConnectionsController;
 use App\Http\Controllers\UserProfileController; // ADDED
 use App\Http\Controllers\WatchlistController;
@@ -83,6 +84,32 @@ Route::middleware('auth')->group(function () {
     Route::post('/watchlist/{item}/watched', [WatchlistController::class, 'watched'])
         ->whereNumber('item')
         ->name('watchlist.watched');
+
+    // Custom movie lists (S2-20). Who may view, edit or delete is decided by MovieListPolicy.
+    Route::get('/lists', [MovieListController::class, 'index'])
+        ->name('lists.index');
+
+    Route::get('/lists/create', [MovieListController::class, 'create'])
+        ->name('lists.create');
+
+    Route::post('/lists', [MovieListController::class, 'store'])
+        ->name('lists.store');
+
+    Route::get('/lists/{list}', [MovieListController::class, 'show'])
+        ->whereNumber('list')
+        ->name('lists.show');
+
+    Route::get('/lists/{list}/edit', [MovieListController::class, 'edit'])
+        ->whereNumber('list')
+        ->name('lists.edit');
+
+    Route::put('/lists/{list}', [MovieListController::class, 'update'])
+        ->whereNumber('list')
+        ->name('lists.update');
+
+    Route::delete('/lists/{list}', [MovieListController::class, 'destroy'])
+        ->whereNumber('list')
+        ->name('lists.destroy');
 
     Route::get('/profile/edit', [UserProfileController::class, 'edit'])
         ->name('profile.edit');

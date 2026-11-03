@@ -117,7 +117,7 @@
         <h2>Public lists</h2>
         @forelse($lists as $list)
             <article class="card">
-                <h3>{{ $list->title }}</h3>
+                <h3><a href="{{ route('lists.show', $list) }}" style="color:inherit;">{{ $list->title }}</a></h3>
                 <p class="meta">{{ $list->movies_count }} {{ \Illuminate\Support\Str::plural('movie', $list->movies_count) }}</p>
                 @if($list->description)
                     <p class="text">{{ $list->description }}</p>
