@@ -18,6 +18,7 @@ use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminReviewController;
+use App\Http\Controllers\AdminMovieController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -203,6 +204,20 @@ Route::middleware('auth')->group(function () {
             Route::patch('/reviews/{review}/restore', [AdminReviewController::class, 'restore'])
                 ->whereNumber('review')
                 ->name('reviews.restore');
+                            Route::get('/movies', [AdminMovieController::class, 'index'])
+                ->name('movies.index');
+
+            Route::get('/movies/{movie}/edit', [AdminMovieController::class, 'edit'])
+                ->whereNumber('movie')
+                ->name('movies.edit');
+
+            Route::put('/movies/{movie}', [AdminMovieController::class, 'update'])
+                ->whereNumber('movie')
+                ->name('movies.update');
+
+            Route::delete('/movies/{movie}', [AdminMovieController::class, 'destroy'])
+                ->whereNumber('movie')
+                ->name('movies.destroy');
                 
         });
 
