@@ -17,6 +17,7 @@ use App\Http\Controllers\GitHubAuthController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminReviewController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -192,6 +193,17 @@ Route::middleware('auth')->group(function () {
             Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])
                 ->whereNumber('user')
                 ->name('users.destroy');
+                        Route::get('/reviews', [AdminReviewController::class, 'index'])
+                ->name('reviews.index');
+
+            Route::patch('/reviews/{review}/hide', [AdminReviewController::class, 'hide'])
+                ->whereNumber('review')
+                ->name('reviews.hide');
+
+            Route::patch('/reviews/{review}/restore', [AdminReviewController::class, 'restore'])
+                ->whereNumber('review')
+                ->name('reviews.restore');
+                
         });
 
     Route::get('/history', [WatchHistoryController::class, 'index'])
