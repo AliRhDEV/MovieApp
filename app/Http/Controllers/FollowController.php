@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Notifications\NewFollowerNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -21,7 +22,12 @@ class FollowController extends Controller
         // Blocked accounts cannot gain new followers.
         abort_if($user->is_blocked, 404);
 
-        $viewer->following()->syncWithoutDetaching([$user->id]);
+        $result = $viewer->following()->syncWithoutDetaching([$user->id]);
+
+        // Notify only on a new follow, so following twice does not notify twice (S2-38).
+        if (! empty($result['attached'])) {
+            $user->notify(new NewFollowerNotification($viewer));
+        }
 
         return $this->backToProfile($user)
             ->with('status', "You are now following {$user->name}.");

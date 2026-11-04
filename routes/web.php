@@ -6,6 +6,7 @@ use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewLikeController;
 use App\Http\Controllers\MovieListController;
 use App\Http\Controllers\MovieListItemController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\UserConnectionsController;
 use App\Http\Controllers\UserProfileController; // ADDED
 use App\Http\Controllers\WatchlistController;
@@ -150,6 +151,13 @@ Route::middleware('auth')->group(function () {
     Route::delete('/lists/{list}/movies/{movie}', [MovieListItemController::class, 'destroy'])
         ->whereNumber(['list', 'movie'])
         ->name('lists.movies.destroy');
+
+    // In-app notifications (S2-38).
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->name('notifications.index');
+
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])
+        ->name('notifications.readAll');
 
     Route::get('/profile/edit', [UserProfileController::class, 'edit'])
         ->name('profile.edit');
