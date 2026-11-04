@@ -1,0 +1,2023 @@
+{
+	"info": {
+		"_postman_id": "36c5f497-4b6e-4591-aff7-433482dee5cf",
+		"name": "MovieApplication — Sprint 2 Reviews, Likes and Followers (S2-32)",
+		"description": "Cross-test for Hussein's Sprint 2 work: S2-15, S2-16, S2-17 (reviews), S2-36 (review likes) and S2-25 (followers/following pages).\n\nHOW TO RUN: on a fresh `php artisan migrate:fresh --seed`, start `php artisan serve`, then run the whole collection IN ORDER with the Collection Runner. Requests share one session cookie; the collection script reads the CSRF token from every HTML page into {{csrf}}. Redirects are not followed so each 302/403 can be checked. tmdbId 129 is not in the seeder, so the first review also proves LocalMovieService saves the movie once (needs TMDB_READ_ACCESS_TOKEN in .env).\n\nNever export real tokens or passwords other than the seeded demo password.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"event": [
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Runs after every request: keep the latest CSRF token and signed-in user id.",
+					"const html = pm.response.text();",
+					"const token = html.match(/name=\"_token\" value=\"([^\"]+)\"/);",
+					"if (token) { pm.collectionVariables.set('csrf', token[1]); }",
+					"const me = html.match(/href=\"[^\"]*\\/users\\/(\\d+)\"[^>]*>\\s*My profile/);",
+					"if (me) { pm.collectionVariables.set('currentUserId', me[1]); }"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://127.0.0.1:8000"
+		},
+		{
+			"key": "reviewerEmail",
+			"value": "demo-user-01@example.test"
+		},
+		{
+			"key": "otherEmail",
+			"value": "demo-user-02@example.test"
+		},
+		{
+			"key": "password",
+			"value": "password"
+		},
+		{
+			"key": "tmdbId",
+			"value": "129"
+		},
+		{
+			"key": "csrf",
+			"value": ""
+		},
+		{
+			"key": "currentUserId",
+			"value": ""
+		},
+		{
+			"key": "reviewerId",
+			"value": ""
+		},
+		{
+			"key": "reviewId",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "1. Setup: sign in as the reviewer",
+			"item": [
+				{
+					"name": "Login page (reads CSRF token)",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Log in as reviewer (demo-user-01)",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf}}",
+									"type": "text"
+								},
+								{
+									"key": "email",
+									"value": "{{reviewerEmail}}",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Logged in and redirected to /movies\", () => { pm.response.to.have.status(302); pm.expect(pm.response.headers.get(\"Location\")).to.match(/\\/movies$/); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Movie details as reviewer",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/{{tmdbId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"movies",
+								"{{tmdbId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Review form is shown\", () => pm.expect(pm.response.text()).to.include(\"name=\\\"rating\\\"\"));",
+									"pm.collectionVariables.set('reviewerId', pm.collectionVariables.get('currentUserId'));",
+									"pm.test(\"Reviewer id found\", () => pm.expect(pm.collectionVariables.get(\"reviewerId\")).to.match(/^\\d+$/));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "2. Reviews: reject bad rating, create, refuse a second one, edit (S2-15, S2-16, S2-17)",
+			"item": [
+				{
+					"name": "Rating outside 1-5 is rejected",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/{{tmdbId}}/reviews",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"movies",
+								"{{tmdbId}}",
+								"reviews"
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf}}",
+									"type": "text"
+								},
+								{
+									"key": "rating",
+									"value": "9",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Validation message is shown on the review form",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/{{tmdbId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"movies",
+								"{{tmdbId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Page contains: between 1 and 5\", () => pm.expect(pm.response.text()).to.include(\"between 1 and 5\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Create review (rating 4)",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/{{tmdbId}}/reviews",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"movies",
+								"{{tmdbId}}",
+								"reviews"
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf}}",
+									"type": "text"
+								},
+								{
+									"key": "rating",
+									"value": "4",
+									"type": "text"
+								},
+								{
+									"key": "body",
+									"value": "Postman cross-test review",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Redirected back to the movie\", () => { pm.response.to.have.status(302); pm.expect(pm.response.headers.get(\"Location\")).to.match(/\\/movies\\/\\d+$/); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Details show the new review",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/{{tmdbId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"movies",
+								"{{tmdbId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Page contains: Your review was added.\", () => pm.expect(pm.response.text()).to.include(\"Your review was added.\"));",
+									"pm.test(\"Page contains: Postman cross-test review\", () => pm.expect(pm.response.text()).to.include(\"Postman cross-test review\"));",
+									"const id = pm.response.text().match(/\\/reviews\\/(\\d+)\\/edit/);",
+									"if (id) { pm.collectionVariables.set('reviewId', id[1]); }",
+									"pm.test(\"Edit link for own review exists\", () => pm.expect(id).to.not.be.null);",
+									"pm.test(\"Empty-state message is gone\", () => pm.expect(pm.response.text()).to.not.include(\"No reviews yet.\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Second review for the same movie",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/{{tmdbId}}/reviews",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"movies",
+								"{{tmdbId}}",
+								"reviews"
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf}}",
+									"type": "text"
+								},
+								{
+									"key": "rating",
+									"value": "5",
+									"type": "text"
+								},
+								{
+									"key": "body",
+									"value": "Second try",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Second review is refused with a clear message",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/{{tmdbId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"movies",
+								"{{tmdbId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Page contains: You have already reviewed this movie.\", () => pm.expect(pm.response.text()).to.include(\"You have already reviewed this movie.\"));",
+									"pm.test(\"Second review was not saved\", () => pm.expect(pm.response.text()).to.not.include(\"Second try\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Author can open the edit page",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reviews/{{reviewId}}/edit",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reviews",
+								"{{reviewId}}",
+								"edit"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Author updates the review (rating 2)",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reviews/{{reviewId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reviews",
+								"{{reviewId}}"
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf}}",
+									"type": "text"
+								},
+								{
+									"key": "_method",
+									"value": "PUT",
+									"type": "text"
+								},
+								{
+									"key": "rating",
+									"value": "2",
+									"type": "text"
+								},
+								{
+									"key": "body",
+									"value": "Updated by Postman",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Redirected back to the movie\", () => { pm.response.to.have.status(302); pm.expect(pm.response.headers.get(\"Location\")).to.match(/\\/movies\\/\\d+$/); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Updated review is shown",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/{{tmdbId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"movies",
+								"{{tmdbId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Page contains: Your review was updated.\", () => pm.expect(pm.response.text()).to.include(\"Your review was updated.\"));",
+									"pm.test(\"Page contains: Updated by Postman\", () => pm.expect(pm.response.text()).to.include(\"Updated by Postman\"));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "3. Another user: 403s and likes (S2-16, S2-36)",
+			"item": [
+				{
+					"name": "Log out reviewer",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/logout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logout"
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf}}",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Logged out (302)\", () => pm.response.to.have.status(302));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Login page",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Log in as other user (demo-user-02)",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf}}",
+									"type": "text"
+								},
+								{
+									"key": "email",
+									"value": "{{otherEmail}}",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Logged in and redirected to /movies\", () => { pm.response.to.have.status(302); pm.expect(pm.response.headers.get(\"Location\")).to.match(/\\/movies$/); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Movie details as other user",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/{{tmdbId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"movies",
+								"{{tmdbId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Like button is shown on someone else's review\", () => pm.expect(pm.response.text()).to.include(\"Mark helpful\"));",
+									"pm.test(\"No edit link on someone else's review\", () => pm.expect(pm.response.text()).to.not.include(\"/reviews/\" + pm.collectionVariables.get(\"reviewId\") + \"/edit\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Other user cannot open the edit page",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reviews/{{reviewId}}/edit",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reviews",
+								"{{reviewId}}",
+								"edit"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Other user cannot update the review",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reviews/{{reviewId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reviews",
+								"{{reviewId}}"
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf}}",
+									"type": "text"
+								},
+								{
+									"key": "_method",
+									"value": "PUT",
+									"type": "text"
+								},
+								{
+									"key": "rating",
+									"value": "1",
+									"type": "text"
+								},
+								{
+									"key": "body",
+									"value": "Hacked",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Other user cannot delete the review",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reviews/{{reviewId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reviews",
+								"{{reviewId}}"
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf}}",
+									"type": "text"
+								},
+								{
+									"key": "_method",
+									"value": "DELETE",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Like the review",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reviews/{{reviewId}}/likes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reviews",
+								"{{reviewId}}",
+								"likes"
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf}}",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Counter shows 1 helpful",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/{{tmdbId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"movies",
+								"{{tmdbId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Page contains: 1 helpful\", () => pm.expect(pm.response.text()).to.include(\"1 helpful\"));",
+									"pm.test(\"Page contains: Unlike\", () => pm.expect(pm.response.text()).to.include(\"Unlike\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Like the same review again",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reviews/{{reviewId}}/likes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reviews",
+								"{{reviewId}}",
+								"likes"
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf}}",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Still 1 helpful (a user can like once)",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/{{tmdbId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"movies",
+								"{{tmdbId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Page contains: 1 helpful\", () => pm.expect(pm.response.text()).to.include(\"1 helpful\"));",
+									"pm.test(\"Counter did not go to 2\", () => pm.expect(pm.response.text()).to.not.include(\"2 helpful\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Unlike the review",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reviews/{{reviewId}}/likes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reviews",
+								"{{reviewId}}",
+								"likes"
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf}}",
+									"type": "text"
+								},
+								{
+									"key": "_method",
+									"value": "DELETE",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Counter back to 0 helpful",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/{{tmdbId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"movies",
+								"{{tmdbId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Page contains: 0 helpful\", () => pm.expect(pm.response.text()).to.include(\"0 helpful\"));",
+									"pm.test(\"Page contains: Mark helpful\", () => pm.expect(pm.response.text()).to.include(\"Mark helpful\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Sort reviews by most helpful",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/{{tmdbId}}?sort=helpful",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"movies",
+								"{{tmdbId}}"
+							],
+							"query": [
+								{
+									"key": "sort",
+									"value": "helpful"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Invalid review sort is rejected",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/{{tmdbId}}?sort=bad",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"movies",
+								"{{tmdbId}}"
+							],
+							"query": [
+								{
+									"key": "sort",
+									"value": "bad"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "4. Followers and following pages (S2-25)",
+			"item": [
+				{
+					"name": "Reviewer's followers page",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users/{{reviewerId}}/followers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"{{reviewerId}}",
+								"followers"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Reviewer's following page",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users/{{reviewerId}}/following",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"{{reviewerId}}",
+								"following"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Unknown user returns 404",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users/999999/followers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"999999",
+								"followers"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "5. Reviewer: own like refused, delete review (S2-36, S2-16, S2-17)",
+			"item": [
+				{
+					"name": "Log out other user",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/logout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logout"
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf}}",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Logged out (302)\", () => pm.response.to.have.status(302));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Login page",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Log in as reviewer again",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf}}",
+									"type": "text"
+								},
+								{
+									"key": "email",
+									"value": "{{reviewerEmail}}",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Logged in and redirected to /movies\", () => { pm.response.to.have.status(302); pm.expect(pm.response.headers.get(\"Location\")).to.match(/\\/movies$/); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Movie details as reviewer",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/{{tmdbId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"movies",
+								"{{tmdbId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"No like button on your own review\", () => pm.expect(pm.response.text()).to.not.include(\"Mark helpful\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Reviewer cannot like their own review",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reviews/{{reviewId}}/likes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reviews",
+								"{{reviewId}}",
+								"likes"
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf}}",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Reviewer deletes their review",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reviews/{{reviewId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reviews",
+								"{{reviewId}}"
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf}}",
+									"type": "text"
+								},
+								{
+									"key": "_method",
+									"value": "DELETE",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Redirected back to the movie\", () => { pm.response.to.have.status(302); pm.expect(pm.response.headers.get(\"Location\")).to.match(/\\/movies\\/\\d+$/); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Review is gone",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/{{tmdbId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"movies",
+								"{{tmdbId}}"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Page contains: Your review was deleted.\", () => pm.expect(pm.response.text()).to.include(\"Your review was deleted.\"));",
+									"pm.test(\"Edit link is gone\", () => pm.expect(pm.response.text()).to.not.include(\"/reviews/\" + pm.collectionVariables.get(\"reviewId\") + \"/edit\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Deleted review returns 404",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reviews/{{reviewId}}/edit",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reviews",
+								"{{reviewId}}",
+								"edit"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "6. Guests",
+			"item": [
+				{
+					"name": "Log out",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/logout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logout"
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf}}",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Logged out (302)\", () => pm.response.to.have.status(302));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Guest is redirected from the followers page",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users/{{reviewerId}}/followers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"{{reviewerId}}",
+								"followers"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Redirected to /login\", () => { pm.response.to.have.status(302); pm.expect(pm.response.headers.get(\"Location\")).to.match(/\\/login$/); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Login page (guest CSRF token)",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Guest cannot post a review",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/movies/{{tmdbId}}/reviews",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"movies",
+								"{{tmdbId}}",
+								"reviews"
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf}}",
+									"type": "text"
+								},
+								{
+									"key": "rating",
+									"value": "5",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Redirected to /login\", () => { pm.response.to.have.status(302); pm.expect(pm.response.headers.get(\"Location\")).to.match(/\\/login$/); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Guest cannot like a review",
+					"protocolProfileBehavior": {
+						"followRedirects": false,
+						"disableCookies": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/reviews/{{reviewId}}/likes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"reviews",
+								"{{reviewId}}",
+								"likes"
+							]
+						},
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf}}",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Redirected to /login\", () => { pm.response.to.have.status(302); pm.expect(pm.response.headers.get(\"Location\")).to.match(/\\/login$/); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}
