@@ -19,6 +19,7 @@ use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\AdminMovieController;
+use App\Http\Controllers\FeedController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -218,12 +219,14 @@ Route::middleware('auth')->group(function () {
             Route::delete('/movies/{movie}', [AdminMovieController::class, 'destroy'])
                 ->whereNumber('movie')
                 ->name('movies.destroy');
+                    
                 
         });
 
     Route::get('/history', [WatchHistoryController::class, 'index'])
         ->name('history.index');
-
+    Route::get('/feed', [FeedController::class, 'index'])
+                ->name('feed.index');
     Route::post('/users/{user}/follow', [FollowController::class, 'store'])
         ->whereNumber('user')
         ->middleware('throttle:30,1')
