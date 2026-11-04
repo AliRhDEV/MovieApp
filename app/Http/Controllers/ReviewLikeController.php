@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Review;
+use App\Notifications\ReviewLikedNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -12,7 +13,12 @@ class ReviewLikeController extends Controller
     {
         $this->authorizeVisibleOtherReview($request, $review);
 
-        $request->user()->reviewLikes()->firstOrCreate(['review_id' => $review->id]);
+        $like = $request->user()->reviewLikes()->firstOrCreate(['review_id' => $review->id]);
+
+        // Notify the author only on a new like, so liking twice does not notify twice (S2-38).
+        if ($like->wasRecentlyCreated) {
+            $review->user->notify(new ReviewLikedNotification($request->user(), $review));
+        }
 
         return $this->backToMovie($request, $review)
             ->with('status', 'Review marked as helpful.');
