@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\MovieList;
+use App\Models\Review;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\View\View;
+
+class FeedController extends Controller
+{
+    private const PER_PAGE = 15;
+
+    /** How many recent reviews and lists are looked at before they are merged. */
+    private const SOURCE_LIMIT = 50;
+
+    public function index(Request $request): View
+    {
+        $viewer = $request->user();
+
+        $followingCount = $viewer->following()->count();
+
+        // Same privacy rules as the profile page: blocked members, private
+        // profiles and members who hide their activity never show up here.
+        $authorIds = $viewer->following()
+            ->where('users.is_blocked', false)
+            ->where('users.is_profile_public', true)
+            ->where('users.show_activity', true)
+            ->pluck('users.id');
+
+        $reviews = Review::query()
+            ->whereIn('user_id', $authorIds)
+            ->where('is_hidden', false)
+            ->with(['user', 'movie'])
+            ->latest()
+            ->limit(self::SOURCE_LIMIT)
+            ->get()
+            ->map(fn (Review $review) => [
+                'type' => 'review',
+                'at' => $review->created_at,
+                'item' => $review,
+            ]);
+
+        $lists = MovieList::query()
+            ->public()
+            ->whereIn('user_id', $authorIds)
+            ->with('user')
+            ->withCount('movies')
+            ->latest()
+            ->limit(self::SOURCE_LIMIT)
+            ->get()
+            ->map(fn (MovieList $list) => [
+                'type' => 'list',
+                'at' => $list->created_at,
+                'item' => $list,
+            ]);
+
+        $activities = $reviews->concat($lists)->sortByDesc('at')->values();
+
+        $page = max(1, (int) $request->query('page', 1));
+
+        $paginator = new LengthAwarePaginator(
+            $activities->forPage($page, self::PER_PAGE)->values(),
+            $activities->count(),
+            self::PER_PAGE,
+            $page,
+            ['path' => route('feed.index')]
+        );
+
+        return view('feed.index', [
+            'activities' => $paginator,
+            'followingCount' => $followingCount,
+        ]);
+    }
+}

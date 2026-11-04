@@ -31,7 +31,10 @@
     <a href="{{ route('history.index') }}" style="color:#fca5a5;">
         History
     </a>
-    
+    <a href="{{ route('feed.index') }}" style="color:#fca5a5;">
+        Feed
+    </a>
+
     @php $unreadNotifications = auth()->user()->unreadNotifications()->count(); @endphp
     <a href="{{ route('notifications.index') }}" data-feature="notification-bell"
        aria-label="Notifications, {{ $unreadNotifications }} unread"
@@ -44,7 +47,6 @@
             </span>
         @endif
     </a>
-
     @if(auth()->user()->isAdmin())
         <a href="{{ route('admin.dashboard') }}" style="color:#fca5a5;">
             Admin dashboard
