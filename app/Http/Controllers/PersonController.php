@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\MovieApiService;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
+use RuntimeException;
+
+/** Actor and crew pages, opened from a movie's cast list. Data comes live from TMDB. */
+class PersonController extends Controller
+{
+    public function show(int $id, MovieApiService $movieApiService): Response
+    {
+        try {
+            $person = $movieApiService->getPerson($id);
+        } catch (RequestException $e) {
+            report($e);
+            $notFound = $e->response->status() === 404;
+
+            return response()->view('people.show', [
+                'person' => null,
+                'error' => $notFound
+                    ? 'This person could not be found.'
+                    : 'This page is temporarily unavailable. Please try again later.',
+            ], $notFound ? 404 : 503);
+        } catch (ConnectionException | RuntimeException $e) {
+            report($e);
+
+            return response()->view('people.show', [
+                'person' => null,
+                'error' => 'This page is temporarily unavailable. Please try again later.',
+            ], 503);
+        }
+
+        return response()->view('people.show', [
+            'person' => $person,
+            'born' => $this->bornText($person),
+            'knownFor' => $this->knownFor($person),
+            'error' => null,
+        ]);
+    }
+
+    /**
+     * Their most popular movies: acting roles for actors, otherwise crew work
+     * (directors, writers). One entry per movie.
+     */
+    private function knownFor(array $person): array
+    {
+        $credits = $person['movie_credits'] ?? [];
+        $isActor = ($person['known_for_department'] ?? 'Acting') === 'Acting';
+        $list = $isActor ? ($credits['cast'] ?? []) : ($credits['crew'] ?? []);
+
+        if (empty($list)) {
+            $list = $isActor ? ($credits['crew'] ?? []) : ($credits['cast'] ?? []);
+        }
+
+        return collect($list)
+            ->filter(fn (array $movie) => ! empty($movie['id']) && ! empty($movie['title']))
+            ->unique('id')
+            ->sortByDesc(fn (array $movie) => (float) ($movie['popularity'] ?? 0))
+            ->take(18)
+            ->map(fn (array $movie) => $movie + [
+                // Shown under the title on the card: "as Cobb" for actors, "Director" for crew.
+                'role' => ! empty($movie['character']) ? 'as ' . $movie['character'] : ($movie['job'] ?? null),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /** "12 Nov 1974 in Los Angeles, California, USA (age 51)", or null when unknown. */
+    private function bornText(array $person): ?string
+    {
+        if (empty($person['birthday'])) {
+            return null;
+        }
+
+        try {
+            $birthday = Carbon::parse($person['birthday']);
+        } catch (\Throwable $e) {
+            return null;
+        }
+
+        $text = $birthday->format('j M Y');
+
+        if (! empty($person['place_of_birth'])) {
+            $text .= ' in ' . $person['place_of_birth'];
+        }
+
+        if (empty($person['deathday'])) {
+            $text .= ' (age ' . $birthday->age . ')';
+        }
+
+        return $text;
+    }
+}

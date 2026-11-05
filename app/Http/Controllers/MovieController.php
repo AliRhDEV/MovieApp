@@ -9,6 +9,7 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use RuntimeException;
 
@@ -20,49 +21,60 @@ class MovieController extends Controller
     public function index(Request $request, MovieApiService $movieApiService): View
     {
         $validated = $request->validate([
+            // "mode" is still accepted so older links keep working; the page now uses one form.
             'mode' => ['nullable', 'in:search,discover'],
             'query' => ['nullable', 'string', 'max:100'],
-            'genre' => ['nullable', 'in:28,12,16,35,80,18,27,878,53,10749,14,99,10751,9648,36,10402,10752,37,10770'],
+            'genre' => ['nullable', Rule::in(array_keys(config('movies.genres')))],
             'year' => ['nullable', 'integer', 'between:1900,2100'],
             'rating' => ['nullable', 'numeric', 'between:0,10'],
-            'language' => ['nullable', 'in:en,fr,ar,es,ja,ko,hi'],
-            'sort' => ['nullable', 'in:popularity.desc,vote_average.desc,primary_release_date.desc,primary_release_date.asc'],
+            'language' => ['nullable', Rule::in(array_keys(config('movies.languages')))],
+            'sort' => ['nullable', Rule::in(array_keys(config('movies.sorts')))],
             'page' => ['nullable', 'integer', 'between:1,' . self::MAX_TMDB_PAGE],
         ]);
 
-        $mode = $validated['mode'] ?? 'search';
         $query = trim((string) ($validated['query'] ?? ''));
+        $sort = $validated['sort'] ?? null;
         $filters = [
             'genre' => $validated['genre'] ?? '',
             'year' => $validated['year'] ?? '',
             'rating' => $validated['rating'] ?? '',
             'language' => $validated['language'] ?? '',
-            'sort' => $validated['sort'] ?? 'popularity.desc',
+            'sort' => $sort ?? '',
         ];
         $page = (int) ($validated['page'] ?? 1);
-        $filters['page'] = $page;
+
+        $hasQuery = $query !== '';
+        $hasFilters = $filters['genre'] !== '' || $filters['year'] !== ''
+            || $filters['rating'] !== '' || $filters['language'] !== '' || $sort !== null;
+
+        // Three cases: a title (with optional filters), filters only, or nothing yet.
+        $mode = $hasQuery ? 'search' : (($hasFilters || ($validated['mode'] ?? null) === 'discover') ? 'discover' : 'browse');
+        $browsing = $mode === 'browse';
+        $searched = ! $browsing;
+        // Genre, rating and language cannot be sent to TMDB's title search; they are applied here.
+        $filteredLocally = $hasQuery && ($filters['genre'] !== '' || $filters['rating'] !== '' || $filters['language'] !== '');
 
         $movies = [];
         $totalPages = 1;
         $totalResults = 0;
         $error = null;
-        $searched = $mode === 'discover' || $query !== '';
-        // No search and no filters yet: show popular movies so the page is never empty.
-        $browsing = ! $searched;
 
         try {
-            if ($browsing) {
-                $data = $movieApiService->discoverMovies([
-                    'sort' => 'popularity.desc',
+            if ($mode === 'search') {
+                $data = $movieApiService->searchMovies($query, $page, $filters['year'] !== '' ? (int) $filters['year'] : null);
+                $movies = $this->applyLocalFilters($data['results'] ?? [], $filters);
+            } elseif ($mode === 'discover') {
+                $data = $movieApiService->discoverMovies(array_merge($filters, [
+                    'sort' => $sort ?? 'popularity.desc',
                     'page' => $page,
-                ]);
+                ]));
+                $movies = $data['results'] ?? [];
             } else {
-                $data = $mode === 'discover'
-                    ? $movieApiService->discoverMovies($filters)
-                    : $movieApiService->searchMovies($query, $page);
+                // No search and no filters yet: show popular movies so the page is never empty.
+                $data = $movieApiService->discoverMovies(['sort' => 'popularity.desc', 'page' => $page]);
+                $movies = $data['results'] ?? [];
             }
 
-            $movies = $data['results'] ?? [];
             // TMDB never returns more than 500 pages.
             $totalPages = max(1, min((int) ($data['total_pages'] ?? 1), self::MAX_TMDB_PAGE));
             $totalResults = (int) ($data['total_results'] ?? count($movies));
@@ -71,10 +83,58 @@ class MovieController extends Controller
             $error = 'Movies are temporarily unavailable. Please try again later.';
         }
 
-        return view('movies.index', compact(
-            'movies', 'query', 'filters', 'mode', 'error', 'searched', 'browsing',
-            'page', 'totalPages', 'totalResults'
-        ));
+        return view('movies.index', [
+            'movies' => $movies,
+            'query' => $query,
+            'filters' => $filters,
+            'mode' => $mode,
+            'error' => $error,
+            'searched' => $searched,
+            'browsing' => $browsing,
+            'filteredLocally' => $filteredLocally,
+            'filtersOpen' => $hasFilters,
+            'page' => $page,
+            'totalPages' => $totalPages,
+            'totalResults' => $totalResults,
+            'genres' => config('movies.genres'),
+            'languages' => config('movies.languages'),
+            'sorts' => config('movies.sorts'),
+            'ratings' => config('movies.ratings'),
+        ]);
+    }
+
+    /**
+     * Apply genre, minimum rating, language and sort to one page of title-search results.
+     * TMDB includes genre_ids, vote_average, original_language and popularity in each result.
+     */
+    private function applyLocalFilters(array $results, array $filters): array
+    {
+        $movies = collect($results);
+
+        if ($filters['genre'] !== '') {
+            $genreId = (int) $filters['genre'];
+            $movies = $movies->filter(fn (array $movie) => in_array($genreId, $movie['genre_ids'] ?? [], true));
+        }
+
+        if ($filters['rating'] !== '') {
+            $minimum = (float) $filters['rating'];
+            $movies = $movies->filter(fn (array $movie) => (float) ($movie['vote_average'] ?? 0) >= $minimum);
+        }
+
+        if ($filters['language'] !== '') {
+            $movies = $movies->filter(fn (array $movie) => ($movie['original_language'] ?? null) === $filters['language']);
+        }
+
+        // Without a chosen sort, keep TMDB's "best match" order.
+        $movies = match ($filters['sort']) {
+            'popularity.desc' => $movies->sortByDesc(fn (array $movie) => (float) ($movie['popularity'] ?? 0)),
+            'vote_average.desc' => $movies->sortByDesc(fn (array $movie) => (float) ($movie['vote_average'] ?? 0)),
+            'primary_release_date.desc' => $movies->sortByDesc(fn (array $movie) => $movie['release_date'] ?? ''),
+            'primary_release_date.asc' => $movies->sortBy(fn (array $movie) => ($movie['release_date'] ?? '') ?: '9999'),
+            default => $movies,
+        };
+
+        return $movies->values()->all();
     }
 
     public function upcoming(Request $request, MovieApiService $movieApiService): View
@@ -155,6 +215,8 @@ class MovieController extends Controller
                 'director' => $this->directorNames($movie),
                 'runtime' => $this->formatRuntime($movie['runtime'] ?? null),
                 'cast' => array_slice($movie['credits']['cast'] ?? [], 0, 10),
+                'trailerKey' => $this->trailerKey($movie),
+                'recommendations' => array_slice($movie['recommendations']['results'] ?? [], 0, 12),
                 'myLists' => $this->listsForAddMenu($request, $id),
                 'error' => null,
             ]);
@@ -192,6 +254,26 @@ class MovieController extends Controller
             ->withExists(['movies as has_movie' => fn ($query) => $query->where('movies.id', $localMovieId ?? 0)])
             ->orderBy('title')
             ->get(['id', 'title', 'is_public']);
+    }
+
+    /**
+     * The YouTube key of the best trailer TMDB has for this movie, or null.
+     * Prefers official trailers, then any trailer, then a teaser.
+     */
+    private function trailerKey(array $movie): ?string
+    {
+        $video = collect($movie['videos']['results'] ?? [])
+            ->filter(fn (array $video) => ($video['site'] ?? null) === 'YouTube'
+                && in_array($video['type'] ?? null, ['Trailer', 'Teaser'], true)
+                // The key goes into an embed URL, so accept only YouTube's id characters.
+                && preg_match('/^[A-Za-z0-9_-]{6,20}$/', (string) ($video['key'] ?? '')) === 1)
+            ->sortBy(fn (array $video) => [
+                ($video['type'] ?? '') === 'Trailer' ? 0 : 1,
+                ! empty($video['official']) ? 0 : 1,
+            ])
+            ->first();
+
+        return $video['key'] ?? null;
     }
 
     /** Names of the director(s) from the TMDB crew list, or null if none. */
