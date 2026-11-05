@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    @include('partials.head')
+
+    <title>@yield('title', 'MovieApplication') | MovieApplication</title>
+
+    @stack('styles')
+</head>
+<body>
+    @include('partials.account-nav')
+
+    <main class="page">
+        <div class="container @yield('container')">
+            @yield('content')
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <span>&copy; {{ date('Y') }} MovieApplication</span>
+            <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+        </div>
+    </footer>
+
+    @stack('scripts')
+</body>
+</html>

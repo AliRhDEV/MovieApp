@@ -2,133 +2,104 @@
 
 @section('title', 'Edit movie')
 
-@push('styles')
-    <style>
-        .movie-form {
-            max-width: 700px;
-            padding: 20px;
-            background: #1f2937;
-            border-radius: 10px;
-        }
-
-        .movie-form label {
-            display: block;
-            margin: 16px 0 6px;
-        }
-
-        .movie-form input,
-        .movie-form textarea {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #6b7280;
-            border-radius: 6px;
-            background: #111827;
-            color: #f9fafb;
-            font: inherit;
-        }
-
-        .movie-form input[readonly] {
-            color: #9ca3af;
-        }
-
-        .movie-form .hint {
-            margin: 4px 0 0;
-            color: #9ca3af;
-            font-size: 13px;
-        }
-
-        .movie-form a {
-            color: #fca5a5;
-        }
-
-        .admin-button {
-            margin-top: 20px;
-            margin-right: 12px;
-            padding: 10px 18px;
-            border: 0;
-            border-radius: 6px;
-            background: #dc2626;
-            color: white;
-            font: inherit;
-            cursor: pointer;
-        }
-    </style>
-@endpush
-
 @section('content')
-    <p><a href="{{ route('admin.movies.index') }}" style="color:#fca5a5;">&larr; Back to movies</a></p>
+    <a class="back-link" href="{{ route('admin.movies.index') }}">
+        @include('partials.icon', ['name' => 'arrow-left']) Back to movies
+    </a>
 
-    <h1>Edit {{ $movie->title }}</h1>
-
-    <p>
-        Used by {{ $movie->reviews_count }} review(s),
-        {{ $movie->movie_list_items_count }} list entries,
-        {{ $movie->watchlist_items_count }} watchlist items and
-        {{ $movie->watch_history_count }} history entries.
-    </p>
+    <header class="page-header">
+        <div>
+            <h1>Edit {{ $movie->title }}</h1>
+            <p class="page-subtitle">
+                Used by {{ $movie->reviews_count }} review(s),
+                {{ $movie->movie_list_items_count }} list entries,
+                {{ $movie->watchlist_items_count }} watchlist items and
+                {{ $movie->watch_history_count }} history entries.
+            </p>
+        </div>
+    </header>
 
     <form
-        class="movie-form"
+        class="panel movie-form"
+        style="max-width:760px;"
         method="POST"
         action="{{ route('admin.movies.update', ['movie' => $movie->id]) }}"
     >
         @csrf
         @method('PUT')
 
-        <label for="tmdb_id">TMDB id</label>
-        <input id="tmdb_id" type="text" value="{{ $movie->tmdb_id }}" readonly>
-        <p class="hint">The TMDB id links this movie to TMDB and cannot be changed.</p>
+        <div class="field">
+            <label for="tmdb_id">TMDB id</label>
+            <input id="tmdb_id" type="text" value="{{ $movie->tmdb_id }}" readonly>
+            <p class="hint">The TMDB id links this movie to TMDB and cannot be changed.</p>
+        </div>
 
-        <label for="title">Title</label>
-        <input
-            id="title"
-            type="text"
-            name="title"
-            value="{{ old('title', $movie->title) }}"
-            maxlength="255"
-            required
-        >
+        <div class="field">
+            <label for="title">Title</label>
+            <input
+                id="title"
+                type="text"
+                name="title"
+                value="{{ old('title', $movie->title) }}"
+                maxlength="255"
+                required
+            >
+        </div>
 
-        <label for="overview">Overview</label>
-        <textarea id="overview" name="overview" rows="6" maxlength="5000">{{ old('overview', $movie->overview) }}</textarea>
+        <div class="field">
+            <label for="overview">Overview</label>
+            <textarea id="overview" name="overview" rows="6" maxlength="5000">{{ old('overview', $movie->overview) }}</textarea>
+        </div>
 
-        <label for="release_date">Release date</label>
-        <input
-            id="release_date"
-            type="date"
-            name="release_date"
-            value="{{ old('release_date', $movie->release_date?->format('Y-m-d')) }}"
-        >
+        <div class="form-grid">
+            <div class="field">
+                <label for="release_date">Release date</label>
+                <input
+                    id="release_date"
+                    type="date"
+                    name="release_date"
+                    value="{{ old('release_date', $movie->release_date?->format('Y-m-d')) }}"
+                >
+            </div>
 
-        <label for="runtime">Runtime (minutes)</label>
-        <input
-            id="runtime"
-            type="number"
-            name="runtime"
-            value="{{ old('runtime', $movie->runtime) }}"
-            min="1"
-            max="1000"
-        >
+            <div class="field">
+                <label for="runtime">Runtime (minutes)</label>
+                <input
+                    id="runtime"
+                    type="number"
+                    name="runtime"
+                    value="{{ old('runtime', $movie->runtime) }}"
+                    min="1"
+                    max="1000"
+                >
+            </div>
+        </div>
 
-        <label for="poster_path">Poster path</label>
-        <input
-            id="poster_path"
-            type="text"
-            name="poster_path"
-            value="{{ old('poster_path', $movie->poster_path) }}"
-            maxlength="255"
-        >
+        <div class="field">
+            <label for="poster_path">Poster path</label>
+            <input
+                id="poster_path"
+                type="text"
+                name="poster_path"
+                value="{{ old('poster_path', $movie->poster_path) }}"
+                maxlength="255"
+            >
+        </div>
 
-        <label for="trailer_url">Trailer URL</label>
-        <input
-            id="trailer_url"
-            type="url"
-            name="trailer_url"
-            value="{{ old('trailer_url', $movie->trailer_url) }}"
-            maxlength="255"
-        >
+        <div class="field">
+            <label for="trailer_url">Trailer URL</label>
+            <input
+                id="trailer_url"
+                type="url"
+                name="trailer_url"
+                value="{{ old('trailer_url', $movie->trailer_url) }}"
+                maxlength="255"
+            >
+        </div>
 
-        <button class="admin-button" type="submit">Save changes</button>
-        <a href="{{ route('admin.movies.index') }}">Cancel</a>
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Save changes</button>
+            <a class="btn btn-ghost" href="{{ route('admin.movies.index') }}">Cancel</a>
+        </div>
     </form>
 @endsection

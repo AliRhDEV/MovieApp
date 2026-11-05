@@ -1,67 +1,37 @@
+@extends('layouts.app')
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Movies | MovieApplication</title>
-    <style>
-        * { box-sizing: border-box; }
-        body { margin: 0; background: #111827; color: #f9fafb; font: 16px Arial, sans-serif; }
-        .container { max-width: 1200px; margin: auto; padding: 32px 20px; }
-        h1 { text-align: center; margin: 12px 0 30px; }
-        h2 { margin-top: 0; }
-        .search-form { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; }
-        input, select { padding: 11px; border: 1px solid #9ca3af; border-radius: 6px; background: #fff; color: #111827; }
-        .search-form input { width: min(550px, 75%); }
-        button { padding: 11px 20px; border: 0; border-radius: 6px; background: #dc2626; color: white; cursor: pointer; font-weight: bold; }
-        button:hover { background: #b91c1c; }
-        .filter-panel { background: #1f2937; border-radius: 12px; padding: 22px; margin-bottom: 30px; }
-        .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-bottom: 18px; }
-        .filter-grid label { display: block; font-size: 14px; margin-bottom: 7px; }
-        .filter-grid input, .filter-grid select { width: 100%; }
-        .muted { color: #cbd5e1; }
-        .message { padding: 18px; text-align: center; background: #1f2937; border-radius: 8px; }
-        .error { color: #fecaca; }
-        .movie-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 20px; }
-        .movie-card { padding: 14px; border-radius: 10px; background: #1f2937; }
-        .poster { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 7px; background: #374151; }
-        .no-poster { display: grid; place-items: center; color: #d1d5db; }
-        .movie-card h3 { margin: 13px 0 8px; }
-        .movie-card p { color: #d1d5db; font-size: 14px; line-height: 1.45; }
-        .details-link { display: inline-block; margin: 6px 0; color: #fca5a5; font-weight: bold; }
-        .details-link:hover { color: #fff; }
-        .results-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px; }
-        .results-header a { color: #fca5a5; font-size: 14px; }
-        .pagination { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 30px; }
-        .pagination a, .pagination span.disabled { padding: 9px 16px; border-radius: 6px; background: #1f2937; color: #f9fafb; text-decoration: none; }
-        .pagination a:hover { background: #dc2626; }
-        .pagination span.disabled { color: #6b7280; }
-        footer { text-align: center; color: #9ca3af; font-size: 12px; margin-top: 40px; }
-        @media (max-width: 520px) { .search-form { flex-wrap: wrap; } .search-form input { width: 100%; } }
-    </style>
-</head>
-<body>
-<div class="container">
-    @include('partials.account-nav')
-    <h1>Movie Search</h1>
+@section('title', 'Movies')
 
-    <!-- Search titles. Keep separate from movie discovery filters. -->
-    <form method="GET" action="{{ route('movies.index') }}" class="search-form">
-        <input type="hidden" name="mode" value="search">
-        <input type="text" name="query" value="{{ $query }}"
-               placeholder="Search for a movie title..." maxlength="100"
-               aria-label="Movie title">
-        <button type="submit">Search</button>
-    </form>
+@section('content')
+    <section class="discover-hero">
+        <span class="eyebrow">@include('partials.icon', ['name' => 'film']) Movie Search</span>
+        <h1>Find your next favourite film</h1>
+        <p class="page-subtitle">Search millions of titles, or narrow things down with the discovery filters below.</p>
+
+        <!-- Search titles. Keep separate from movie discovery filters. -->
+        <form method="GET" action="{{ route('movies.index') }}" class="search-bar search-bar-lg" role="search">
+            <input type="hidden" name="mode" value="search">
+            @include('partials.icon', ['name' => 'search', 'class' => 'search-icon'])
+            <input type="text" name="query" value="{{ $query }}"
+                   placeholder="Search for a movie title..." maxlength="100"
+                   aria-label="Movie title">
+            <button class="btn btn-primary btn-lg" type="submit">Search</button>
+        </form>
+    </section>
 
     <!-- Discover movies by combining filters. -->
-    <section class="filter-panel">
-        <h2>Discover Movies</h2>
-        <p class="muted">Choose any combination of filters, then click Apply Filters.</p>
+    <details class="filter-panel" @if(($mode ?? '') !== 'search') open @endif>
+        <summary>
+            <div>
+                <h2>Discover Movies</h2>
+                <p>Choose any combination of filters, then click Apply Filters.</p>
+            </div>
+            @include('partials.icon', ['name' => 'chevron-down', 'class' => 'chevron'])
+        </summary>
+
         <form method="GET" action="{{ route('movies.index') }}">
             <input type="hidden" name="mode" value="discover">
-            <div class="filter-grid">
+            <div class="form-grid">
                 <div>
                     <label for="genre">Genre</label>
                     <select name="genre" id="genre">
@@ -122,23 +92,33 @@
                     </select>
                 </div>
             </div>
-            <button type="submit">Apply Filters</button>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">
+                    @include('partials.icon', ['name' => 'sliders'])
+                    Apply Filters
+                </button>
+            </div>
         </form>
-    </section>
+    </details>
 
     @if($errors->any())
-        <div class="message error">
-            @foreach($errors->all() as $message)
-                <p>{{ $message }}</p>
-            @endforeach
+        <div class="alert alert-error" role="alert">
+            <div>
+                @foreach($errors->all() as $message)
+                    <p>{{ $message }}</p>
+                @endforeach
+            </div>
         </div>
     @endif
 
     @if($error)
-        <p class="message error">{{ $error }}</p>
+        <p class="alert alert-error">{{ $error }}</p>
     @elseif($searched)
         @if(count($movies) === 0)
-            <p class="message">No movies found. Try different search terms or filters.</p>
+            <div class="empty-state">
+                <span class="empty-icon">@include('partials.icon', ['name' => 'search'])</span>
+                <p>No movies found. Try different search terms or filters.</p>
+            </div>
         @else
             <div class="results-header">
                 <h2>{{ $mode === 'discover' ? 'Filtered movies' : 'Search results' }}</h2>
@@ -147,35 +127,51 @@
                     &middot; <a href="{{ route('movies.index') }}">Clear</a>
                 </span>
             </div>
+
             <div class="movie-grid">
                 @foreach($movies as $movie)
+                    @php($detailsUrl = route('movies.show', ['id' => $movie['id']]))
                     <article class="movie-card">
-                        @if(!empty($movie['poster_path']))
-                            <img class="poster" loading="lazy"
-                                 src="https://image.tmdb.org/t/p/w342{{ $movie['poster_path'] }}"
-                                 alt="Poster for {{ $movie['title'] ?? 'movie' }}">
-                        @else
-                            <div class="poster no-poster">No poster available</div>
-                        @endif
-                        <h3>{{ $movie['title'] ?? 'Untitled' }}</h3>
-                        <a class="details-link" href="{{ route('movies.show', ['id' => $movie['id']]) }}">View details &rarr;</a>
-                        <p>Release: {{ ($movie['release_date'] ?? '') ?: 'Unknown' }}</p>
-                        <p>Rating: {{ number_format((float) ($movie['vote_average'] ?? 0), 1) }}/10</p>
-                        <p>{{ \Illuminate\Support\Str::limit($movie['overview'] ?? 'No overview available.', 140) }}</p>
+                        <a class="poster-wrap" href="{{ $detailsUrl }}" tabindex="-1" aria-hidden="true">
+                            @if(!empty($movie['poster_path']))
+                                <img loading="lazy"
+                                     src="https://image.tmdb.org/t/p/w342{{ $movie['poster_path'] }}"
+                                     alt="Poster for {{ $movie['title'] ?? 'movie' }}">
+                            @else
+                                <div class="poster-fallback">
+                                    @include('partials.icon', ['name' => 'image'])
+                                    No poster available
+                                </div>
+                            @endif
+                            <span class="rating-pill">
+                                @include('partials.icon', ['name' => 'star'])
+                                {{ number_format((float) ($movie['vote_average'] ?? 0), 1) }}
+                            </span>
+                            <span class="overlay">
+                                <span class="overlay-text">{{ \Illuminate\Support\Str::limit($movie['overview'] ?? 'No overview available.', 140) }}</span>
+                            </span>
+                        </a>
+                        <div class="card-body">
+                            <h3><a href="{{ $detailsUrl }}">{{ $movie['title'] ?? 'Untitled' }}</a></h3>
+                            <p class="card-meta">
+                                <span>{{ ($movie['release_date'] ?? '') ?: 'Unknown' }}</span>
+                                <span>Rating: {{ number_format((float) ($movie['vote_average'] ?? 0), 1) }}/10</span>
+                            </p>
+                        </div>
                     </article>
                 @endforeach
             </div>
 
             {{-- Pagination keeps the current search or filters in the link. --}}
             @if($totalPages > 1)
-                <nav class="pagination" aria-label="Pages">
+                <nav class="pager" aria-label="Pages">
                     @if($page > 1)
                         <a href="{{ request()->fullUrlWithQuery(['page' => $page - 1]) }}" rel="prev">&larr; Previous</a>
                     @else
                         <span class="disabled">&larr; Previous</span>
                     @endif
 
-                    <span class="muted">Page {{ $page }} of {{ $totalPages }}</span>
+                    <span class="page-status">Page {{ $page }} of {{ $totalPages }}</span>
 
                     @if($page < $totalPages)
                         <a href="{{ request()->fullUrlWithQuery(['page' => $page + 1]) }}" rel="next">Next &rarr;</a>
@@ -186,10 +182,9 @@
             @endif
         @endif
     @else
-        <p class="message">Search for a title above, or explore movies using the filters.</p>
+        <div class="empty-state">
+            <span class="empty-icon">@include('partials.icon', ['name' => 'film'])</span>
+            <p>Search for a title above, or explore movies using the filters.</p>
+        </div>
     @endif
-
-    <footer>This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
-</div>
-</body>
-</html>
+@endsection

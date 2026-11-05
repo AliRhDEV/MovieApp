@@ -1,49 +1,47 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>My Lists | MovieApplication</title>
-    @include('lists.partials.styles')
-</head>
-<body>
-<div class="container">
-    @include('partials.account-nav')
+@extends('layouts.app')
 
-    <div class="header-row">
+@section('title', 'My Lists')
+
+@section('content')
+    <header class="page-header">
         <div>
+            <span class="eyebrow">@include('partials.icon', ['name' => 'list']) Collections</span>
             <h1>My lists</h1>
-            <p class="subtitle">Group movies your way, for example "Best of 2010" or "Movies to watch with friends".</p>
+            <p class="page-subtitle">Group movies your way, for example "Best of 2010" or "Movies to watch with friends".</p>
         </div>
-        <a class="button" href="{{ route('lists.create') }}">+ New list</a>
-    </div>
+        <a class="btn btn-primary" href="{{ route('lists.create') }}">
+            @include('partials.icon', ['name' => 'plus']) New list
+        </a>
+    </header>
 
     @if(session('status'))
-        <div class="message success">{{ session('status') }}</div>
+        <div class="alert alert-success">{{ session('status') }}</div>
     @endif
 
     @if($lists->isEmpty())
-        <div class="message">You have no lists yet. Create your first one with "New list".</div>
+        <div class="empty-state">
+            <span class="empty-icon">@include('partials.icon', ['name' => 'list'])</span>
+            <p>You have no lists yet. Create your first one with "New list".</p>
+        </div>
     @else
-        <div class="grid">
+        <div class="grid-cards">
             @foreach($lists as $list)
-                <article class="card">
-                    <h2>
-                        <a href="{{ route('lists.show', $list) }}">{{ $list->title }}</a>
-                        <span class="badge {{ $list->is_public ? 'public' : 'private' }}">{{ $list->is_public ? 'Public' : 'Private' }}</span>
-                    </h2>
-                    <p class="meta">{{ $list->movies_count }} {{ \Illuminate\Support\Str::plural('movie', $list->movies_count) }}</p>
+                <article class="card card-link">
+                    <div class="meta">
+                        <span class="badge {{ $list->is_public ? 'badge-public' : 'badge-private' }}">
+                            @include('partials.icon', ['name' => $list->is_public ? 'globe' : 'lock'])
+                            {{ $list->is_public ? 'Public' : 'Private' }}
+                        </span>
+                        <span>{{ $list->movies_count }} {{ \Illuminate\Support\Str::plural('movie', $list->movies_count) }}</span>
+                    </div>
+                    <h2 class="card-title"><a href="{{ route('lists.show', $list) }}">{{ $list->title }}</a></h2>
                     @if($list->description)
-                        <p>{{ \Illuminate\Support\Str::limit($list->description, 120) }}</p>
+                        <p class="muted" style="margin:0;">{{ \Illuminate\Support\Str::limit($list->description, 120) }}</p>
                     @endif
                 </article>
             @endforeach
         </div>
 
-        {{ $lists->links() }}
+        {{ $lists->links('partials.simple-pager') }}
     @endif
-
-    <footer>This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
-</div>
-</body>
-</html>
+@endsection

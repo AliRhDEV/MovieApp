@@ -1,62 +1,56 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Public Lists | MovieApplication</title>
-    @include('lists.partials.styles')
-</head>
-<body>
-<div class="container">
-    @include('partials.account-nav')
+@extends('layouts.app')
 
-    <div class="header-row">
+@section('title', 'Public Lists')
+
+@section('content')
+    <header class="page-header">
         <div>
+            <span class="eyebrow">@include('partials.icon', ['name' => 'globe']) Community</span>
             <h1>Public lists</h1>
-            <p class="subtitle">Movie lists shared by members of the community.</p>
+            <p class="page-subtitle">Movie lists shared by members of the community.</p>
         </div>
-        <a class="button secondary" href="{{ route('lists.index') }}">My lists</a>
-    </div>
+        <a class="btn btn-secondary" href="{{ route('lists.index') }}">My lists</a>
+    </header>
 
-    <form method="GET" action="{{ route('lists.public') }}" class="actions" style="margin-bottom:22px;">
+    <form method="GET" action="{{ route('lists.public') }}" class="search-bar" role="search" style="margin-bottom:28px;">
+        @include('partials.icon', ['name' => 'search', 'class' => 'search-icon'])
         <input type="text" name="search" value="{{ $search }}" maxlength="100"
-               placeholder="Search lists by title" aria-label="Search lists by title"
-               style="flex:1; min-width:220px;">
-        <button class="button" type="submit">Search</button>
+               placeholder="Search lists by title" aria-label="Search lists by title">
         @if($search !== '')
-            <a class="button secondary" href="{{ route('lists.public') }}">Clear</a>
+            <a class="btn btn-ghost" href="{{ route('lists.public') }}">Clear</a>
         @endif
+        <button class="btn btn-primary" type="submit">Search</button>
     </form>
-    @error('search') <div class="message error">{{ $message }}</div> @enderror
+    @error('search') <div class="alert alert-error">{{ $message }}</div> @enderror
 
     @if($lists->isEmpty())
-        <div class="message">
-            @if($search !== '')
-                No public lists match "{{ $search }}".
-            @else
-                No public lists yet. Make one of your lists public to share it here.
-            @endif
+        <div class="empty-state">
+            <span class="empty-icon">@include('partials.icon', ['name' => 'globe'])</span>
+            <p>
+                @if($search !== '')
+                    No public lists match "{{ $search }}".
+                @else
+                    No public lists yet. Make one of your lists public to share it here.
+                @endif
+            </p>
         </div>
     @else
-        <div class="grid">
+        <div class="grid-cards">
             @foreach($lists as $list)
-                <article class="card">
-                    <h2><a href="{{ route('lists.show', $list) }}">{{ $list->title }}</a></h2>
+                <article class="card card-link">
+                    <h2 class="card-title"><a href="{{ route('lists.show', $list) }}">{{ $list->title }}</a></h2>
                     <p class="meta">
-                        By <a href="{{ route('users.show', $list->user) }}" style="color:#fca5a5;">{{ $list->user->name }}</a>
-                        &middot; {{ $list->movies_count }} {{ \Illuminate\Support\Str::plural('movie', $list->movies_count) }}
+                        <span>By <a href="{{ route('users.show', $list->user) }}">{{ $list->user->name }}</a></span>
+                        <span class="dot"></span>
+                        <span>{{ $list->movies_count }} {{ \Illuminate\Support\Str::plural('movie', $list->movies_count) }}</span>
                     </p>
                     @if($list->description)
-                        <p>{{ \Illuminate\Support\Str::limit($list->description, 120) }}</p>
+                        <p class="muted" style="margin:0;">{{ \Illuminate\Support\Str::limit($list->description, 120) }}</p>
                     @endif
                 </article>
             @endforeach
         </div>
 
-        {{ $lists->links() }}
+        {{ $lists->links('partials.simple-pager') }}
     @endif
-
-    <footer>This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
-</div>
-</body>
-</html>
+@endsection

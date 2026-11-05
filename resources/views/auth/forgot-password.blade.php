@@ -1,31 +1,33 @@
 @extends('layouts.auth')
 
 @section('title', 'Forgot password')
+@section('lead', 'Enter your email address to request a password reset link.')
 
 @section('content')
-    <p>
-        Enter your email address to request a password reset link.
-    </p>
-
     <form method="POST" action="{{ route('password.email') }}">
         @csrf
 
-        <label for="email">Email</label>
-        <input
-            id="email"
-            type="email"
-            name="email"
-            value="{{ old('email') }}"
-            required
-            maxlength="255"
-            autocomplete="email"
-            autofocus
-        >
+        <div class="field">
+            <label for="email">Email</label>
+            <input
+                id="email"
+                type="email"
+                name="email"
+                value="{{ old('email') }}"
+                required
+                maxlength="255"
+                autocomplete="email"
+                placeholder="you@example.com"
+                autofocus
+            >
+        </div>
 
-        <button type="submit">Send reset link</button>
+        <button class="btn btn-primary" type="submit">Send reset link</button>
     </form>
 
-    <p>
-        <a href="{{ route('login') }}">Back to login</a>
-    </p>
+    <div class="auth-links">
+        <p>
+            <a href="{{ route('login') }}">Back to login</a>
+        </p>
+    </div>
 @endsection
