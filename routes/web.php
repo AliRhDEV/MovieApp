@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MovieController;
+use App\Http\Controllers\PersonController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewLikeController;
 use App\Http\Controllers\MovieListController;
@@ -80,6 +81,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/movies/{id}', [MovieController::class, 'show'])
         ->whereNumber('id')
         ->name('movies.show');
+
+    // Actor and crew pages, linked from a movie's cast.
+    Route::get('/people/{id}', [PersonController::class, 'show'])
+        ->whereNumber('id')
+        ->name('people.show');
 
     Route::post('/movies/{id}/reviews', [ReviewController::class, 'store'])
         ->whereNumber('id')

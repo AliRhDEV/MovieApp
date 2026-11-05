@@ -10,14 +10,23 @@ class MovieApiService
     /** Minimum TMDB votes a movie needs to appear in the "Highest rated" sort. */
     public const MIN_VOTES_FOR_RATING_SORT = 200;
 
-    /** Search movie titles. */
-    public function searchMovies(string $title, int $page = 1): array
+    /**
+     * Search movie titles. TMDB's search endpoint only supports the title and the
+     * release year; other filters are applied by MovieController to the results.
+     */
+    public function searchMovies(string $title, int $page = 1, ?int $year = null): array
     {
-        return $this->get('search/movie', [
+        $parameters = [
             'query' => $title,
             'include_adult' => 'false',
             'page' => max(1, $page),
-        ]);
+        ];
+
+        if ($year) {
+            $parameters['primary_release_year'] = $year;
+        }
+
+        return $this->get('search/movie', $parameters);
     }
 
     /** Find movies using several filters together. */
@@ -75,11 +84,19 @@ class MovieApiService
         ]);
     }
 
-    /** Fetch details and cast in a single TMDB request. */
+    /** Fetch details, cast, videos (trailers) and recommendations in a single TMDB request. */
     public function getMovieDetails(int $id): array
     {
         return $this->get('movie/' . $id, [
-            'append_to_response' => 'credits',
+            'append_to_response' => 'credits,videos,recommendations',
+        ]);
+    }
+
+    /** Fetch a person (actor, director) and their movie credits in a single TMDB request. */
+    public function getPerson(int $id): array
+    {
+        return $this->get('person/' . $id, [
+            'append_to_response' => 'movie_credits',
         ]);
     }
 

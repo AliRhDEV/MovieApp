@@ -2,6 +2,16 @@
 
 @section('title', $movie['title'] ?? 'Movie Details')
 
+@push('styles')
+    <style>
+        .trailer-frame { position: relative; width: 100%; max-width: 960px; aspect-ratio: 16 / 9; border-radius: var(--radius, 12px); overflow: hidden; background: #000; border: 1px solid var(--border, #2a2d36); }
+        .trailer-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .cast-card > a.cast-link { display: block; color: inherit; text-decoration: none; height: 100%; }
+        .cast-card > a.cast-link:hover .actor, .cast-card > a.cast-link:focus-visible .actor { text-decoration: underline; }
+        .cast-card:focus-within { border-color: var(--border-strong, #4b5563); }
+    </style>
+@endpush
+
 @section('content')
     <a class="back-link" href="{{ route('movies.index') }}">
         @include('partials.icon', ['name' => 'arrow-left']) Back to movies
@@ -81,23 +91,37 @@
             </div>
         </section>
 
+        @if(!empty($trailerKey))
+            <div class="section-title"><h2 id="trailer">Trailer</h2></div>
+            <div class="trailer-frame">
+                <iframe src="https://www.youtube-nocookie.com/embed/{{ $trailerKey }}"
+                        title="Trailer for {{ $movie['title'] ?? 'this movie' }}"
+                        loading="lazy"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen></iframe>
+            </div>
+        @endif
+
         <div class="section-title"><h2>Top cast</h2></div>
         @if(count($cast))
             <ul class="cast-grid">
                 @foreach($cast as $actor)
                     <li class="cast-card">
-                        @if(!empty($actor['profile_path']))
-                            <img src="https://image.tmdb.org/t/p/w185{{ $actor['profile_path'] }}"
-                                 alt="Photo of {{ $actor['name'] ?? 'actor' }}" loading="lazy">
-                        @else
-                            <div class="no-photo">{{ mb_strtoupper(mb_substr($actor['name'] ?? '?', 0, 1)) }}</div>
-                        @endif
-                        <div class="names">
-                            <div class="actor">{{ $actor['name'] ?? 'Unknown actor' }}</div>
-                            @if(!empty($actor['character']))
-                                <div class="character">as {{ $actor['character'] }}</div>
+                        @if(!empty($actor['id']))<a class="cast-link" href="{{ route('people.show', ['id' => $actor['id']]) }}">@endif
+                            @if(!empty($actor['profile_path']))
+                                <img src="https://image.tmdb.org/t/p/w185{{ $actor['profile_path'] }}"
+                                     alt="Photo of {{ $actor['name'] ?? 'actor' }}" loading="lazy">
+                            @else
+                                <div class="no-photo">{{ mb_strtoupper(mb_substr($actor['name'] ?? '?', 0, 1)) }}</div>
                             @endif
-                        </div>
+                            <div class="names">
+                                <div class="actor">{{ $actor['name'] ?? 'Unknown actor' }}</div>
+                                @if(!empty($actor['character']))
+                                    <div class="character">as {{ $actor['character'] }}</div>
+                                @endif
+                            </div>
+                        @if(!empty($actor['id']))</a>@endif
                     </li>
                 @endforeach
             </ul>
@@ -140,5 +164,14 @@
                 @include('movies.partials.reviews', ['reviews' => $reviews, 'reviewSort' => $reviewSort])
             </div>
         </div>
+
+        @if(!empty($recommendations))
+            <div class="section-title"><h2 id="more-like-this">More like this</h2></div>
+            <div class="movie-grid">
+                @foreach($recommendations as $recommended)
+                    @include('movies.partials.movie-card', ['movie' => $recommended])
+                @endforeach
+            </div>
+        @endif
     @endif
 @endsection
