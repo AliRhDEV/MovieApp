@@ -37,7 +37,7 @@
                     @endif
 
                     <div class="counts">
-                        <a href="{{ route('users.followers', ['user' => $profileUser->id]) }}"><strong>{{ $followersCount }}</strong> followers</a>
+                        <a href="{{ route('users.followers', ['user' => $profileUser->id]) }}"><strong>{{ $followersCount }}</strong> {{ $followersCount === 1 ? 'follower' : 'followers' }}</a>
                         <a href="{{ route('users.following', ['user' => $profileUser->id]) }}"><strong>{{ $followingCount }}</strong> following</a>
                     </div>
                 @endunless
