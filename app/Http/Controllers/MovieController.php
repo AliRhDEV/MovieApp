@@ -47,25 +47,32 @@ class MovieController extends Controller
         $totalResults = 0;
         $error = null;
         $searched = $mode === 'discover' || $query !== '';
+        // No search and no filters yet: show popular movies so the page is never empty.
+        $browsing = ! $searched;
 
-        if ($searched) {
-            try {
+        try {
+            if ($browsing) {
+                $data = $movieApiService->discoverMovies([
+                    'sort' => 'popularity.desc',
+                    'page' => $page,
+                ]);
+            } else {
                 $data = $mode === 'discover'
                     ? $movieApiService->discoverMovies($filters)
                     : $movieApiService->searchMovies($query, $page);
-
-                $movies = $data['results'] ?? [];
-                // TMDB never returns more than 500 pages.
-                $totalPages = max(1, min((int) ($data['total_pages'] ?? 1), self::MAX_TMDB_PAGE));
-                $totalResults = (int) ($data['total_results'] ?? count($movies));
-            } catch (ConnectionException | RequestException | RuntimeException $e) {
-                report($e);
-                $error = 'Movies are temporarily unavailable. Please try again later.';
             }
+
+            $movies = $data['results'] ?? [];
+            // TMDB never returns more than 500 pages.
+            $totalPages = max(1, min((int) ($data['total_pages'] ?? 1), self::MAX_TMDB_PAGE));
+            $totalResults = (int) ($data['total_results'] ?? count($movies));
+        } catch (ConnectionException | RequestException | RuntimeException $e) {
+            report($e);
+            $error = 'Movies are temporarily unavailable. Please try again later.';
         }
 
         return view('movies.index', compact(
-            'movies', 'query', 'filters', 'mode', 'error', 'searched',
+            'movies', 'query', 'filters', 'mode', 'error', 'searched', 'browsing',
             'page', 'totalPages', 'totalResults'
         ));
     }
