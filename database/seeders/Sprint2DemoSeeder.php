@@ -11,6 +11,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\WatchHistory;
 use App\Models\WatchlistItem;
+use App\Services\MovieApiService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -95,6 +96,24 @@ class Sprint2DemoSeeder extends Seeder
 
             return $movie;
         });
+
+        // Fill missing posters on both fresh and previously seeded local databases.
+        // The CI/test seeder remains offline; local demos use the configured TMDB token.
+        if (app()->environment('local') && filled(config('services.tmdb.token'))) {
+            $movieApi = app(MovieApiService::class);
+
+            foreach ($movies as $movie) {
+                if ($movie->poster_path !== null) {
+                    continue;
+                }
+
+                $posterPath = $movieApi->getMovieDetails($movie->tmdb_id)['poster_path'] ?? null;
+
+                if (is_string($posterPath) && $posterPath !== '') {
+                    $movie->update(['poster_path' => $posterPath]);
+                }
+            }
+        }
 
         foreach ($movies as $movieIndex => $movie) {
             for ($offset = 0; $offset < 3; $offset++) {

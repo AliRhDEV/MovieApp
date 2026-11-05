@@ -15,6 +15,7 @@ use App\Models\User;
 use Database\Seeders\Sprint2DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class Sprint2DemoSeederTest extends TestCase
@@ -77,5 +78,29 @@ class Sprint2DemoSeederTest extends TestCase
         $this->assertModelExists(CalendarSyncEvent::factory()->create());
         $this->assertModelExists(SocialAccount::factory()->create());
         $this->assertModelExists(ReviewLike::factory()->create());
+    }
+
+    public function test_rerunning_local_demo_seed_fills_missing_posters_without_replacing_existing_ones(): void
+    {
+        config()->set('services.tmdb.token', null);
+        $this->seed(Sprint2DemoSeeder::class);
+
+        $inception = Movie::where('tmdb_id', 27205)->firstOrFail();
+        $this->assertNull($inception->poster_path);
+        $inception->update(['poster_path' => '/existing-poster.jpg']);
+
+        app()->detectEnvironment(fn () => 'local');
+        config()->set('services.tmdb.token', 'test-token');
+        Http::fake(['*' => Http::response(['poster_path' => '/tmdb-poster.jpg'])]);
+
+        $this->seed(Sprint2DemoSeeder::class);
+
+        $this->assertSame('/existing-poster.jpg', $inception->fresh()->poster_path);
+        $this->assertSame('/tmdb-poster.jpg', Movie::where('tmdb_id', 238)->firstOrFail()->poster_path);
+        $this->assertSame(20, Movie::count());
+        Http::assertSentCount(19);
+
+        $this->seed(Sprint2DemoSeeder::class);
+        Http::assertSentCount(19);
     }
 }
