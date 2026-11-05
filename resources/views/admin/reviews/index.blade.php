@@ -2,117 +2,19 @@
 
 @section('title', 'Moderate reviews')
 
-@push('styles')
-    <style>
-        .review-filters {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-
-        .review-filters input[type="search"] {
-            padding: 10px;
-            border: 1px solid #6b7280;
-            border-radius: 6px;
-            font: inherit;
-        }
-
-        .status-tabs {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 20px;
-        }
-
-        .status-tabs a {
-            padding: 8px 14px;
-            border: 1px solid #374151;
-            border-radius: 999px;
-            color: #fca5a5;
-            text-decoration: none;
-        }
-
-        .status-tabs a[aria-current="page"] {
-            background: #374151;
-            color: white;
-            font-weight: bold;
-        }
-
-        .reviews-table-wrapper {
-            overflow-x: auto;
-        }
-
-        .reviews-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .reviews-table th,
-        .reviews-table td {
-            padding: 14px;
-            border-bottom: 1px solid #374151;
-            text-align: left;
-            vertical-align: top;
-        }
-
-        .reviews-table th {
-            background: #1f2937;
-        }
-
-        .reviews-table a {
-            color: #fca5a5;
-        }
-
-        .review-text {
-            margin: 6px 0 0;
-            color: #d1d5db;
-            line-height: 1.5;
-            overflow-wrap: anywhere;
-        }
-
-        .review-visible {
-            color: #a7f3d0;
-        }
-
-        .review-hidden {
-            color: #fca5a5;
-        }
-
-        .moderation-note {
-            display: block;
-            margin-top: 4px;
-            color: #9ca3af;
-            font-size: 13px;
-        }
-
-        .admin-button {
-            padding: 9px 12px;
-            border: 0;
-            border-radius: 6px;
-            background: #374151;
-            color: white;
-            font: inherit;
-            cursor: pointer;
-        }
-
-        .admin-button-danger {
-            background: #b91c1c;
-        }
-    </style>
-@endpush
-
 @section('content')
-    <h1>Moderate reviews</h1>
-
-    <p>
-        Hidden reviews disappear from the movie page, member profiles and the
-        average rating. They are kept in the database and can be restored.
-    </p>
+    <header class="page-header">
+        <div>
+            <h1>Moderate reviews</h1>
+            <p class="page-subtitle">
+                Hidden reviews disappear from the movie page, member profiles and the
+                average rating. They are kept in the database and can be restored.
+            </p>
+        </div>
+    </header>
 
     <form
-        class="review-filters"
+        class="toolbar review-filters"
         method="GET"
         action="{{ route('admin.reviews.index') }}"
     >
@@ -130,30 +32,32 @@
             <input type="hidden" name="status" value="{{ $status }}">
         @endif
 
-        <button class="admin-button" type="submit">Search</button>
+        <button class="btn btn-primary" type="submit">Search</button>
 
         @if ($search !== '')
-            <a href="{{ route('admin.reviews.index', array_filter(['status' => $status === 'all' ? null : $status])) }}">
+            <a class="btn btn-ghost" href="{{ route('admin.reviews.index', array_filter(['status' => $status === 'all' ? null : $status])) }}">
                 Clear search
             </a>
         @endif
     </form>
 
-    <nav class="status-tabs" aria-label="Review status">
-        @foreach (['all' => 'All', 'visible' => 'Visible', 'hidden' => 'Hidden'] as $key => $label)
-            <a
-                href="{{ route('admin.reviews.index', array_filter(['status' => $key === 'all' ? null : $key, 'q' => $search])) }}"
-                @if ($status === $key) aria-current="page" @endif
-            >
-                {{ $label }} ({{ $counts[$key] }})
-            </a>
-        @endforeach
-    </nav>
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+        <nav class="tabs status-tabs" aria-label="Review status">
+            @foreach (['all' => 'All', 'visible' => 'Visible', 'hidden' => 'Hidden'] as $key => $label)
+                <a
+                    href="{{ route('admin.reviews.index', array_filter(['status' => $key === 'all' ? null : $key, 'q' => $search])) }}"
+                    @if ($status === $key) aria-current="page" @endif
+                >
+                    {{ $label }} ({{ $counts[$key] }})
+                </a>
+            @endforeach
+        </nav>
 
-    <p>{{ $reviews->total() }} matching review(s).</p>
+        <p class="muted text-sm">{{ $reviews->total() }} matching review(s).</p>
+    </div>
 
-    <div class="reviews-table-wrapper">
-        <table class="reviews-table">
+    <div class="table-wrap">
+        <table class="table">
             <thead>
                 <tr>
                     <th scope="col">Review</th>
@@ -166,11 +70,11 @@
             <tbody>
                 @forelse ($reviews as $review)
                     <tr>
-                        <td>
+                        <td style="min-width:260px;">
                             <a href="{{ route('movies.show', ['id' => $review->movie->tmdb_id]) }}">
                                 {{ $review->movie->title }}
                             </a>
-                            &middot; {{ $review->rating }}/5
+                            <span class="badge badge-accent">{{ $review->rating }}/5</span>
 
                             @if ($review->body)
                                 <p class="review-text">
@@ -183,10 +87,10 @@
                                 {{ $review->user->name }}
                             </a>
                         </td>
-                        <td>{{ $review->created_at->format('M j, Y') }}</td>
+                        <td class="muted" style="white-space:nowrap;">{{ $review->created_at->format('M j, Y') }}</td>
                         <td>
                             @if ($review->is_hidden)
-                                <span class="review-hidden">Hidden</span>
+                                <span class="badge badge-danger review-hidden">Hidden</span>
 
                                 @if ($review->moderated_at)
                                     <span class="moderation-note">
@@ -195,7 +99,7 @@
                                     </span>
                                 @endif
                             @else
-                                <span class="review-visible">Visible</span>
+                                <span class="badge badge-success review-visible">Visible</span>
                             @endif
                         </td>
                         <td>
@@ -207,7 +111,7 @@
                                     @csrf
                                     @method('PATCH')
 
-                                    <button class="admin-button" type="submit">Restore</button>
+                                    <button class="btn btn-secondary btn-sm" type="submit">Restore</button>
                                 </form>
                             @else
                                 <form
@@ -217,7 +121,7 @@
                                     @csrf
                                     @method('PATCH')
 
-                                    <button class="admin-button admin-button-danger" type="submit">
+                                    <button class="btn btn-danger btn-sm" type="submit">
                                         Hide
                                     </button>
                                 </form>
@@ -225,7 +129,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr>
+                    <tr class="empty-row">
                         <td colspan="5">No reviews found.</td>
                     </tr>
                 @endforelse

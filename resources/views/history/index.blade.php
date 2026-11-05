@@ -1,74 +1,59 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Watch History | MovieApplication</title>
-    <style>
-        * { box-sizing: border-box; }
-        body { margin: 0; background: #111827; color: #f9fafb; font: 16px Arial, sans-serif; }
-        .container { max-width: 1100px; margin: auto; padding: 32px 20px; }
-        h1 { margin: 0 0 8px; }
-        .subtitle { color: #9ca3af; margin: 0 0 24px; }
-        .message { background: #1f2937; padding: 16px; border-radius: 8px; margin-bottom: 20px; }
-        .list { display: grid; gap: 16px; }
-        .item { display: flex; gap: 16px; background: #1f2937; border-radius: 12px; padding: 16px; }
-        .poster { width: 72px; flex: none; border-radius: 8px; }
-        .no-poster { width: 72px; height: 108px; flex: none; display: grid; place-items: center; background: #374151; border-radius: 8px; color: #9ca3af; font-size: 12px; text-align: center; }
-        .info { flex: 1; min-width: 0; }
-        .info h2 { margin: 0 0 6px; font-size: 20px; }
-        .info h2 a { color: #f9fafb; text-decoration: none; }
-        .info h2 a:hover { text-decoration: underline; }
-        .meta { color: #9ca3af; margin: 0 0 4px; font-size: 14px; }
-        footer { color: #9ca3af; font-size: 12px; margin-top: 45px; }
-    </style>
-</head>
-<body>
-<div class="container">
-    @include('partials.account-nav')
+@extends('layouts.app')
 
-    <h1>Watch History</h1>
-    <p class="subtitle">Every time you marked a movie as watched, newest first.</p>
+@section('title', 'Watch History')
+@section('container', 'container-narrow')
+
+@section('content')
+    <header class="page-header">
+        <div>
+            <span class="eyebrow">@include('partials.icon', ['name' => 'history']) History</span>
+            <h1>Watch History</h1>
+            <p class="page-subtitle">Every time you marked a movie as watched, newest first.</p>
+        </div>
+    </header>
 
     @if($entries->isEmpty())
-        <p class="message">
-            You have not watched anything yet. Add movies to your
-            <a href="{{ route('watchlist.index') }}" style="color:#fca5a5;">watchlist</a>
-            and mark them as watched.
-        </p>
+        <div class="empty-state">
+            <span class="empty-icon">@include('partials.icon', ['name' => 'history'])</span>
+            <p>
+                You have not watched anything yet. Add movies to your
+                <a href="{{ route('watchlist.index') }}">watchlist</a>
+                and mark them as watched.
+            </p>
+        </div>
     @else
-        <div class="list">
+        <div class="stack">
             @foreach($entries as $entry)
                 @php($movie = $entry->movie)
-                <article class="item">
-                    @if($movie->poster_path)
-                        <img class="poster" loading="lazy"
-                             src="https://image.tmdb.org/t/p/w185{{ $movie->poster_path }}"
-                             alt="Poster for {{ $movie->title }}">
-                    @else
-                        <div class="no-poster">No poster</div>
-                    @endif
+                <article class="media-row">
+                    <div class="thumb">
+                        @if($movie->poster_path)
+                            <img loading="lazy"
+                                 src="https://image.tmdb.org/t/p/w185{{ $movie->poster_path }}"
+                                 alt="Poster for {{ $movie->title }}">
+                        @else
+                            <div class="poster-fallback">No poster</div>
+                        @endif
+                    </div>
 
-                    <div class="info">
+                    <div class="body">
                         <h2><a href="{{ route('movies.show', ['id' => $movie->tmdb_id]) }}">{{ $movie->title }}</a></h2>
                         <p class="meta">
-                            {{ $movie->release_date?->format('Y') ?? 'Release date unknown' }}
-                            &middot;
-                            {{ $movie->runtime ? $movie->runtime.' min' : 'Runtime unknown' }}
+                            <span>{{ $movie->release_date?->format('Y') ?? 'Release date unknown' }}</span>
+                            <span class="dot"></span>
+                            <span>{{ $movie->runtime ? $movie->runtime.' min' : 'Runtime unknown' }}</span>
                         </p>
-                        <p class="meta">
+                        <p class="meta faint">
                             Watched on {{ $entry->watched_at->format('j M Y, H:i') }}
                             ({{ $entry->watched_at->diffForHumans() }})
                         </p>
                     </div>
+
+                    <span class="badge badge-success">@include('partials.icon', ['name' => 'check']) Watched</span>
                 </article>
             @endforeach
         </div>
 
         @include('partials.simple-pager', ['paginator' => $entries])
     @endif
-
-    <footer>This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
-</div>
-</body>
-</html>
+@endsection

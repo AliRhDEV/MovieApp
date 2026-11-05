@@ -1,70 +1,102 @@
-<nav
-    aria-label="Account"
-    style="display:flex; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:24px;"
->
-    <span>{{ auth()->user()->name }}</span>
+@php
+    $navUser = auth()->user();
+    $unreadNotifications = $navUser->unreadNotifications()->count();
 
-    <a href="{{ route('movies.index') }}" style="color:#fca5a5;">
-        Movies
-    </a>
+    // Primary destinations shown in the top bar (and in the menu on small screens).
+    $primaryLinks = [
+        ['route' => 'movies.index', 'match' => ['movies.index', 'movies.show', 'reviews.*'], 'label' => 'Movies', 'icon' => 'film'],
+        ['route' => 'movies.upcoming', 'match' => ['movies.upcoming'], 'label' => 'Upcoming', 'icon' => 'calendar'],
+        ['route' => 'watchlist.index', 'match' => ['watchlist.*'], 'label' => 'Watchlist', 'icon' => 'bookmark'],
+        ['route' => 'lists.index', 'match' => ['lists.index', 'lists.create'], 'label' => 'My lists', 'icon' => 'list'],
+        ['route' => 'lists.public', 'match' => ['lists.public'], 'label' => 'Public lists', 'icon' => 'globe'],
+        ['route' => 'feed.index', 'match' => ['feed.*'], 'label' => 'Feed', 'icon' => 'activity'],
+    ];
+@endphp
 
-    <a href="{{ route('movies.upcoming') }}" style="color:#fca5a5;">
-        Upcoming
-    </a>
-
-    <a href="{{ route('watchlist.index') }}" style="color:#fca5a5;">
-        Watchlist
-    </a>
-    
-    <a href="{{ route('lists.index') }}" style="color:#fca5a5;">
-        My lists
-    </a>
-
-    <a href="{{ route('lists.public') }}" style="color:#fca5a5;">
-        Public lists
-    </a>
-
-    <a href="{{ route('users.show', ['user' => auth()->id()]) }}" style="color:#fca5a5;">
-        My profile
-    </a>
-    
-    <a href="{{ route('history.index') }}" style="color:#fca5a5;">
-        History
-    </a>
-    <a href="{{ route('feed.index') }}" style="color:#fca5a5;">
-        Feed
-    </a>
-
-    @php $unreadNotifications = auth()->user()->unreadNotifications()->count(); @endphp
-    <a href="{{ route('notifications.index') }}" data-feature="notification-bell"
-       aria-label="Notifications, {{ $unreadNotifications }} unread"
-       style="color:#fca5a5; display:inline-flex; align-items:center; gap:6px;">
-        <span aria-hidden="true">&#128276;</span> Notifications
-        @if($unreadNotifications > 0)
-            <span data-unread-count="{{ $unreadNotifications }}"
-                  style="background:#dc2626; color:#fff; border-radius:999px; padding:1px 8px; font-size:12px; font-weight:bold;">
-                {{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}
-            </span>
-        @endif
-    </a>
-    @if(auth()->user()->isAdmin())
-        <a href="{{ route('admin.dashboard') }}" style="color:#fca5a5;">
-            Admin dashboard
+<header class="topbar">
+    <nav class="container topbar-inner" aria-label="Account">
+        <a class="brand" href="{{ route('movies.index') }}">
+            <span class="brand-mark">@include('partials.icon', ['name' => 'logo'])</span>
+            <span>Movie<em>App</em></span>
         </a>
-    @endif
 
-    <form
-        method="POST"
-        action="{{ route('logout') }}"
-        style="margin-left:auto;"
-    >
-        @csrf
+        <div class="nav-links">
+            @foreach($primaryLinks as $link)
+                <a class="nav-link" href="{{ route($link['route']) }}"
+                   @if(request()->routeIs(...$link['match'])) aria-current="page" @endif>
+                    {{ $link['label'] }}
+                </a>
+            @endforeach
+        </div>
 
-        <button
-            type="submit"
-            style="padding:10px 16px; border:0; border-radius:6px; background:#dc2626; color:white; cursor:pointer;"
-        >
-            Log out
-        </button>
-    </form>
-</nav>
+        <div class="nav-actions">
+            <a href="{{ route('notifications.index') }}" data-feature="notification-bell"
+               class="icon-button"
+               aria-label="Notifications, {{ $unreadNotifications }} unread"
+               title="Notifications"
+               @if(request()->routeIs('notifications.*')) aria-current="page" @endif>
+                @include('partials.icon', ['name' => 'bell'])
+                <span class="sr-only">Notifications</span>
+                @if($unreadNotifications > 0)
+                    <span class="count-badge" data-unread-count="{{ $unreadNotifications }}">
+                        {{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}
+                    </span>
+                @endif
+            </a>
+
+            <details class="menu">
+                <summary>
+                    @if($navUser->avatar_path)
+                        <img class="avatar avatar-sm" src="{{ asset('storage/'.$navUser->avatar_path) }}" alt="">
+                    @else
+                        <span class="avatar avatar-sm" aria-hidden="true">{{ mb_strtoupper(mb_substr($navUser->name, 0, 1)) }}</span>
+                    @endif
+                    <span class="menu-name">{{ $navUser->name }}</span>
+                    @include('partials.icon', ['name' => 'chevron-down', 'class' => 'chevron'])
+                </summary>
+
+                <div class="menu-panel">
+                    <div class="menu-header">
+                        <strong>{{ $navUser->name }}</strong>
+                        <span>{{ $navUser->isAdmin() ? 'Administrator' : 'Member' }}</span>
+                    </div>
+
+                    <div class="menu-mobile-only">
+                        @foreach($primaryLinks as $link)
+                            <a class="menu-item" href="{{ route($link['route']) }}">
+                                @include('partials.icon', ['name' => $link['icon']])
+                                {{ $link['label'] }}
+                            </a>
+                        @endforeach
+                        <div class="menu-divider"></div>
+                    </div>
+
+                    <a class="menu-item" href="{{ route('users.show', ['user' => auth()->id()]) }}">
+                        @include('partials.icon', ['name' => 'user'])
+                        My profile
+                    </a>
+                    <a class="menu-item" href="{{ route('history.index') }}">
+                        @include('partials.icon', ['name' => 'history'])
+                        History
+                    </a>
+                    @if($navUser->isAdmin())
+                        <a class="menu-item" href="{{ route('admin.dashboard') }}">
+                            @include('partials.icon', ['name' => 'shield'])
+                            Admin dashboard
+                        </a>
+                    @endif
+
+                    <div class="menu-divider"></div>
+
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="logout">
+                            @include('partials.icon', ['name' => 'logout'])
+                            Log out
+                        </button>
+                    </form>
+                </div>
+            </details>
+        </div>
+    </nav>
+</header>

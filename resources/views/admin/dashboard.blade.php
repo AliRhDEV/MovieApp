@@ -2,88 +2,19 @@
 
 @section('title', 'Admin dashboard')
 
-@push('styles')
-    <style>
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 16px;
-            margin: 24px 0;
-        }
-
-        .stat-card {
-            padding: 20px;
-            background: #1f2937;
-            border: 1px solid #374151;
-            border-radius: 8px;
-        }
-
-        .stat-card h2 {
-            margin: 0;
-            color: #d1d5db;
-            font-size: 16px;
-            font-weight: normal;
-        }
-
-        .stat-card p {
-            margin: 12px 0 0;
-            color: white;
-            font-size: 32px;
-            font-weight: bold;
-        }
-
-        .rankings-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
-            gap: 24px;
-            margin-top: 32px;
-        }
-
-        .ranking-panel {
-            min-width: 0;
-            padding: 20px;
-            background: #1f2937;
-            border: 1px solid #374151;
-            border-radius: 8px;
-        }
-
-        .ranking-panel h2 {
-            margin-top: 0;
-        }
-
-        .ranking-table-wrapper {
-            overflow-x: auto;
-        }
-
-        .ranking-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .ranking-table th,
-        .ranking-table td {
-            padding: 12px 8px;
-            border-bottom: 1px solid #374151;
-            text-align: left;
-        }
-
-        .ranking-table a {
-            color: #fca5a5;
-        }
-    </style>
-@endpush
-
 @section('content')
-    <h1>Admin dashboard</h1>
-
-    <p>
-        Welcome, {{ auth()->user()->name }}.
-        You are signed in as an administrator.
-    </p>
-
-    <p>
-        Use the Movies link to search and discover movies.
-    </p>
+    <header class="page-header">
+        <div>
+            <h1>Admin dashboard</h1>
+            <p class="page-subtitle">
+                Welcome, {{ auth()->user()->name }}.
+                You are signed in as an administrator.
+            </p>
+        </div>
+        <a class="btn btn-secondary" href="{{ route('movies.index') }}">
+            @include('partials.icon', ['name' => 'film']) Browse movies
+        </a>
+    </header>
 
     <div class="stats-grid">
         @foreach ([
@@ -101,7 +32,7 @@
         @endforeach
     </div>
 
-    <p>
+    <p class="muted text-sm">
         Rankings use visible user reviews only.
         Movies without visible reviews are excluded.
     </p>
@@ -114,8 +45,8 @@
             <section class="ranking-panel">
                 <h2>{{ $ranking['title'] }}</h2>
 
-                <div class="ranking-table-wrapper">
-                    <table class="ranking-table">
+                <div class="table-wrap">
+                    <table class="table">
                         <thead>
                             <tr>
                                 <th scope="col">Movie</th>
@@ -127,6 +58,7 @@
                             @forelse ($ranking['movies'] as $movie)
                                 <tr>
                                     <td>
+                                        <span class="rank-num">{{ $loop->iteration }}</span>
                                         @if ($movie->tmdb_id)
                                             <a href="{{ route('movies.show', ['id' => $movie->tmdb_id]) }}">
                                                 {{ $movie->title }}
@@ -136,12 +68,13 @@
                                         @endif
                                     </td>
                                     <td>
+                                        <span class="stars" aria-hidden="true">★</span>
                                         {{ number_format((float) $movie->visible_reviews_avg_rating, 2) }}
                                     </td>
                                     <td>{{ $movie->visible_reviews_count }}</td>
                                 </tr>
                             @empty
-                                <tr>
+                                <tr class="empty-row">
                                     <td colspan="3">
                                         No movies with visible reviews yet.
                                     </td>

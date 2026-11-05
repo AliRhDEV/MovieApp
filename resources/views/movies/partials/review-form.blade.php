@@ -7,21 +7,28 @@
 @endif
 
 @if($hasReviewed)
-    <p class="review-message">You have already reviewed this movie.</p>
     <article class="review-form">
+        <p class="review-message">You have already reviewed this movie.</p>
         <h3>Your review</h3>
-        <p>Rating: {{ $userReview->rating }}/5</p>
+        <p>
+            <span class="stars" aria-hidden="true">{{ str_repeat('★', (int) $userReview->rating) }}<span class="off">{{ str_repeat('★', max(0, 5 - (int) $userReview->rating)) }}</span></span>
+            Rating: {{ $userReview->rating }}/5
+        </p>
         @if($userReview->body)
-            <p>{{ $userReview->body }}</p>
+            <p class="prose">{{ $userReview->body }}</p>
         @endif
         @can('update', $userReview)
             <div class="review-actions">
-                <a href="{{ route('reviews.edit', $userReview) }}">Edit review</a>
+                <a class="btn btn-secondary btn-sm" href="{{ route('reviews.edit', $userReview) }}">
+                    @include('partials.icon', ['name' => 'edit']) Edit review
+                </a>
                 <form action="{{ route('reviews.destroy', $userReview) }}" method="POST"
                       onsubmit="return confirm('Delete your review?')">
                     @csrf
                     @method('DELETE')
-                    <button type="submit">Delete review</button>
+                    <button class="btn btn-danger btn-sm" type="submit">
+                        @include('partials.icon', ['name' => 'trash']) Delete review
+                    </button>
                 </form>
             </div>
         @endcan
@@ -35,7 +42,7 @@
         <select id="review-rating" name="rating" required>
             <option value="">Choose a rating</option>
             @for($rating = 1; $rating <= 5; $rating++)
-                <option value="{{ $rating }}" @selected(old('rating') == $rating)>{{ $rating }}</option>
+                <option value="{{ $rating }}" @selected(old('rating') == $rating)>{{ $rating }} {{ str_repeat('★', $rating) }}</option>
             @endfor
         </select>
         @error('rating')
@@ -43,11 +50,11 @@
         @enderror
 
         <label for="review-body">Review (optional)</label>
-        <textarea id="review-body" name="body" rows="5" maxlength="5000">{{ old('body') }}</textarea>
+        <textarea id="review-body" name="body" rows="5" maxlength="5000" placeholder="What did you think?">{{ old('body') }}</textarea>
         @error('body')
             <p class="review-message error" role="alert">{{ $message }}</p>
         @enderror
 
-        <button type="submit">Post review</button>
+        <button class="btn btn-primary btn-block" type="submit">Post review</button>
     </form>
 @endif

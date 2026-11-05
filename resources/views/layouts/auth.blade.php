@@ -1,99 +1,61 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('partials.head')
 
     <title>@yield('title') | MovieApplication</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            background: #111827;
-            color: #f9fafb;
-            font: 16px Arial, sans-serif;
-        }
-
-        main {
-            width: min(440px, calc(100% - 32px));
-            margin: 64px auto;
-            background: #1f2937;
-            padding: 28px;
-            border-radius: 12px;
-        }
-
-        h1 {
-            margin-top: 0;
-        }
-
-        label {
-            display: block;
-            margin: 18px 0 7px;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #9ca3af;
-            border-radius: 6px;
-            font: inherit;
-        }
-
-        button {
-            width: 100%;
-            margin-top: 24px;
-            padding: 12px;
-            border: 0;
-            border-radius: 6px;
-            background: #dc2626;
-            color: white;
-            font: inherit;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #b91c1c;
-        }
-
-        a {
-            color: #fca5a5;
-        }
-
-        .error {
-            color: #fecaca;
-            line-height: 1.5;
-        }
-
-        .status {
-            color: #a7f3d0;
-        }
-    </style>
 </head>
 <body>
-    <main>
-        <h1>@yield('title')</h1>
-
-        @if(session('status'))
-            <p class="status" role="status">
-                {{ session('status') }}
-            </p>
-        @endif
-
-        @if($errors->any())
-            <div class="error" role="alert">
-                <ul>
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
+    <div class="auth-shell">
+        <aside class="auth-art" aria-hidden="true">
+            <div class="poster-wall">
+                @for($i = 0; $i < 20; $i++)
+                    <span></span>
+                @endfor
             </div>
-        @endif
 
-        @yield('content')
-    </main>
+            <a class="brand" href="{{ url('/') }}" tabindex="-1">
+                <span class="brand-mark">@include('partials.icon', ['name' => 'logo'])</span>
+                <span>Movie<em>App</em></span>
+            </a>
+
+            <div class="art-copy">
+                <h2>Every film you love, in one place.</h2>
+                <p>Discover new releases, keep a watchlist, build lists to share, and follow members whose taste you trust.</p>
+            </div>
+        </aside>
+
+        <main class="auth-main">
+            <div class="auth-card">
+                <a class="brand" href="{{ url('/') }}">
+                    <span class="brand-mark">@include('partials.icon', ['name' => 'logo'])</span>
+                    <span>Movie<em>App</em></span>
+                </a>
+
+                <h1>@yield('title')</h1>
+                @hasSection('lead')
+                    <p class="auth-lead">@yield('lead')</p>
+                @endif
+
+                @if(session('status'))
+                    <p class="alert alert-success" role="status">
+                        {{ session('status') }}
+                    </p>
+                @endif
+
+                @if($errors->any())
+                    <div class="alert alert-error" role="alert">
+                        <ul>
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                @yield('content')
+            </div>
+        </main>
+    </div>
 </body>
 </html>

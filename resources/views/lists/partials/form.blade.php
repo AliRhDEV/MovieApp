@@ -4,13 +4,15 @@
 <div class="field">
     <label for="title">Title</label>
     <input type="text" id="title" name="title" maxlength="100" required
+           placeholder="e.g. Best of 2010"
            value="{{ old('title', $list->title) }}">
     @error('title') <div class="field-error">{{ $message }}</div> @enderror
 </div>
 
 <div class="field">
-    <label for="description">Description <span class="meta">(optional)</span></label>
-    <textarea id="description" name="description" maxlength="1000">{{ old('description', $list->description) }}</textarea>
+    <label for="description">Description <span class="faint">(optional)</span></label>
+    <textarea id="description" name="description" maxlength="1000"
+              placeholder="What ties these movies together?">{{ old('description', $list->description) }}</textarea>
     @error('description') <div class="field-error">{{ $message }}</div> @enderror
 </div>
 

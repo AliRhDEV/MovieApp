@@ -1,10 +1,15 @@
 @forelse($reviews ?? [] as $review)
     <article class="review-card">
-        <p class="review-meta">
-            <a href="{{ route('users.show', $review->user) }}">{{ $review->user->name }}</a>
-            &middot; <time datetime="{{ $review->created_at->toIso8601String() }}">{{ $review->created_at->format('M j, Y') }}</time>
-            &middot; {{ $review->rating }}/5
-        </p>
+        <div class="review-head">
+            <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($review->user->name, 0, 1)) }}</span>
+            <p class="review-meta">
+                <a href="{{ route('users.show', $review->user) }}">{{ $review->user->name }}</a>
+                <span class="stars" aria-hidden="true">{{ str_repeat('★', (int) $review->rating) }}<span class="off">{{ str_repeat('★', max(0, 5 - (int) $review->rating)) }}</span></span>
+                <span>{{ $review->rating }}/5</span>
+                <span class="dot"></span>
+                <time datetime="{{ $review->created_at->toIso8601String() }}">{{ $review->created_at->format('M j, Y') }}</time>
+            </p>
+        </div>
         @if($review->body)
             <p class="review-body">{{ $review->body }}</p>
         @endif
@@ -17,13 +22,19 @@
                         @method('DELETE')
                     @endif
                     <input type="hidden" name="sort" value="{{ $reviewSort }}">
-                    <button type="submit">{{ $review->liked_by_me ? 'Unlike' : 'Mark helpful' }}</button>
+                    <button class="btn btn-sm {{ $review->liked_by_me ? 'btn-secondary' : 'btn-ghost' }}" type="submit">
+                        @include('partials.icon', ['name' => 'thumbs-up'])
+                        {{ $review->liked_by_me ? 'Unlike' : 'Mark helpful' }}
+                    </button>
                 </form>
             @endif
         </div>
     </article>
 @empty
-    <p class="section-box">No reviews yet.</p>
+    <div class="empty-state">
+        <span class="empty-icon">@include('partials.icon', ['name' => 'message'])</span>
+        <p>No reviews yet.</p>
+    </div>
 @endforelse
 
 @if($reviews)
