@@ -168,4 +168,56 @@ class MovieSearchTest extends TestCase
             ->assertOk()
             ->assertSee('Movies are temporarily unavailable');
     }
+
+    public function test_popular_movies_are_shown_by_default(): void
+    {
+        $this->fakeResults();
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('movies.index'))
+            ->assertOk()
+            ->assertSee('Popular right now')
+            ->assertSee('Inception');
+
+        Http::assertSent(fn (Request $request) =>
+            str_contains($request->url(), '/discover/movie')
+            && str_contains($request->url(), 'sort_by=popularity.desc')
+        );
+    }
+
+    public function test_default_popular_movies_are_paginated(): void
+    {
+        $this->fakeResults(page: 2, totalPages: 8);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('movies.index', ['page' => 2]))
+            ->assertOk()
+            ->assertSee('Popular right now')
+            ->assertSee('Page 2 of 8');
+
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), 'page=2'));
+    }
+
+    public function test_searching_replaces_the_popular_list(): void
+    {
+        $this->fakeResults();
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('movies.index', ['mode' => 'search', 'query' => 'Inception']))
+            ->assertOk()
+            ->assertSee('Search results')
+            ->assertDontSee('Popular right now');
+
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), '/search/movie'));
+    }
+
+    public function test_tmdb_failure_on_the_default_page_shows_an_error(): void
+    {
+        Http::fake(['api.themoviedb.org/3/*' => Http::response([], 500)]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('movies.index'))
+            ->assertOk()
+            ->assertSee('Movies are temporarily unavailable');
+    }
 }

@@ -113,7 +113,7 @@
 
     @if($error)
         <p class="alert alert-error">{{ $error }}</p>
-    @elseif($searched)
+    @else
         @if(count($movies) === 0)
             <div class="empty-state">
                 <span class="empty-icon">@include('partials.icon', ['name' => 'search'])</span>
@@ -121,11 +121,16 @@
             </div>
         @else
             <div class="results-header">
-                <h2>{{ $mode === 'discover' ? 'Filtered movies' : 'Search results' }}</h2>
-                <span class="muted">
-                    {{ number_format($totalResults) }} {{ \Illuminate\Support\Str::plural('movie', $totalResults) }} found
-                    &middot; <a href="{{ route('movies.index') }}">Clear</a>
-                </span>
+                @if($browsing)
+                    <h2>Popular right now</h2>
+                    <span class="muted">Search for a title or use the filters to find something specific.</span>
+                @else
+                    <h2>{{ $mode === 'discover' ? 'Filtered movies' : 'Search results' }}</h2>
+                    <span class="muted">
+                        {{ number_format($totalResults) }} {{ \Illuminate\Support\Str::plural('movie', $totalResults) }} found
+                        &middot; <a href="{{ route('movies.index') }}">Clear</a>
+                    </span>
+                @endif
             </div>
 
             <div class="movie-grid">
@@ -181,10 +186,5 @@
                 </nav>
             @endif
         @endif
-    @else
-        <div class="empty-state">
-            <span class="empty-icon">@include('partials.icon', ['name' => 'film'])</span>
-            <p>Search for a title above, or explore movies using the filters.</p>
-        </div>
     @endif
 @endsection
