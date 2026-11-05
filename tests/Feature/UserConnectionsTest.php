@@ -75,6 +75,29 @@ class UserConnectionsTest extends TestCase
             ->assertOk();
     }
 
+    public function test_follower_count_uses_singular_only_for_one_follower(): void
+    {
+        $profile = User::factory()->create();
+        $fan = User::factory()->create();
+
+        $this->actingAs($fan)
+            ->get(route('users.show', ['user' => $profile->id]))
+            ->assertOk()
+            ->assertSeeText('0 followers');
+
+        $fan->following()->attach($profile->id);
+
+        $this->get(route('users.show', ['user' => $profile->id]))
+            ->assertOk()
+            ->assertSeeText('1 follower')
+            ->assertDontSeeText('1 followers');
+
+        $this->get(route('users.followers', ['user' => $profile->id]))
+            ->assertOk()
+            ->assertSeeText('1 follower')
+            ->assertDontSeeText('1 followers');
+    }
+
     public function test_guests_are_redirected_and_missing_profiles_are_not_found(): void
     {
         $profile = User::factory()->create();

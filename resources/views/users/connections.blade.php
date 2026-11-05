@@ -12,7 +12,7 @@
         <div>
             <span class="eyebrow">@include('partials.icon', ['name' => 'users']) Connections</span>
             <h1>{{ $kind === 'followers' ? 'Followers of '.$profileUser->name : $profileUser->name.' is following' }}</h1>
-            <p class="page-subtitle">{{ $users->total() }} {{ $kind === 'followers' ? 'followers' : 'following' }}</p>
+            <p class="page-subtitle">{{ $users->total() }} {{ $kind === 'followers' ? ($users->total() === 1 ? 'follower' : 'followers') : 'following' }}</p>
         </div>
     </header>
 
