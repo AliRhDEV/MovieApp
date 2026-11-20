@@ -11,7 +11,7 @@ class MovieNightParticipant extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'response', 'responded_at'];
+    protected $fillable = ['user_id', 'response', 'responded_at', 'invited_by'];
 
     protected function casts(): array
     {
@@ -26,6 +26,11 @@ class MovieNightParticipant extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function inviter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'invited_by');
     }
 
     public function vote(): HasOne

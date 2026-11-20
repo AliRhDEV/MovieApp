@@ -21,4 +21,19 @@ class MovieNightFactory extends Factory
             'status' => 'planning',
         ];
     }
+
+    public function planning(): static
+    {
+        return $this->state(fn () => ['status' => 'planning', 'selected_movie_id' => null, 'cancelled_at' => null]);
+    }
+
+    public function voting(): static
+    {
+        return $this->state(fn () => ['status' => 'voting', 'selected_movie_id' => null, 'cancelled_at' => null, 'voting_closes_at' => now()->addDays(3)]);
+    }
+
+    public function cancelled(): static
+    {
+        return $this->state(fn () => ['status' => 'cancelled', 'cancelled_at' => now()]);
+    }
 }

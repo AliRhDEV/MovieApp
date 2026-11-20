@@ -41,6 +41,7 @@ class User extends Authenticatable
             'is_profile_public' => 'boolean',
             'show_activity' => 'boolean',
             'is_blocked' => 'boolean',
+            'preferences_completed_at' => 'datetime',
         ];
     }
 
@@ -135,6 +136,11 @@ class User extends Authenticatable
     public function discussionRooms(): HasMany
     {
         return $this->hasMany(DiscussionRoom::class, 'created_by');
+    }
+
+    public function discussionRoomMemberships(): BelongsToMany
+    {
+        return $this->belongsToMany(DiscussionRoom::class, 'discussion_room_members')->withTimestamps();
     }
 
     public function discussionMessages(): HasMany

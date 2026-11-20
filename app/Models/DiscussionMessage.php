@@ -10,7 +10,12 @@ class DiscussionMessage extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['discussion_room_id', 'body'];
+    protected $fillable = ['discussion_room_id', 'body', 'is_hidden', 'hidden_by', 'hidden_at'];
+
+    protected function casts(): array
+    {
+        return ['is_hidden' => 'boolean', 'hidden_at' => 'datetime'];
+    }
 
     public function discussionRoom(): BelongsTo
     {
@@ -20,5 +25,10 @@ class DiscussionMessage extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function hider(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'hidden_by');
     }
 }

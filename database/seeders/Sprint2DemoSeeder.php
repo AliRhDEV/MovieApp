@@ -24,7 +24,7 @@ class Sprint2DemoSeeder extends Seeder
         $userRole = Role::firstOrCreate(['name' => 'user']);
         $adminRole = Role::firstOrCreate(['name' => 'admin']);
 
-        if (! app()->environment('local', 'testing')) {
+        if (! app()->environment('local', 'testing', 'staging')) {
             return;
         }
 

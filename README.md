@@ -309,3 +309,9 @@ Do not share reset links or commit logs.
 Real inbox delivery requires SMTP configuration and is deferred.
 
 Run focused tests with `php artisan test --filter=PasswordResetTest`.
+
+## Sprint 3 schema and demo (S3-06)
+
+The Sprint 3 schema migration adds movie night scheduling dates, invitation metadata, discussion room memberships and moderation fields, preference onboarding and calendar sequence fields, and review/search indexes. The [Sprint 3 ERD](docs/erd-sprint3.md) lists the 26 application tables and 45 foreign keys.
+
+On a local database, `php artisan migrate` applies the new migration and `php artisan db:seed --class=Sprint3DemoSeeder` adds repeatable demo nights, rooms and preferences after Sprint 2 users and movies have been seeded. `php artisan test --filter=Sprint3SchemaTest` checks the schema and seeder. The manual `LoadTestSeeder` is only for a disposable performance database; follow [the benchmark guide](docs/performance-sprint3.md). Do not use `migrate:fresh` on a working database.

@@ -11,11 +11,11 @@ class MovieNight extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['title', 'starts_at', 'location', 'meeting_url', 'selected_movie_id', 'status'];
+    protected $fillable = ['title', 'description', 'starts_at', 'location', 'meeting_url', 'selected_movie_id', 'status', 'cancelled_at', 'voting_closes_at'];
 
     protected function casts(): array
     {
-        return ['starts_at' => 'datetime'];
+        return ['starts_at' => 'datetime', 'cancelled_at' => 'datetime', 'voting_closes_at' => 'datetime'];
     }
 
     public function host(): BelongsTo
