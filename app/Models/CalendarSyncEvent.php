@@ -10,11 +10,11 @@ class CalendarSyncEvent extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['movie_id', 'movie_night_id', 'provider', 'external_event_id', 'starts_at'];
+    protected $fillable = ['movie_id', 'movie_night_id', 'provider', 'external_event_id', 'starts_at', 'sequence'];
 
     protected function casts(): array
     {
-        return ['starts_at' => 'datetime'];
+        return ['starts_at' => 'datetime', 'sequence' => 'integer'];
     }
 
     public function user(): BelongsTo
