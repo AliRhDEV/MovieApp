@@ -6,6 +6,9 @@
                 <a href="{{ route('users.show', $review->user) }}">{{ $review->user->name }}</a>
                 <span class="stars" aria-hidden="true">{{ str_repeat('★', (int) $review->rating) }}<span class="off">{{ str_repeat('★', max(0, 5 - (int) $review->rating)) }}</span></span>
                 <span>{{ $review->rating }}/5</span>
+                @if(isset(\App\Support\Sentiment::LABELS[$review->sentiment]))
+                    <span class="chip">{{ \App\Support\Sentiment::ICONS[$review->sentiment] }} {{ \App\Support\Sentiment::LABELS[$review->sentiment] }}</span>
+                @endif
                 <span class="dot"></span>
                 <time datetime="{{ $review->created_at->toIso8601String() }}">{{ $review->created_at->format('M j, Y') }}</time>
             </p>

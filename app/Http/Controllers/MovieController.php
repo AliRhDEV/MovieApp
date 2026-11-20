@@ -170,9 +170,12 @@ class MovieController extends Controller
 
     public function show(Request $request, int $id, MovieApiService $movieApiService): Response
     {
-        $reviewSort = $request->validate([
+        $options = $request->validate([
             'sort' => ['nullable', 'in:newest,helpful'],
-        ])['sort'] ?? 'newest';
+            'sentiment' => ['nullable', 'in:positive,neutral,negative'],
+        ]);
+        $reviewSort = $options['sort'] ?? 'newest';
+        $sentiment = $options['sentiment'] ?? null;
 
         try {
             $movie = $movieApiService->getMovieDetails($id);
@@ -189,8 +192,14 @@ class MovieController extends Controller
                 : null;
             $ratingCount = (int) ($ratings?->rating_count ?? 0);
             $averageRating = $ratingCount ? (float) $ratings->average_rating : null;
+            $sentimentCounts = $localMovie?->reviews()->where('is_hidden', false)
+                ->selectRaw('sentiment, COUNT(*) as total')
+                ->groupBy('sentiment')
+                ->pluck('total', 'sentiment') ?? collect();
+            $sentimentTotal = (int) ($sentimentCounts->get('positive', 0) + $sentimentCounts->get('neutral', 0) + $sentimentCounts->get('negative', 0));
             $reviews = $localMovie?->reviews()
                 ->where('is_hidden', false)
+                ->when($sentiment, fn ($query) => $query->where('sentiment', $sentiment))
                 ->with('user')
                 ->withCount('likes')
                 ->withExists(['likes as liked_by_me' => fn ($query) => $query->where('user_id', auth()->id())]);
@@ -202,7 +211,7 @@ class MovieController extends Controller
             $reviews = $reviews?->latest()
                 ->orderByDesc('id')
                 ->paginate(10)
-                ->appends(['sort' => $reviewSort]);
+                ->appends(array_filter(['sort' => $reviewSort, 'sentiment' => $sentiment]));
 
             return response()->view('movies.show', [
                 'movie' => $movie,
@@ -212,6 +221,9 @@ class MovieController extends Controller
                 'averageRating' => $averageRating,
                 'reviews' => $reviews,
                 'reviewSort' => $reviewSort,
+                'sentiment' => $sentiment,
+                'sentimentCounts' => $sentimentCounts,
+                'sentimentTotal' => $sentimentTotal,
                 'director' => $this->directorNames($movie),
                 'runtime' => $this->formatRuntime($movie['runtime'] ?? null),
                 'cast' => array_slice($movie['credits']['cast'] ?? [], 0, 10),
