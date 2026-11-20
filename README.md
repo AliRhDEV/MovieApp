@@ -345,3 +345,7 @@ Run focused tests with `php artisan test --filter=PasswordResetTest`.
 The Sprint 3 schema migration adds movie night scheduling dates, invitation metadata, discussion room memberships and moderation fields, preference onboarding and calendar sequence fields, and review/search indexes. The [Sprint 3 ERD](docs/erd-sprint3.md) lists the 26 application tables and 45 foreign keys.
 
 On a local database, `php artisan migrate` applies the new migration and `php artisan db:seed --class=Sprint3DemoSeeder` adds repeatable demo nights, rooms and preferences after Sprint 2 users and movies have been seeded. `php artisan test --filter=Sprint3SchemaTest` checks the schema and seeder. The manual `LoadTestSeeder` is only for a disposable performance database; follow [the benchmark guide](docs/performance-sprint3.md). Do not use `migrate:fresh` on a working database.
+
+## Sprint 3 review sentiment (S3-09)
+
+Reviews are classified locally from English or French review text and the 1–5 rating whenever authors create or edit them. The movie page shows visible reviews' positive, neutral and negative totals and filters, while hidden reviews never enter the summary. On an existing database, run `php artisan reviews:sentiment` to classify older reviews with null sentiment; `php artisan reviews:sentiment --force` recalculates every review. The dictionaries live in `config/sentiment.php`. Run `php artisan test --filter=SentimentAnalyzerTest` and `php artisan test --filter=ReviewSentimentTest` for focused tests.

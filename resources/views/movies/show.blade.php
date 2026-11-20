@@ -150,7 +150,32 @@
             </aside>
 
             <div class="reviews-main">
+                <div class="card" aria-label="Community sentiment">
+                    <strong>Review sentiment</strong>
+                    @if($sentimentTotal)
+                        <div style="display:flex; width:100%; height:0.75rem; overflow:hidden; border-radius:0.4rem; margin:0.75rem 0" role="img" aria-label="Positive {{ round(100 * ($sentimentCounts['positive'] ?? 0) / $sentimentTotal) }}%, neutral {{ round(100 * ($sentimentCounts['neutral'] ?? 0) / $sentimentTotal) }}%, negative {{ round(100 * ($sentimentCounts['negative'] ?? 0) / $sentimentTotal) }}%">
+                            @foreach(['positive' => '#159f6b', 'neutral' => '#d6a029', 'negative' => '#d95050'] as $mood => $color)
+                                <span style="width:{{ 100 * ($sentimentCounts[$mood] ?? 0) / $sentimentTotal }}%; background:{{ $color }}"></span>
+                            @endforeach
+                        </div>
+                        <p>
+                            @foreach(\App\Support\Sentiment::LABELS as $mood => $label)
+                                {{ $label }}: {{ round(100 * ($sentimentCounts[$mood] ?? 0) / $sentimentTotal) }}% ({{ $sentimentCounts[$mood] ?? 0 }}){{ $loop->last ? '' : ' · ' }}
+                            @endforeach
+                        </p>
+                    @else
+                        <p>No sentiment data yet.</p>
+                    @endif
+                </div>
+                <nav aria-label="Filter reviews by sentiment" class="sort-controls" style="margin:1rem 0; flex-wrap:wrap">
+                    @foreach(['' => 'All'] + \App\Support\Sentiment::LABELS as $value => $label)
+                        <a class="btn btn-sm {{ ($sentiment ?? '') === $value ? 'btn-primary' : 'btn-secondary' }}"
+                           href="{{ route('movies.show', array_filter(['id' => $movie['id'], 'sort' => $reviewSort, 'sentiment' => $value])) }}#reviews"
+                           @if(($sentiment ?? '') === $value) aria-current="page" @endif>{{ $label }}</a>
+                    @endforeach
+                </nav>
                 <form class="review-sort" method="GET" action="{{ route('movies.show', ['id' => $movie['id']]) }}">
+                    @if($sentiment)<input type="hidden" name="sentiment" value="{{ $sentiment }}">@endif
                     <span class="muted text-sm">Community reviews</span>
                     <div class="sort-controls">
                         <label for="review-sort">Sort reviews:</label>
