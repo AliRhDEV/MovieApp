@@ -306,6 +306,36 @@ Do not share reset links or commit logs.
 - Google/GitHub-only users can create a local password without losing social login.
 - Successful resets redirect to login and rotate the remember token.
 
-Real inbox delivery requires SMTP configuration and is deferred.
+### Sending password-reset emails through Gmail
+
+Configure these values in your local `.env`, using your sender's Gmail address
+and a Google app password created with 2-Step Verification enabled.
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=your-address@gmail.com
+MAIL_PASSWORD="your-16-character-app-password"
+MAIL_FROM_ADDRESS=your-address@gmail.com
+MAIL_FROM_NAME="MovieApplication"
+```
+
+Copy the app password without spaces. Keep `.env` and credentials out of Git.
+Each teammate must configure their own local mail settings.
+
+Clear cached configuration and restart the local server after changing `.env`:
+
+```bash
+php artisan config:clear
+php artisan serve
+```
+
+Request a reset for an existing, unblocked account whose inbox you can access.
+Open the newest email link, set a new password, and confirm you can log in.
+
+The default `MAIL_MAILER=log` writes reset emails to
+`storage/logs/laravel.log` for local testing.
 
 Run focused tests with `php artisan test --filter=PasswordResetTest`.
