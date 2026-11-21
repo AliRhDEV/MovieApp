@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
+use Database\Seeders\DemoSeeder;
 
 class AuthenticationTest extends TestCase
 {
@@ -240,7 +241,7 @@ class AuthenticationTest extends TestCase
 
     public function test_seeded_admin_can_log_in(): void
     {
-        $this->seed();
+        $this->seed(DemoSeeder::class);
 
         $this->post('/login', [
             'email' => 'demo-admin@example.test',

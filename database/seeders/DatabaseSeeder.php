@@ -11,7 +11,6 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        $this->call(Sprint2DemoSeeder::class);
-        $this->call(Sprint3DemoSeeder::class);
+        $this->call(RoleSeeder::class);
     }
 }
