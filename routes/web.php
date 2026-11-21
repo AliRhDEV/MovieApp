@@ -22,6 +22,7 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\AdminMovieController;
 use App\Http\Controllers\FeedController;
+use App\Http\Controllers\LeaderboardController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -69,6 +70,9 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/leaderboard', [LeaderboardController::class, 'index'])
+        ->name('leaderboard.index');
+
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 

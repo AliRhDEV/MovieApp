@@ -79,6 +79,11 @@
                         @include('partials.icon', ['name' => 'history'])
                         History
                     </a>
+                    <a class="menu-item" href="{{ route('leaderboard.index') }}"
+                       @if(request()->routeIs('leaderboard.*')) aria-current="page" @endif>
+                        @include('partials.icon', ['name' => 'star'])
+                        Top reviewers
+                    </a>
                     @if($navUser->isAdmin())
                         <a class="menu-item" href="{{ route('admin.dashboard') }}">
                             @include('partials.icon', ['name' => 'shield'])
