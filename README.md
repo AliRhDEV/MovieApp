@@ -306,37 +306,7 @@ Do not share reset links or commit logs.
 - Google/GitHub-only users can create a local password without losing social login.
 - Successful resets redirect to login and rotate the remember token.
 
-### Sending password-reset emails through Gmail
-
-Configure these values in your local `.env`, using your sender's Gmail address
-and a Google app password created with 2-Step Verification enabled.
-
-```dotenv
-MAIL_MAILER=smtp
-MAIL_SCHEME=smtp
-MAIL_HOST=smtp.gmail.com
-MAIL_PORT=587
-MAIL_USERNAME=your-address@gmail.com
-MAIL_PASSWORD="your-16-character-app-password"
-MAIL_FROM_ADDRESS=your-address@gmail.com
-MAIL_FROM_NAME="MovieApplication"
-```
-
-Copy the app password without spaces. Keep `.env` and credentials out of Git.
-Each teammate must configure their own local mail settings.
-
-Clear cached configuration and restart the local server after changing `.env`:
-
-```bash
-php artisan config:clear
-php artisan serve
-```
-
-Request a reset for an existing, unblocked account whose inbox you can access.
-Open the newest email link, set a new password, and confirm you can log in.
-
-The default `MAIL_MAILER=log` writes reset emails to
-`storage/logs/laravel.log` for local testing.
+Real inbox delivery requires SMTP configuration and is deferred.
 
 Run focused tests with `php artisan test --filter=PasswordResetTest`.
 
@@ -353,3 +323,7 @@ Reviews are classified locally from English or French review text and the 1–5 
 ## Sprint 3 spoiler warnings (S3-29)
 
 Authors can mark a review as containing spoilers when creating or editing it. The review body is collapsed for other members on movie pages, profiles and the feed; authors and admins see it with a warning badge. `php artisan migrate` adds the `reviews.has_spoilers` flag with a default of false for existing reviews. Run `php artisan test --filter=SpoilerWarningTest` to verify this behavior.
+
+## Sprint 3 top reviewers leaderboard (S3-30)
+
+Signed-in members can open `/leaderboard` from Public lists or the account menu. The page ranks the top 20 eligible reviewers for this week, this month or all time. Each visible review earns two points and each helpful like on that review earns one point; hidden reviews, blocked members and private activity are excluded. Rankings are cached for ten minutes per period. A member outside the top 20 can see their own rank. Run `php artisan test --filter=LeaderboardTest` for focused tests. No migration is required.
