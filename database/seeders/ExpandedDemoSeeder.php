@@ -31,6 +31,7 @@ class ExpandedDemoSeeder extends Seeder
         // The original DatabaseSeeder provides these records on a fresh local setup.
         if ($users->count() < 3 || $movies->count() < 3 || $genres->count() < 2) {
             $this->command?->warn('Expanded demo data needs three users, three seeded movies and two genres.');
+
             return;
         }
 

@@ -29,7 +29,7 @@ class MovieController extends Controller
             'rating' => ['nullable', 'numeric', 'between:0,10'],
             'language' => ['nullable', Rule::in(array_keys(config('movies.languages')))],
             'sort' => ['nullable', Rule::in(array_keys(config('movies.sorts')))],
-            'page' => ['nullable', 'integer', 'between:1,' . self::MAX_TMDB_PAGE],
+            'page' => ['nullable', 'integer', 'between:1,'.self::MAX_TMDB_PAGE],
         ]);
 
         $query = trim((string) ($validated['query'] ?? ''));
@@ -78,11 +78,11 @@ class MovieController extends Controller
             // TMDB never returns more than 500 pages.
             $totalPages = max(1, min((int) ($data['total_pages'] ?? 1), self::MAX_TMDB_PAGE));
             $totalResults = (int) ($data['total_results'] ?? count($movies));
-        } catch (ConnectionException | RequestException | RuntimeException $e) {
+        } catch (ConnectionException|RequestException|RuntimeException $e) {
             report($e);
             $error = 'Movies are temporarily unavailable. Please try again later.';
         }
-                // Which of these cards are already in the watchlist: one query for the whole page (S3-01).
+        // Which of these cards are already in the watchlist: one query for the whole page (S3-01).
         $watchlistTmdbIds = $movies === []
             ? []
             : $request->user()->watchlistMovies()
@@ -90,6 +90,7 @@ class MovieController extends Controller
                 ->pluck('movies.tmdb_id')
                 ->map(fn ($id) => (int) $id)
                 ->all();
+
         return view('movies.index', [
             'movies' => $movies,
             'query' => $query,
@@ -148,7 +149,7 @@ class MovieController extends Controller
     public function upcoming(Request $request, MovieApiService $movieApiService): View
     {
         $validated = $request->validate([
-            'page' => ['nullable', 'integer', 'between:1,' . self::MAX_TMDB_PAGE],
+            'page' => ['nullable', 'integer', 'between:1,'.self::MAX_TMDB_PAGE],
         ]);
 
         $page = (int) ($validated['page'] ?? 1);
@@ -163,12 +164,12 @@ class MovieController extends Controller
             // TMDB is already asked for future dates; this is a safety net so a past
             // or missing release date can never be shown.
             $movies = collect($data['results'] ?? [])
-                ->filter(fn (array $movie) => !empty($movie['release_date']) && $movie['release_date'] > $today)
+                ->filter(fn (array $movie) => ! empty($movie['release_date']) && $movie['release_date'] > $today)
                 ->values()
                 ->all();
 
             $totalPages = max(1, min((int) ($data['total_pages'] ?? 1), self::MAX_TMDB_PAGE));
-        } catch (ConnectionException | RequestException | RuntimeException $e) {
+        } catch (ConnectionException|RequestException|RuntimeException $e) {
             report($e);
             $error = 'Upcoming movies are temporarily unavailable. Please try again later.';
         }
@@ -188,7 +189,7 @@ class MovieController extends Controller
         try {
             $movie = $movieApiService->getMovieDetails($id);
             $localMovie = Movie::where('tmdb_id', $id)->first();
-                        // Button state for the watchlist partial (S3-01): one exists() query.
+            // Button state for the watchlist partial (S3-01): one exists() query.
             $inWatchlist = $localMovie !== null
                 && $request->user()->watchlistItems()->where('movie_id', $localMovie->id)->exists();
             $userReview = $localMovie?->reviews()
@@ -255,7 +256,7 @@ class MovieController extends Controller
                     ? 'This movie could not be found.'
                     : 'Movie details are temporarily unavailable. Please try again later.',
             ], $notFound ? 404 : 503);
-        } catch (ConnectionException | RuntimeException $e) {
+        } catch (ConnectionException|RuntimeException $e) {
             report($e);
 
             return response()->view('movies.show', [

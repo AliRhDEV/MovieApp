@@ -29,7 +29,7 @@ class GitHubLoginTest extends TestCase
         ?array $emails = null,
         int $status = 200
     ): void {
-        $githubUser = (new GitHubUser())->map([
+        $githubUser = (new GitHubUser)->map([
             'id' => $id,
             'name' => 'GitHub User',
             'nickname' => 'github-user',
@@ -354,7 +354,7 @@ class GitHubLoginTest extends TestCase
 
         $provider->shouldReceive('user')
             ->once()
-            ->andThrow(new InvalidStateException());
+            ->andThrow(new InvalidStateException);
 
         Socialite::shouldReceive('driver')
             ->once()

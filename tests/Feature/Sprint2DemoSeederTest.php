@@ -2,22 +2,22 @@
 
 namespace Tests\Feature;
 
+use App\Models\CalendarSyncEvent;
+use App\Models\DiscussionMessage;
 use App\Models\Movie;
 use App\Models\MovieListItem;
 use App\Models\MovieNightCandidate;
 use App\Models\MovieNightParticipant;
 use App\Models\MovieNightVote;
-use App\Models\DiscussionMessage;
-use App\Models\CalendarSyncEvent;
-use App\Models\SocialAccount;
 use App\Models\ReviewLike;
+use App\Models\SocialAccount;
 use App\Models\User;
+use Database\Seeders\DemoSeeder;
 use Database\Seeders\Sprint2DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
-use Database\Seeders\DemoSeeder;
 
 class Sprint2DemoSeederTest extends TestCase
 {

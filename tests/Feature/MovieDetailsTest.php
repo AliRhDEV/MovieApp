@@ -100,6 +100,7 @@ class MovieDetailsTest extends TestCase
             ->assertDontSee('data-placeholder="watchlist"', false)
             ->assertSee('data-feature="add-to-list"', false);
     }
+
     public function test_unknown_movie_returns_404(): void
     {
         Http::fake([

@@ -3,10 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class UpcomingMoviesTest extends TestCase
 {
@@ -72,9 +72,8 @@ class UpcomingMoviesTest extends TestCase
             ->assertSee('Soon Movie')
             ->assertSee('in 5 days');
 
-        Http::assertSent(fn (Request $request) =>
-            str_contains($request->url(), '/discover/movie')
-            && str_contains($request->url(), 'primary_release_date.gte=' . now()->addDay()->toDateString())
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), '/discover/movie')
+            && str_contains($request->url(), 'primary_release_date.gte='.now()->addDay()->toDateString())
             && str_contains($request->url(), 'sort_by=popularity.desc')
         );
     }
@@ -90,8 +89,7 @@ class UpcomingMoviesTest extends TestCase
             ->assertSee(route('movies.upcoming', ['page' => 1]), false)
             ->assertSee(route('movies.upcoming', ['page' => 3]), false);
 
-        Http::assertSent(fn (Request $request) =>
-            str_contains($request->url(), '/discover/movie') && str_contains($request->url(), 'page=2')
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), '/discover/movie') && str_contains($request->url(), 'page=2')
         );
     }
 

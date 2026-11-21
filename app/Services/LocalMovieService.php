@@ -10,9 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 class LocalMovieService
 {
-    public function __construct(private MovieApiService $movieApi)
-    {
-    }
+    public function __construct(private MovieApiService $movieApi) {}
 
     /**
      * Return the local movie for a TMDB id.
@@ -60,9 +58,9 @@ class LocalMovieService
     {
         return [
             'title' => $data['title'] ?? 'Untitled',
-            'overview' => !empty($data['overview']) ? $data['overview'] : null,
-            'release_date' => !empty($data['release_date']) ? $data['release_date'] : null,
-            'runtime' => !empty($data['runtime']) ? $data['runtime'] : null,
+            'overview' => ! empty($data['overview']) ? $data['overview'] : null,
+            'release_date' => ! empty($data['release_date']) ? $data['release_date'] : null,
+            'runtime' => ! empty($data['runtime']) ? $data['runtime'] : null,
             'poster_path' => $data['poster_path'] ?? null,
             'backdrop_path' => $data['backdrop_path'] ?? null,
             'original_language' => $data['original_language'] ?? null,
@@ -78,7 +76,7 @@ class LocalMovieService
         $genreIds = [];
 
         foreach ($genres as $genre) {
-            if (!isset($genre['id'], $genre['name'])) {
+            if (! isset($genre['id'], $genre['name'])) {
                 continue;
             }
 

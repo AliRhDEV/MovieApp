@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Notifications\NewFollowerNotification;
 use App\Notifications\ReviewLikedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class NotificationsTest extends TestCase
@@ -185,8 +187,8 @@ class NotificationsTest extends TestCase
     public function test_a_notification_with_only_a_message_shows_that_message(): void
     {
         $me = User::factory()->create();
-        \Illuminate\Support\Facades\DB::table('notifications')->insert([
-            'id' => (string) \Illuminate\Support\Str::uuid(),
+        DB::table('notifications')->insert([
+            'id' => (string) Str::uuid(),
             'type' => 'demo.follow',
             'notifiable_type' => $me->getMorphClass(),
             'notifiable_id' => $me->id,

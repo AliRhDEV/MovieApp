@@ -59,8 +59,7 @@ class MovieDetailsExtrasTest extends TestCase
         $this->details()->assertOk();
 
         Http::assertSentCount(1);
-        Http::assertSent(fn (Request $request) =>
-            str_contains(urldecode($request->url()), 'append_to_response=credits,videos,recommendations')
+        Http::assertSent(fn (Request $request) => str_contains(urldecode($request->url()), 'append_to_response=credits,videos,recommendations')
         );
     }
 

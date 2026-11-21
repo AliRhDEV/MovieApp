@@ -7,13 +7,13 @@ use App\Models\DiscussionRoom;
 use App\Models\MovieNight;
 use App\Models\MovieNightParticipant;
 use App\Models\User;
+use Database\Seeders\DemoSeeder;
 use Database\Seeders\Sprint3DemoSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
-use Database\Seeders\DemoSeeder;
 
 class Sprint3SchemaTest extends TestCase
 {

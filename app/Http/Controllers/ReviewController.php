@@ -31,7 +31,7 @@ class ReviewController extends Controller
             $movie = $localMovies->findOrCreate($id);
         } catch (TmdbMovieNotFoundException $e) {
             abort(404, 'This movie could not be found.');
-        } catch (ConnectionException | RequestException | RuntimeException $e) {
+        } catch (ConnectionException|RequestException|RuntimeException $e) {
             report($e);
 
             return redirect()->route('movies.show', $id)

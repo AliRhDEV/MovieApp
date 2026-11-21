@@ -91,8 +91,7 @@ class MovieSearchFiltersTest extends TestCase
             ->assertOk()
             ->assertSee('Search results for');
 
-        Http::assertSent(fn (Request $request) =>
-            str_contains($request->url(), '/search/movie')
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), '/search/movie')
             && str_contains($request->url(), 'query=batman')
             && str_contains($request->url(), 'primary_release_year=2008')
         );
@@ -165,8 +164,7 @@ class MovieSearchFiltersTest extends TestCase
             ->assertSee('Filtered movies')
             ->assertSee('Discovered Movie');
 
-        Http::assertSent(fn (Request $request) =>
-            str_contains($request->url(), '/discover/movie')
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), '/discover/movie')
             && str_contains($request->url(), 'with_genres=28')
             && str_contains($request->url(), 'primary_release_year=2010')
             && str_contains($request->url(), 'sort_by=popularity.desc')

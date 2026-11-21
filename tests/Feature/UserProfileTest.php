@@ -14,7 +14,7 @@ class UserProfileTest extends TestCase
 {
     use RefreshDatabase;
 
-       private function reviewBy(User $user, string $movieTitle, bool $hidden = false): Review
+    private function reviewBy(User $user, string $movieTitle, bool $hidden = false): Review
     {
         return Review::factory()
             ->for($user, 'user')
