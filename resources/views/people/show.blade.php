@@ -14,6 +14,8 @@
         @include('partials.icon', ['name' => 'arrow-left']) Back to movies
     </a>
 
+    @include('people.partials.favorite-flash')
+
     @if($error)
         <div class="alert alert-error" role="alert">{{ $error }}</div>
     @elseif($person)
@@ -38,6 +40,10 @@
 
                 <div class="information">
                     <h1>{{ $person['name'] ?? 'Unknown' }}</h1>
+
+                    <div class="person-favorite-action">
+                        @include('people.partials.favorite-button', ['person' => $person, 'isFavorite' => $isFavorite])
+                    </div>
 
                     <div class="fact-grid facts">
                         <p class="fact"><strong>Known for:</strong> {{ ($person['known_for_department'] ?? '') ?: 'Not available' }}</p>

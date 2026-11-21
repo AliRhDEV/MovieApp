@@ -3,6 +3,8 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MovieController;
 use App\Http\Controllers\PersonController;
+use App\Http\Controllers\PreferencesController;
+use App\Http\Controllers\FavoritePersonController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewLikeController;
 use App\Http\Controllers\MovieListController;
@@ -92,6 +94,26 @@ Route::middleware('auth')->group(function () {
     Route::get('/people/{id}', [PersonController::class, 'show'])
         ->whereNumber('id')
         ->name('people.show');
+
+    // Favourite genres and people (S3-16). Feeds "For you" (S3-17).
+    Route::get('/preferences', [PreferencesController::class, 'edit'])
+        ->name('preferences.edit');
+
+    Route::put('/preferences', [PreferencesController::class, 'update'])
+        ->name('preferences.update');
+
+    Route::post('/preferences/skip', [PreferencesController::class, 'skip'])
+        ->name('preferences.skip');
+
+    Route::post('/people/{tmdbId}/favorite', [FavoritePersonController::class, 'store'])
+        ->whereNumber('tmdbId')
+        ->middleware('throttle:30,1')
+        ->name('preferences.people.store');
+
+    Route::delete('/people/{tmdbId}/favorite', [FavoritePersonController::class, 'destroy'])
+        ->whereNumber('tmdbId')
+        ->middleware('throttle:30,1')
+        ->name('preferences.people.destroy');
 
     Route::post('/movies/{id}/reviews', [ReviewController::class, 'store'])
         ->whereNumber('id')
