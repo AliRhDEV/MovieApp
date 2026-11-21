@@ -91,9 +91,7 @@
                         <span class="dot"></span>
                         <span>{{ $review->created_at->diffForHumans() }}</span>
                     </p>
-                    @if($review->body)
-                        <p class="prose" style="margin:0;">{{ \Illuminate\Support\Str::limit($review->body, 300) }}</p>
-                    @endif
+                    <x-review-body :review="$review" :limit="300" />
                 </article>
             @empty
                 <p class="empty-state">No reviews yet.</p>

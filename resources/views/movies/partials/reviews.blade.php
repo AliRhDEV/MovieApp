@@ -13,9 +13,7 @@
                 <time datetime="{{ $review->created_at->toIso8601String() }}">{{ $review->created_at->format('M j, Y') }}</time>
             </p>
         </div>
-        @if($review->body)
-            <p class="review-body">{{ $review->body }}</p>
-        @endif
+        <x-review-body :review="$review" body-class="review-body" />
         <div class="helpful-action">
             <span>{{ $review->likes_count }} helpful</span>
             @if($review->user_id !== auth()->id())

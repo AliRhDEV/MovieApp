@@ -349,3 +349,7 @@ On a local database, `php artisan migrate` applies the new migration and `php ar
 ## Sprint 3 review sentiment (S3-09)
 
 Reviews are classified locally from English or French review text and the 1–5 rating whenever authors create or edit them. The movie page shows visible reviews' positive, neutral and negative totals and filters, while hidden reviews never enter the summary. On an existing database, run `php artisan reviews:sentiment` to classify older reviews with null sentiment; `php artisan reviews:sentiment --force` recalculates every review. The dictionaries live in `config/sentiment.php`. Run `php artisan test --filter=SentimentAnalyzerTest` and `php artisan test --filter=ReviewSentimentTest` for focused tests.
+
+## Sprint 3 spoiler warnings (S3-29)
+
+Authors can mark a review as containing spoilers when creating or editing it. The review body is collapsed for other members on movie pages, profiles and the feed; authors and admins see it with a warning badge. `php artisan migrate` adds the `reviews.has_spoilers` flag with a default of false for existing reviews. Run `php artisan test --filter=SpoilerWarningTest` to verify this behavior.

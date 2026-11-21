@@ -16,7 +16,7 @@ class Review extends Model
     use HasFactory;
 
     // Create reviews through $user->reviews() so user_id comes from the signed-in user.
-    protected $fillable = ['movie_id', 'rating', 'body'];
+    protected $fillable = ['movie_id', 'rating', 'body', 'has_spoilers'];
 
     protected function casts(): array
     {
@@ -24,6 +24,7 @@ class Review extends Model
             'rating' => 'integer',
             'moderated_at' => 'datetime',
             'is_hidden' => 'boolean',
+            'has_spoilers' => 'boolean',
         ];
     }
 
