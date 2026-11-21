@@ -1798,3 +1798,27 @@ tr:first-child .rank-num { background: var(--accent); color: var(--accent-ink); 
 .movie-card .card-watchlist { position: absolute; top: 10px; right: 10px; z-index: 3; margin: 0; }
 .btn-icon { padding: 8px; border-radius: 999px; line-height: 0; }
 .btn-icon svg { width: 16px; height: 16px; } 
+/* S3-11: discussion rooms */
+.discussions-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+.discussions-layout .room-card + .room-card { margin-top: 12px; }
+.page-header .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.chat { display: flex; flex-direction: column; gap: 12px; }
+.chat-older { text-align: center; margin: 0; }
+.chat-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.chat-message { display: flex; align-items: flex-end; gap: 10px; max-width: 78%; }
+.chat-message.is-mine { align-self: flex-end; flex-direction: row-reverse; }
+.chat-bubble { position: relative; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px 14px 14px 4px; padding: 8px 12px; min-width: 0; }
+.chat-message.is-mine .chat-bubble { background: var(--accent-soft); border-color: rgba(245, 184, 61, 0.28); border-radius: 14px 14px 4px 14px; }
+.chat-meta { display: flex; gap: 8px; align-items: center; margin: 0 0 2px; font-size: 12.5px; color: var(--text-muted); }
+.chat-meta a { color: var(--text); font-weight: 600; }
+.chat-body { margin: 0; overflow-wrap: anywhere; }
+.chat-body-plain { white-space: pre-line; }
+.chat-delete { position: absolute; top: 2px; right: 2px; margin: 0; opacity: 0; transition: opacity .15s ease; }
+.chat-message:hover .chat-delete, .chat-delete:focus-within { opacity: 1; }
+.chat-delete .btn { padding: 2px 6px; }
+.chat-form textarea { width: 100%; resize: vertical; }
+.chat-form-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+@media (max-width: 760px) {
+    .discussions-layout { grid-template-columns: 1fr; }
+    .chat-message { max-width: 100%; }
+}

@@ -79,6 +79,11 @@
                         @include('partials.icon', ['name' => 'history'])
                         History
                     </a>
+                    <a class="menu-item" href="{{ route('discussions.index') }}"
+                       @if(request()->routeIs('discussions.*')) aria-current="page" @endif>
+                        @include('partials.icon', ['name' => 'message'])
+                        Discussions
+                    </a>
                     <a class="menu-item" href="{{ route('leaderboard.index') }}"
                        @if(request()->routeIs('leaderboard.*')) aria-current="page" @endif>
                         @include('partials.icon', ['name' => 'star'])

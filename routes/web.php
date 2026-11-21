@@ -23,6 +23,8 @@ use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\AdminMovieController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\LeaderboardController;
+use App\Http\Controllers\DiscussionMessageController;
+use App\Http\Controllers\DiscussionRoomController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -135,6 +137,45 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('tmdbId')
         ->middleware('throttle:30,1')
         ->name('watchlist.remove');
+    
+    // Discussion rooms per movie (S3-11). Who may see, join and post is decided by DiscussionRoomPolicy.
+    Route::get('/discussions', [DiscussionRoomController::class, 'index'])
+        ->name('discussions.index');
+
+    Route::post('/movies/{id}/discussions', [DiscussionRoomController::class, 'store'])
+        ->whereNumber('id')
+        ->name('discussions.store');
+
+    Route::get('/discussions/{room}', [DiscussionRoomController::class, 'show'])
+        ->whereNumber('room')
+        ->name('discussions.show');
+
+    Route::post('/discussions/{room}/join', [DiscussionRoomController::class, 'join'])
+        ->whereNumber('room')
+        ->name('discussions.join');
+
+    Route::delete('/discussions/{room}/leave', [DiscussionRoomController::class, 'leave'])
+        ->whereNumber('room')
+        ->name('discussions.leave');
+
+    Route::post('/discussions/{room}/members', [DiscussionRoomController::class, 'addMembers'])
+        ->whereNumber('room')
+        ->name('discussions.members.store');
+
+    Route::get('/discussions/{room}/messages', [DiscussionMessageController::class, 'index'])
+        ->whereNumber('room')
+        ->middleware('throttle:60,1')
+        ->name('discussions.messages.index');
+
+    Route::post('/discussions/{room}/messages', [DiscussionMessageController::class, 'store'])
+        ->whereNumber('room')
+        ->middleware('throttle:20,1')
+        ->name('discussions.messages.store');
+
+    Route::delete('/discussions/{room}/messages/{message}', [DiscussionMessageController::class, 'destroy'])
+        ->whereNumber(['room', 'message'])
+        ->scopeBindings()
+        ->name('discussions.messages.destroy');
         
     // Custom movie lists (S2-20). Who may view, edit or delete is decided by MovieListPolicy.
     Route::get('/lists', [MovieListController::class, 'index'])

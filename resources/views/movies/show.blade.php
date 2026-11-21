@@ -190,6 +190,8 @@
             </div>
         </div>
 
+        @include('discussions.partials.movie-rooms')
+
         @if(!empty($recommendations))
             <div class="section-title"><h2 id="more-like-this">More like this</h2></div>
             <div class="movie-grid">
