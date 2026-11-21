@@ -31,4 +31,22 @@
             @endisset
         </p>
     </div>
+        @isset($watchlistTmdbIds)
+        @php($cardInWatchlist = in_array((int) $movie['id'], $watchlistTmdbIds, true))
+        <form class="card-watchlist" method="POST"
+              action="{{ $cardInWatchlist ? route('watchlist.remove', ['tmdbId' => $movie['id']]) : route('watchlist.store') }}">
+            @csrf
+            @if($cardInWatchlist)
+                @method('DELETE')
+            @else
+                <input type="hidden" name="tmdb_id" value="{{ $movie['id'] }}">
+            @endif
+            <button type="submit"
+                    class="btn btn-icon {{ $cardInWatchlist ? 'btn-primary' : 'btn-secondary' }}"
+                    aria-pressed="{{ $cardInWatchlist ? 'true' : 'false' }}"
+                    aria-label="{{ $cardInWatchlist ? 'Remove' : 'Add' }} {{ $movie['title'] ?? 'movie' }} {{ $cardInWatchlist ? 'from' : 'to' }} watchlist">
+                @include('partials.icon', ['name' => 'bookmark'])
+            </button>
+        </form>
+    @endisset
 </article>

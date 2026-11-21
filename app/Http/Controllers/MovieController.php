@@ -82,7 +82,14 @@ class MovieController extends Controller
             report($e);
             $error = 'Movies are temporarily unavailable. Please try again later.';
         }
-
+                // Which of these cards are already in the watchlist: one query for the whole page (S3-01).
+        $watchlistTmdbIds = $movies === []
+            ? []
+            : $request->user()->watchlistMovies()
+                ->whereIn('movies.tmdb_id', collect($movies)->pluck('id')->filter()->all())
+                ->pluck('movies.tmdb_id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
         return view('movies.index', [
             'movies' => $movies,
             'query' => $query,
@@ -100,6 +107,7 @@ class MovieController extends Controller
             'languages' => config('movies.languages'),
             'sorts' => config('movies.sorts'),
             'ratings' => config('movies.ratings'),
+            'watchlistTmdbIds' => $watchlistTmdbIds,
         ]);
     }
 
@@ -180,6 +188,9 @@ class MovieController extends Controller
         try {
             $movie = $movieApiService->getMovieDetails($id);
             $localMovie = Movie::where('tmdb_id', $id)->first();
+                        // Button state for the watchlist partial (S3-01): one exists() query.
+            $inWatchlist = $localMovie !== null
+                && $request->user()->watchlistItems()->where('movie_id', $localMovie->id)->exists();
             $userReview = $localMovie?->reviews()
                 ->where('user_id', auth()->id())
                 ->first();
@@ -230,6 +241,7 @@ class MovieController extends Controller
                 'trailerKey' => $this->trailerKey($movie),
                 'recommendations' => array_slice($movie['recommendations']['results'] ?? [], 0, 12),
                 'myLists' => $this->listsForAddMenu($request, $id),
+                'inWatchlist' => $inWatchlist,
                 'error' => null,
             ]);
         } catch (RequestException $e) {
