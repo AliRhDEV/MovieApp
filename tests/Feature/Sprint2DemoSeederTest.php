@@ -17,6 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
+use Database\Seeders\DemoSeeder;
 
 class Sprint2DemoSeederTest extends TestCase
 {
@@ -24,7 +25,7 @@ class Sprint2DemoSeederTest extends TestCase
 
     public function test_fresh_seed_creates_the_sprint2_demo_and_can_run_twice(): void
     {
-        $this->seed();
+        $this->seed(DemoSeeder::class);
 
         $this->assertSame(10, User::count());
         $this->assertSame(1, User::where('is_blocked', true)->count());

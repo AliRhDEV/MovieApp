@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
+use Database\Seeders\DemoSeeder;
 
 class Sprint3SchemaTest extends TestCase
 {
@@ -75,7 +76,7 @@ class Sprint3SchemaTest extends TestCase
 
     public function test_demo_seeding_twice_keeps_exact_data_and_preferences(): void
     {
-        $this->seed();
+        $this->seed(DemoSeeder::class);
         $this->assertSame(3, MovieNight::whereIn('title', ['Friday Sci-Fi Night', 'Classics Vote', 'Old classics'])->count());
         $this->assertSame(3, DiscussionRoom::whereIn('name', [
             'Inception: the ending explained', 'Interstellar science talk', 'Group 5 private room',
