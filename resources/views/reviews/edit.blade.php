@@ -35,6 +35,15 @@
             @error('body') <p class="field-error" role="alert">{{ $message }}</p> @enderror
         </div>
 
+        <div class="field">
+            <input type="hidden" name="has_spoilers" value="0">
+            <label for="has-spoilers">
+                <input id="has-spoilers" type="checkbox" name="has_spoilers" value="1" @checked(old('has_spoilers', $review->has_spoilers))>
+                Contains spoilers
+            </label>
+            @error('has_spoilers') <p class="field-error" role="alert">{{ $message }}</p> @enderror
+        </div>
+
         <div class="form-actions">
             <button class="btn btn-primary" type="submit">Save changes</button>
             <a class="btn btn-ghost" href="{{ route('movies.show', $review->movie->tmdb_id) }}#reviews">Cancel</a>

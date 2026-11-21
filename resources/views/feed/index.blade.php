@@ -42,9 +42,7 @@
                                 <a href="{{ route('movies.show', ['id' => $item->movie->tmdb_id]) }}">{{ $item->movie->title }}</a>
                                 <span class="badge badge-accent">{{ $item->rating }}/5</span>
                             </h2>
-                            @if($item->body)
-                                <p class="text">{{ \Illuminate\Support\Str::limit($item->body, 300) }}</p>
-                            @endif
+                            <x-review-body :review="$item" :limit="300" body-class="text" />
                         </div>
                     @else
                         <span class="activity-icon blue">@include('partials.icon', ['name' => 'list'])</span>

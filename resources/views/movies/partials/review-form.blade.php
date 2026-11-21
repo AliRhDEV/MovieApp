@@ -14,9 +14,7 @@
             <span class="stars" aria-hidden="true">{{ str_repeat('★', (int) $userReview->rating) }}<span class="off">{{ str_repeat('★', max(0, 5 - (int) $userReview->rating)) }}</span></span>
             Rating: {{ $userReview->rating }}/5
         </p>
-        @if($userReview->body)
-            <p class="prose">{{ $userReview->body }}</p>
-        @endif
+        <x-review-body :review="$userReview" />
         @can('update', $userReview)
             <div class="review-actions">
                 <a class="btn btn-secondary btn-sm" href="{{ route('reviews.edit', $userReview) }}">
@@ -52,6 +50,15 @@
         <label for="review-body">Review (optional)</label>
         <textarea id="review-body" name="body" rows="5" maxlength="5000" placeholder="What did you think?">{{ old('body') }}</textarea>
         @error('body')
+            <p class="review-message error" role="alert">{{ $message }}</p>
+        @enderror
+
+        <input type="hidden" name="has_spoilers" value="0">
+        <label for="review-has-spoilers">
+            <input id="review-has-spoilers" type="checkbox" name="has_spoilers" value="1" @checked(old('has_spoilers', false))>
+            Contains spoilers
+        </label>
+        @error('has_spoilers')
             <p class="review-message error" role="alert">{{ $message }}</p>
         @enderror
 

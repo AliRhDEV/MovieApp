@@ -42,7 +42,11 @@ class ReviewController extends Controller
         // firstOrCreate keeps the unique user/movie pair safe if two submissions race.
         $review = $request->user()->reviews()->firstOrCreate(
             ['movie_id' => $movie->id],
-            ['rating' => $validated['rating'], 'body' => $validated['body'] ?? null]
+            [
+                'rating' => $validated['rating'],
+                'body' => $validated['body'] ?? null,
+                'has_spoilers' => $validated['has_spoilers'] ?? false,
+            ]
         );
 
         if (! $review->wasRecentlyCreated) {
@@ -71,6 +75,7 @@ class ReviewController extends Controller
         $review->update([
             'rating' => $validated['rating'],
             'body' => $validated['body'] ?? null,
+            'has_spoilers' => $validated['has_spoilers'] ?? false,
         ]);
 
         return redirect()->route('movies.show', $review->movie->tmdb_id)
@@ -93,6 +98,7 @@ class ReviewController extends Controller
         return $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],
             'body' => ['nullable', 'string', 'max:5000'],
+            'has_spoilers' => ['sometimes', 'boolean'],
         ]);
     }
 }
