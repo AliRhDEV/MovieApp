@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Movie;
+use App\Services\DiscussionService;
 use App\Services\MovieApiService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -177,7 +178,7 @@ class MovieController extends Controller
         return view('movies.upcoming', compact('movies', 'page', 'totalPages', 'error'));
     }
 
-    public function show(Request $request, int $id, MovieApiService $movieApiService): Response
+    public function show(Request $request, int $id, MovieApiService $movieApiService, DiscussionService $discussions): Response
     {
         $options = $request->validate([
             'sort' => ['nullable', 'in:newest,helpful'],
@@ -192,6 +193,11 @@ class MovieController extends Controller
             // Button state for the watchlist partial (S3-01): one exists() query.
             $inWatchlist = $localMovie !== null
                 && $request->user()->watchlistItems()->where('movie_id', $localMovie->id)->exists();
+            // Discussions section (S3-11): up to 5 rooms I can see, plus the total for "All discussions (n)".
+            $discussionRooms = $localMovie ? $discussions->roomsForMovie($localMovie, $request->user()) : collect();
+            $discussionCount = $localMovie
+                ? $discussions->visibleRooms($request->user())->where('movie_id', $localMovie->id)->count()
+                : 0;
             $userReview = $localMovie?->reviews()
                 ->where('user_id', auth()->id())
                 ->first();
@@ -243,6 +249,9 @@ class MovieController extends Controller
                 'recommendations' => array_slice($movie['recommendations']['results'] ?? [], 0, 12),
                 'myLists' => $this->listsForAddMenu($request, $id),
                 'inWatchlist' => $inWatchlist,
+                // Discussions section (S3-11).
+                'discussionRooms' => $discussionRooms,
+                'discussionCount' => $discussionCount,
                 'error' => null,
             ]);
         } catch (RequestException $e) {
