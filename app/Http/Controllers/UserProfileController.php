@@ -127,6 +127,7 @@ class UserProfileController extends Controller
         $followersCount = 0;
         $followingCount = 0;
         $tasteMatch = null;
+        $badges = collect();
 
         if (! $isRestricted) {
             $followersCount = $user->followers()->where('users.is_blocked', false)->count();
@@ -134,6 +135,7 @@ class UserProfileController extends Controller
         }
 
         if ($showActivity) {
+            $badges = $user->badges()->get();
             if (! $isOwner) {
                 $tasteMatch = $tasteMatchService->between($viewer, $user);
             }
@@ -165,6 +167,7 @@ class UserProfileController extends Controller
             'reviews' => $reviews,
             'lists' => $lists,
             'tasteMatch' => $tasteMatch,
+            'badges' => $badges,
         ]);
     }
 }

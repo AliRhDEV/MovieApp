@@ -80,6 +80,8 @@
             <p>This member keeps their activity private.</p>
         </div>
     @else
+        @include('users.partials.badges', ['badges' => $badges, 'profileUser' => $profileUser])
+
         @if($tasteMatch !== null)
             @include('users.partials.taste-match', ['match' => $tasteMatch])
         @endif

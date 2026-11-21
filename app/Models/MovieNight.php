@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Observers\MovieNightObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+#[ObservedBy([MovieNightObserver::class])]
 class MovieNight extends Model
 {
     use HasFactory;

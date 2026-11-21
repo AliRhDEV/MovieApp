@@ -331,3 +331,9 @@ Signed-in members can open `/leaderboard` from Public lists or the account menu.
 ## Sprint 3 taste match (S3-27)
 
 When a signed-in member opens someone else's profile and that person's activity is visible, the page shows a taste match percentage, shared favorites, and movies with strongly different ratings. The score combines ratings on at least three commonly reviewed movies (60%), favorite genre overlap (25%), and watched movie overlap (15%). Unavailable signals are skipped and the remaining weights are normalized. Hidden reviews are excluded and watch history is used only for the score, never shown as a list. Results are cached for 30 minutes per unordered pair. There is no new migration. Run `php artisan test --filter=TasteMatch` for the focused tests.
+
+## Sprint 3 achievements and badges (S3-26)
+
+Ten badges recognize visible reviews, distinct watched movies and genres, public lists, followers, confirmed movie nights, and discussion messages. Earned badges appear on a member's visible profile; the owner can see progress for locked badges on the badges page. New awards create an in-app notification and are never removed. Blocked accounts cannot earn new badges.
+
+After copying these files, run `php artisan migrate`, `php artisan db:seed --class=BadgeSeeder`, and once for existing members `php artisan badges:backfill`. The normal `DatabaseSeeder` also seeds the badge catalogue on fresh setups. In production, run `php artisan queue:work` for queued badge listeners; local testing with the sync queue processes them immediately. Focused tests: `php artisan test --filter=BadgeTest`.

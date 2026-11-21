@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\BadgeActivityOccurred;
 use App\Models\User;
 use App\Notifications\NewFollowerNotification;
 use Illuminate\Http\RedirectResponse;
@@ -27,6 +28,7 @@ class FollowController extends Controller
         // Notify only on a new follow, so following twice does not notify twice (S2-38).
         if (! empty($result['attached'])) {
             $user->notify(new NewFollowerNotification($viewer));
+            event(new BadgeActivityOccurred($user->id, 'follower'));
         }
 
         return $this->backToProfile($user)

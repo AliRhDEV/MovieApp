@@ -13,5 +13,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(Sprint2DemoSeeder::class);
         $this->call(Sprint3DemoSeeder::class);
+        $this->call(BadgeSeeder::class);
     }
 }

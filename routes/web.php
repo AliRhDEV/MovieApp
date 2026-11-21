@@ -23,6 +23,7 @@ use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\AdminMovieController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\LeaderboardController;
+use App\Http\Controllers\UserBadgesController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -183,6 +184,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/users/{user}', [UserProfileController::class, 'show']) // ADDED
         ->whereNumber('user')
         ->name('users.show');
+
+    Route::get('/users/{user}/badges', [UserBadgesController::class, 'show'])
+        ->whereNumber('user')
+        ->name('users.badges');
 
     Route::get('/users/{user}/followers', [UserConnectionsController::class, 'followers'])
         ->whereNumber('user')
