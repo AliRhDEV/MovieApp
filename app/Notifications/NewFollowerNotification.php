@@ -8,9 +8,7 @@ use Illuminate\Notifications\Notification;
 /** "X followed you" — stored in the notifications table (S2-38). */
 class NewFollowerNotification extends Notification
 {
-    public function __construct(private User $follower)
-    {
-    }
+    public function __construct(private User $follower) {}
 
     /** Saved in the database only; shown on the Notifications page and the bell. */
     public function via(object $notifiable): array

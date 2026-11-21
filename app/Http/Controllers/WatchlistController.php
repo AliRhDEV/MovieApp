@@ -70,7 +70,7 @@ class WatchlistController extends Controller
             ->route('watchlist.index')
             ->with('status', "{$watchlistItem->movie->title} was marked as watched.");
     }
-    
+
     /** Add a movie to the watchlist from the movie page or a search card (S3-01). */
     public function store(StoreWatchlistItemRequest $request, LocalMovieService $localMovies): RedirectResponse
     {
@@ -79,7 +79,7 @@ class WatchlistController extends Controller
             $movie = $localMovies->findOrCreate((int) $request->validated('tmdb_id'));
         } catch (TmdbMovieNotFoundException) {
             return back()->with('watchlist_error', 'This movie could not be found.');
-        } catch (ConnectionException | RequestException | RuntimeException $e) {
+        } catch (ConnectionException|RequestException|RuntimeException $e) {
             report($e);
 
             return back()->with('watchlist_error', 'The movie could not be added right now. Please try again later.');

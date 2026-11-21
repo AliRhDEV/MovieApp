@@ -21,7 +21,7 @@ class GoogleLoginTest extends TestCase
         string $email = 'google@example.test',
         bool $verified = true
     ): void {
-        $googleUser = (new GoogleUser())
+        $googleUser = (new GoogleUser)
             ->setRaw([
                 'sub' => $id,
                 'email' => $email,
@@ -256,7 +256,7 @@ class GoogleLoginTest extends TestCase
 
         $provider->shouldReceive('user')
             ->once()
-            ->andThrow(new InvalidStateException());
+            ->andThrow(new InvalidStateException);
 
         Socialite::shouldReceive('driver')
             ->once()

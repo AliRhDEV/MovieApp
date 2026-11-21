@@ -50,11 +50,11 @@ class MovieApiService
             $parameters['primary_release_date.lte'] = now()->toDateString();
         }
 
-        if (!empty($filters['genre'])) {
+        if (! empty($filters['genre'])) {
             $parameters['with_genres'] = $filters['genre'];
         }
 
-        if (!empty($filters['year'])) {
+        if (! empty($filters['year'])) {
             $parameters['primary_release_year'] = $filters['year'];
         }
 
@@ -62,7 +62,7 @@ class MovieApiService
             $parameters['vote_average.gte'] = $filters['rating'];
         }
 
-        if (!empty($filters['language'])) {
+        if (! empty($filters['language'])) {
             $parameters['with_original_language'] = $filters['language'];
         }
 
@@ -87,7 +87,7 @@ class MovieApiService
     /** Fetch details, cast, videos (trailers) and recommendations in a single TMDB request. */
     public function getMovieDetails(int $id): array
     {
-        return $this->get('movie/' . $id, [
+        return $this->get('movie/'.$id, [
             'append_to_response' => 'credits,videos,recommendations',
         ]);
     }
@@ -95,7 +95,7 @@ class MovieApiService
     /** Fetch a person (actor, director) and their movie credits in a single TMDB request. */
     public function getPerson(int $id): array
     {
-        return $this->get('person/' . $id, [
+        return $this->get('person/'.$id, [
             'append_to_response' => 'movie_credits',
         ]);
     }
@@ -105,7 +105,7 @@ class MovieApiService
     {
         $token = config('services.tmdb.token');
 
-        if (!is_string($token) || trim($token) === '') {
+        if (! is_string($token) || trim($token) === '') {
             throw new RuntimeException('TMDB API token is not configured.');
         }
 
@@ -117,13 +117,13 @@ class MovieApiService
         $response = Http::withToken($token)
             ->acceptJson()
             ->timeout(10)
-            ->get($baseUrl . '/' . ltrim($path, '/'), $parameters);
+            ->get($baseUrl.'/'.ltrim($path, '/'), $parameters);
 
         $response->throw();
 
         $data = $response->json();
 
-        if (!is_array($data)) {
+        if (! is_array($data)) {
             throw new RuntimeException('TMDB returned an invalid response.');
         }
 

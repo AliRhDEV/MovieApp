@@ -33,7 +33,7 @@ class MovieListController extends Controller
         $lists = MovieList::public()
             // Hide lists of blocked accounts, like the rest of the site does.
             ->whereHas('user', fn ($query) => $query->where('is_blocked', false))
-            ->when($search !== '', fn ($query) => $query->where('title', 'like', '%' . $search . '%'))
+            ->when($search !== '', fn ($query) => $query->where('title', 'like', '%'.$search.'%'))
             ->with('user:id,name')
             ->withCount('movies')
             ->latest()
@@ -55,7 +55,7 @@ class MovieListController extends Controller
 
         return redirect()
             ->route('lists.show', $list)
-            ->with('status', 'List "' . $list->title . '" created.');
+            ->with('status', 'List "'.$list->title.'" created.');
     }
 
     public function show(MovieList $list): View
@@ -97,7 +97,7 @@ class MovieListController extends Controller
 
         return redirect()
             ->route('lists.index')
-            ->with('status', 'List "' . $title . '" deleted.');
+            ->with('status', 'List "'.$title.'" deleted.');
     }
 
     /** Same rules for create and edit. */

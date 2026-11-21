@@ -181,7 +181,7 @@ return [
             'visionary',
             'winsome',
             'wholesome',
-            'reassuring'
+            'reassuring',
         ],
         'fr' => [
             'admirable',
@@ -351,7 +351,7 @@ return [
             'fantastique',
             'inoubliable',
             'super',
-            'superbe'
+            'superbe',
         ],
     ],
     'negative' => [
@@ -496,7 +496,7 @@ return [
             'disheartening',
             'abrasive', 'absurd', 'abysmal', 'alienating', 'awkward',
             'baffling', 'bitter', 'bloated', 'brutal', 'careless',
-            'dumb', 'hateful', 'horrid', 'unbearable', 'unconvincing'
+            'dumb', 'hateful', 'horrid', 'unbearable', 'unconvincing',
         ],
         'fr' => [
             'affreux',
@@ -661,7 +661,7 @@ return [
             'stupide',
             'toxique',
             'vain',
-            'vaine'
+            'vaine',
         ],
     ],
     'negations' => ['not', 'no', 'never', "n't", 'ne', 'pas', 'jamais'],

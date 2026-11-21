@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Movie;
-use App\Models\Review;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
