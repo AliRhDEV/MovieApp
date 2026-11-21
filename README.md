@@ -327,3 +327,7 @@ Authors can mark a review as containing spoilers when creating or editing it. Th
 ## Sprint 3 top reviewers leaderboard (S3-30)
 
 Signed-in members can open `/leaderboard` from Public lists or the account menu. The page ranks the top 20 eligible reviewers for this week, this month or all time. Each visible review earns two points and each helpful like on that review earns one point; hidden reviews, blocked members and private activity are excluded. Rankings are cached for ten minutes per period. A member outside the top 20 can see their own rank. Run `php artisan test --filter=LeaderboardTest` for focused tests. No migration is required.
+
+## Sprint 3 taste match (S3-27)
+
+When a signed-in member opens someone else's profile and that person's activity is visible, the page shows a taste match percentage, shared favorites, and movies with strongly different ratings. The score combines ratings on at least three commonly reviewed movies (60%), favorite genre overlap (25%), and watched movie overlap (15%). Unavailable signals are skipped and the remaining weights are normalized. Hidden reviews are excluded and watch history is used only for the score, never shown as a list. Results are cached for 30 minutes per unordered pair. There is no new migration. Run `php artisan test --filter=TasteMatch` for the focused tests.

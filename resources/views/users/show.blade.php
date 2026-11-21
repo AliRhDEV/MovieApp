@@ -80,6 +80,10 @@
             <p>This member keeps their activity private.</p>
         </div>
     @else
+        @if($tasteMatch !== null)
+            @include('users.partials.taste-match', ['match' => $tasteMatch])
+        @endif
+
         <div class="section-title"><h2>Recent reviews</h2></div>
         <div class="stack">
             @forelse($reviews as $review)
