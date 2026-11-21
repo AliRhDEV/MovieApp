@@ -82,7 +82,7 @@
             </div>
         </details>
     </form>
-
+        @include('movies.partials.watchlist-flash')
     @if($errors->any())
         <div class="alert alert-error" role="alert">
             <div>

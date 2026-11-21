@@ -1792,3 +1792,9 @@ tr:first-child .rank-num { background: var(--accent); color: var(--accent-ink); 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+
+/* S3-01: watchlist bookmark button on movie cards */
+.movie-card .card-watchlist { position: absolute; top: 10px; right: 10px; z-index: 3; margin: 0; }
+.btn-icon { padding: 8px; border-radius: 999px; line-height: 0; }
+.btn-icon svg { width: 16px; height: 16px; } 

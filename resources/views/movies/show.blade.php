@@ -16,7 +16,7 @@
     <a class="back-link" href="{{ route('movies.index') }}">
         @include('partials.icon', ['name' => 'arrow-left']) Back to movies
     </a>
-
+      @include('movies.partials.watchlist-flash')
     @if($error)
         <div class="alert alert-error" role="alert">{{ $error }}</div>
     @elseif($movie)

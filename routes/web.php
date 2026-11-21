@@ -125,7 +125,17 @@ Route::middleware('auth')->group(function () {
     Route::post('/watchlist/{item}/watched', [WatchlistController::class, 'watched'])
         ->whereNumber('item')
         ->name('watchlist.watched');
+    
+    // Add and remove by TMDB id, from the movie page and the search cards (S3-01).
+    Route::post('/watchlist', [WatchlistController::class, 'store'])
+        ->middleware('throttle:30,1')
+        ->name('watchlist.store');
 
+    Route::delete('/watchlist/movies/{tmdbId}', [WatchlistController::class, 'removeByMovie'])
+        ->whereNumber('tmdbId')
+        ->middleware('throttle:30,1')
+        ->name('watchlist.remove');
+        
     // Custom movie lists (S2-20). Who may view, edit or delete is decided by MovieListPolicy.
     Route::get('/lists', [MovieListController::class, 'index'])
         ->name('lists.index');

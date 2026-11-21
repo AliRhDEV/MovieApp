@@ -2,10 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\TmdbMovieNotFoundException;
+use App\Http\Requests\StoreWatchlistItemRequest;
+use App\Models\Movie;
+use App\Services\LocalMovieService;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use RuntimeException;
 
 class WatchlistController extends Controller
 {
@@ -61,5 +69,53 @@ class WatchlistController extends Controller
         return redirect()
             ->route('watchlist.index')
             ->with('status', "{$watchlistItem->movie->title} was marked as watched.");
+    }
+    
+    /** Add a movie to the watchlist from the movie page or a search card (S3-01). */
+    public function store(StoreWatchlistItemRequest $request, LocalMovieService $localMovies): RedirectResponse
+    {
+        try {
+            // Saves the movie locally the first time; reuses the saved row afterwards.
+            $movie = $localMovies->findOrCreate((int) $request->validated('tmdb_id'));
+        } catch (TmdbMovieNotFoundException) {
+            return back()->with('watchlist_error', 'This movie could not be found.');
+        } catch (ConnectionException | RequestException | RuntimeException $e) {
+            report($e);
+
+            return back()->with('watchlist_error', 'The movie could not be added right now. Please try again later.');
+        }
+
+        $alreadyThere = "\"{$movie->title}\" is already in your watchlist.";
+
+        // Created through the user, so user_id never comes from the request.
+        if ($request->user()->watchlistItems()->where('movie_id', $movie->id)->exists()) {
+            return back()->with('watchlist_status', $alreadyThere);
+        }
+
+        try {
+            $request->user()->watchlistItems()->create(['movie_id' => $movie->id]);
+        } catch (UniqueConstraintViolationException) {
+            // Two clicks at the same moment: the unique key stopped the duplicate.
+            return back()->with('watchlist_status', $alreadyThere);
+        }
+
+        return back()->with('watchlist_status', "Added \"{$movie->title}\" to your watchlist.");
+    }
+
+    /** Remove a movie by its TMDB id. The saved movie row is kept for reviews and lists. */
+    public function removeByMovie(Request $request, int $tmdbId): RedirectResponse
+    {
+        $title = Movie::where('tmdb_id', $tmdbId)->value('title');
+
+        $removed = $request->user()
+            ->watchlistItems()
+            ->whereHas('movie', fn ($query) => $query->where('tmdb_id', $tmdbId))
+            ->delete();
+
+        if ($removed === 0) {
+            return back()->with('watchlist_status', 'This movie was not in your watchlist.');
+        }
+
+        return back()->with('watchlist_status', "Removed \"{$title}\" from your watchlist.");
     }
 }
