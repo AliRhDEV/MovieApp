@@ -9,7 +9,10 @@
             <h1>Public lists</h1>
             <p class="page-subtitle">Movie lists shared by members of the community.</p>
         </div>
-        <a class="btn btn-secondary" href="{{ route('lists.index') }}">My lists</a>
+        <div class="page-actions">
+            <a class="btn btn-secondary" href="{{ route('leaderboard.index') }}">Top reviewers</a>
+            <a class="btn btn-secondary" href="{{ route('lists.index') }}">My lists</a>
+        </div>
     </header>
 
     <form method="GET" action="{{ route('lists.public') }}" class="search-bar" role="search" style="margin-bottom:28px;">

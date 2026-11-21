@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\TasteMatchService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -105,7 +106,7 @@ class UserProfileController extends Controller
     }
 
     /** Show a user's public profile, respecting their privacy settings. */
-    public function show(Request $request, User $user): View
+    public function show(Request $request, User $user, TasteMatchService $tasteMatchService): View
     {
         $viewer = $request->user();
 
@@ -125,6 +126,7 @@ class UserProfileController extends Controller
         $lists = collect();
         $followersCount = 0;
         $followingCount = 0;
+        $tasteMatch = null;
 
         if (! $isRestricted) {
             $followersCount = $user->followers()->where('users.is_blocked', false)->count();
@@ -132,6 +134,10 @@ class UserProfileController extends Controller
         }
 
         if ($showActivity) {
+            if (! $isOwner) {
+                $tasteMatch = $tasteMatchService->between($viewer, $user);
+            }
+
             // Reviews hidden by a moderator (is_hidden) never appear on a profile.
             $reviews = $user->reviews()
                 ->where('is_hidden', false)
@@ -158,6 +164,7 @@ class UserProfileController extends Controller
             'followingCount' => $followingCount,
             'reviews' => $reviews,
             'lists' => $lists,
+            'tasteMatch' => $tasteMatch,
         ]);
     }
 }
