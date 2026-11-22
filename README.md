@@ -431,3 +431,65 @@ Signed-in members can open `/leaderboard` from Public lists or the account menu.
 ## Sprint 3 taste match (S3-27)
 
 When a signed-in member opens someone else's profile and that person's activity is visible, the page shows a taste match percentage, shared favorites, and movies with strongly different ratings. The score combines ratings on at least three commonly reviewed movies (60%), favorite genre overlap (25%), and watched movie overlap (15%). Unavailable signals are skipped and the remaining weights are normalized. Hidden reviews are excluded and watch history is used only for the score, never shown as a list. Results are cached for 30 minutes per unordered pair. There is no new migration. Run `php artisan test --filter=TasteMatch` for the focused tests.
+
+## Deployment — S3-03
+
+The application is hosted on Azure App Service using PHP 8.3 on Linux.
+Both websites share `plan-movieapp-g5` in Spain Central.
+
+### Deployment targets
+
+- Staging: https://movieapp-g5-staging-bqgfdbh4f9fygshe.spaincentral-01.azurewebsites.net
+- Production: https://movieapp-g5-prod-bqgtgwd4emcfdthn.spaincentral-01.azurewebsites.net
+
+Staging connects to Supabase Development. Production connects to the
+separate Supabase Production database.
+
+### Pipeline
+
+- Build runs tests, checks migrations and demo seeders on isolated SQLite,
+  and publishes `app/app.zip` without development dependencies or `.env`.
+- Merges into `dev` deploy Staging automatically after Build succeeds.
+- Merges into `main` deploy Production after Build succeeds and another
+  team member approves the `production` environment.
+- Feature-branch and PR validation runs do not deploy.
+
+Code style currently reports warnings without blocking the build.
+
+### Configuration
+
+The Azure Resource Manager service connection is `azure-movieapp`,
+scoped to `rg-movieapp-g5`.
+
+Configuration is stored in Azure DevOps variable groups:
+
+- `movieapp-staging`
+- `movieapp-production`
+
+These contain APP_*, DB_*, SESSION_*, CACHE_STORE, QUEUE_CONNECTION,
+LOG_CHANNEL, TMDB_READ_ACCESS_TOKEN, GOOGLE_*, GITHUB_* and MAIL_* settings.
+App keys, database passwords, API tokens and client secrets are marked secret.
+The deployment pipeline copies these settings into the corresponding Web App.
+
+OAuth callback URLs are registered separately for localhost, Staging
+and Production. Each hosted environment has its own persistent APP_KEY.
+
+### Startup and checks
+
+`deploy/startup.sh` configures the public web root, runs pending migrations
+with `migrate --force`, creates the storage link and rebuilds Laravel caches.
+
+Deployment checks request `/up` and `/login`.
+
+Production never runs demo seeders or destructive migration resets.
+Jobs currently run synchronously with `QUEUE_CONNECTION=sync`.
+
+### Rollback
+
+Open the last successful pipeline run from `main` and rerun its
+Deploy_Production stage, obtaining the required approval.
+
+This redeploys that run's application ZIP. It does not reverse database
+migrations. Confirm schema compatibility before rolling back application code.
+
+Basic B1 does not provide deployment slots, so rollback uses ZIP redeployment.

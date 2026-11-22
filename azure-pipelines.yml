@@ -1,87 +1,176 @@
-# Continuous integration for the Movies Web App (Laravel 12, PHP 8.2+).
-#
-# This file runs the automated checks on every push to `dev` or `main`.
-# Pull requests into `dev` / `main` are built through a branch policy
-# (Repos > Branches > ... > Branch policies > Build validation), because
-# Azure Repos Git ignores the YAML `pr:` trigger. That is why `pr` is "none".
-#
-# Steps: install dependencies -> prepare .env -> style check (warning only)
-#        -> PHPUnit tests -> migration + seeder smoke test.
-# No secrets are needed: the tests use an in-memory SQLite database
-# (see phpunit.xml) and must never call the real TMDB API (use Http::fake()).
-
 trigger:
   branches:
     include:
       - dev
       - main
 
+# Azure Repos PR validation is configured through branch policies.
 pr: none
 
 pool:
-  vmImage: ubuntu-latest
+  vmImage: ubuntu-24.04
 
 variables:
   COMPOSER_CACHE_DIR: $(Pipeline.Workspace)/.composer-cache
 
-steps:
-  - checkout: self
-    fetchDepth: 1
-    displayName: Check out source
+stages:
+  - stage: Build
+    displayName: Test and package
+    jobs:
+      - job: BuildApp
+        displayName: Build Laravel application
+        steps:
+          - checkout: self
 
-  - task: Cache@2
-    displayName: Restore Composer cache
-    inputs:
-      key: 'composer | "$(Agent.OS)" | composer.lock'
-      restoreKeys: |
-        composer | "$(Agent.OS)"
-      path: $(COMPOSER_CACHE_DIR)
+          - task: Cache@2
+            displayName: Restore Composer cache
+            inputs:
+              key: 'composer | "$(Agent.OS)" | composer.lock'
+              restoreKeys: |
+                composer | "$(Agent.OS)"
+              path: $(COMPOSER_CACHE_DIR)
 
-  - script: |
-      php --version
-      composer --version
-      if ! php -m | grep -qix pdo_sqlite; then
-        echo "##vso[task.logissue type=error]The pdo_sqlite PHP extension is missing on this agent."
-        exit 1
-      fi
-    displayName: Check PHP toolchain
+          - bash: |
+              set -euo pipefail
+              php --version
+              composer --version
+              php -r 'exit(extension_loaded("pdo_sqlite") ? 0 : 1);'
+              bash -n deploy/startup.sh
+            displayName: Check PHP and startup script
 
-  - script: composer validate --no-check-publish
-    displayName: Validate composer.json
+          - bash: composer validate --no-check-publish
+            displayName: Validate Composer configuration
 
-  - script: composer install --prefer-dist --no-progress --no-interaction
-    displayName: Install PHP dependencies
+          - bash: composer install --prefer-dist --no-progress --no-interaction
+            displayName: Install dependencies for testing
 
-  - script: |
-      cp .env.example .env
-      php artisan key:generate --ansi
-      touch database/database.sqlite
-    displayName: Prepare environment
+          - bash: |
+              set -euo pipefail
+              cp .env.example .env
+              touch database/database.sqlite
+              php artisan key:generate
+            displayName: Prepare isolated build environment
 
-  - script: ./vendor/bin/pint --test
-    displayName: Code style check (Laravel Pint)
-    continueOnError: true   # reports a warning; change to false once the code base is clean
+          - bash: ./vendor/bin/pint --test
+            displayName: Check code style
+            continueOnError: true
 
-  - script: |
-      mkdir -p build
-      php artisan test --log-junit build/phpunit-results.xml
-    displayName: Run PHPUnit tests
+          - bash: |
+              set -euo pipefail
+              mkdir -p build
+              php artisan test --log-junit build/phpunit-results.xml
+            displayName: Run automated tests
 
-  - script: php artisan migrate:fresh --seed --force
-    displayName: Migrations and seeders smoke test
+          - bash: |
+              set -euo pipefail
+              php artisan migrate:fresh --seed --force
+              php artisan db:seed --class=DemoSeeder --force
+            displayName: Check migrations and demo seeders
+            env:
+              APP_ENV: testing
+              DB_CONNECTION: sqlite
+              DB_DATABASE: $(Build.SourcesDirectory)/database/database.sqlite
+              DB_URL: ''
+              CACHE_STORE: array
+              SESSION_DRIVER: array
+              QUEUE_CONNECTION: sync
+              MAIL_MAILER: array
+              TMDB_READ_ACCESS_TOKEN: ''
 
-  - task: PublishTestResults@2
-    displayName: Publish test results
-    condition: succeededOrFailed()
-    inputs:
-      testResultsFormat: JUnit
-      testResultsFiles: build/phpunit-results.xml
-      testRunTitle: PHPUnit ($(Build.SourceBranchName))
-      failTaskOnFailedTests: true
+          - task: PublishTestResults@2
+            displayName: Publish test results
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: build/phpunit-results.xml
+              testRunTitle: PHPUnit
+              failTaskOnFailedTests: true
 
-  - task: PublishPipelineArtifact@1
-    displayName: Publish Laravel log (on failure)
-    condition: failed()
-    inputs:
-      targetPath: storage/logs
-      artifact: laravel-logs
+          - task: PublishPipelineArtifact@1
+            displayName: Publish logs on failure
+            condition: failed()
+            inputs:
+              targetPath: storage/logs
+              artifact: laravel-logs
+
+          - bash: |
+              set -euo pipefail
+
+              package_dir="$(Build.ArtifactStagingDirectory)/package"
+              mkdir -p "$package_dir"
+
+              # Copy application files only, excluding local databases and caches.
+              rsync -a \
+                --exclude='bootstrap/cache/*.php' \
+                --exclude='database/*.sqlite*' \
+                --exclude='public/storage' \
+                --exclude='public/hot' \
+                app bootstrap config database public resources routes deploy \
+                artisan composer.json composer.lock \
+                "$package_dir/"
+
+              cd "$package_dir"
+
+              mkdir -p storage/framework/cache/data \
+                storage/framework/sessions \
+                storage/framework/views \
+                storage/logs \
+                storage/app/public \
+                bootstrap/cache
+
+              composer install \
+                --no-dev \
+                --prefer-dist \
+                --no-progress \
+                --no-interaction \
+                --optimize-autoloader \
+                --no-scripts
+
+              php artisan package:discover --ansi
+
+              # Do not include this build machine's package discovery cache.
+              find bootstrap/cache -type f -name '*.php' -delete
+
+              zip -qr "$(Build.ArtifactStagingDirectory)/app.zip" .
+            displayName: Package application without development dependencies
+
+          - task: PublishPipelineArtifact@1
+            displayName: Publish deployment ZIP
+            inputs:
+              targetPath: $(Build.ArtifactStagingDirectory)/app.zip
+              artifact: app
+  - stage: Deploy_Staging
+    displayName: Deploy Staging
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/dev'))
+    variables:
+      - group: movieapp-staging
+    jobs:
+      - deployment: Staging
+        environment: staging
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - template: deploy/webapp-steps.yml
+                  parameters:
+                    appName: movieapp-g5-staging
+                    environmentName: staging
+
+  - stage: Deploy_Production
+    displayName: Deploy Production
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    variables:
+      - group: movieapp-production
+    jobs:
+      - deployment: Production
+        environment: production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - template: deploy/webapp-steps.yml
+                  parameters:
+                    appName: movieapp-g5-prod
+                    environmentName: production
