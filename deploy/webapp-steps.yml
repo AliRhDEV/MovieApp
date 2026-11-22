@@ -1,0 +1,144 @@
+parameters:
+  - name: appName
+    type: string
+  - name: environmentName
+    type: string
+
+steps:
+  - download: none
+
+  - task: DownloadPipelineArtifact@2
+    displayName: Download application
+    inputs:
+      buildType: current
+      artifactName: app
+      targetPath: $(Pipeline.Workspace)/app
+
+  - task: AzureCLI@2
+    displayName: Configure website
+    inputs:
+      azureSubscription: azure-movieapp
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        set -euo pipefail
+        umask 077
+
+        settings_file="$(mktemp)"
+        trap 'rm -f "$settings_file"' EXIT
+
+        python3 - "$settings_file" <<'PY'
+        import json
+        import os
+        import sys
+
+        prefix = "APPSETTING_"
+        settings = {
+            key[len(prefix):]: value
+            for key, value in os.environ.items()
+            if key.startswith(prefix)
+        }
+
+        missing = [
+            key for key, value in settings.items()
+            if not value or (value.startswith("$(") and value.endswith(")"))
+        ]
+        if missing:
+            raise SystemExit("Missing variables: " + ", ".join(sorted(missing)))
+
+        if settings["APP_ENV"] != os.environ["EXPECTED_ENV"]:
+            raise SystemExit("APP_ENV does not match the deployment target.")
+
+        settings.update({
+            "SCM_DO_BUILD_DURING_DEPLOYMENT": "false",
+            "ENABLE_ORYX_BUILD": "false",
+            "DB_URL": "",
+        })
+
+        with open(sys.argv[1], "w") as output:
+            json.dump(settings, output)
+        PY
+
+        az webapp config appsettings set \
+          --resource-group rg-movieapp-g5 \
+          --name "$TARGET_APP" \
+          --settings @"$settings_file" \
+          --output none \
+          --only-show-errors
+
+        az webapp update \
+          --resource-group rg-movieapp-g5 \
+          --name "$TARGET_APP" \
+          --https-only true \
+          --output none \
+          --only-show-errors
+
+        az webapp config set \
+          --resource-group rg-movieapp-g5 \
+          --name "$TARGET_APP" \
+          --always-on true \
+          --output none \
+          --only-show-errors
+    env:
+      TARGET_APP: ${{ parameters.appName }}
+      EXPECTED_ENV: ${{ parameters.environmentName }}
+      APPSETTING_APP_NAME: $(APP_NAME)
+      APPSETTING_APP_ENV: $(APP_ENV)
+      APPSETTING_APP_DEBUG: $(APP_DEBUG)
+      APPSETTING_APP_KEY: $(APP_KEY)
+      APPSETTING_APP_URL: $(APP_URL)
+      APPSETTING_LOG_CHANNEL: $(LOG_CHANNEL)
+      APPSETTING_DB_CONNECTION: $(DB_CONNECTION)
+      APPSETTING_DB_HOST: $(DB_HOST)
+      APPSETTING_DB_PORT: $(DB_PORT)
+      APPSETTING_DB_DATABASE: $(DB_DATABASE)
+      APPSETTING_DB_USERNAME: $(DB_USERNAME)
+      APPSETTING_DB_PASSWORD: $(DB_PASSWORD)
+      APPSETTING_DB_SSLMODE: $(DB_SSLMODE)
+      APPSETTING_SESSION_DRIVER: $(SESSION_DRIVER)
+      APPSETTING_SESSION_SECURE_COOKIE: $(SESSION_SECURE_COOKIE)
+      APPSETTING_CACHE_STORE: $(CACHE_STORE)
+      APPSETTING_QUEUE_CONNECTION: $(QUEUE_CONNECTION)
+      APPSETTING_TMDB_READ_ACCESS_TOKEN: $(TMDB_READ_ACCESS_TOKEN)
+      APPSETTING_GOOGLE_CLIENT_ID: $(GOOGLE_CLIENT_ID)
+      APPSETTING_GOOGLE_CLIENT_SECRET: $(GOOGLE_CLIENT_SECRET)
+      APPSETTING_GOOGLE_REDIRECT_URI: $(GOOGLE_REDIRECT_URI)
+      APPSETTING_GITHUB_CLIENT_ID: $(GITHUB_CLIENT_ID)
+      APPSETTING_GITHUB_CLIENT_SECRET: $(GITHUB_CLIENT_SECRET)
+      APPSETTING_GITHUB_REDIRECT_URI: $(GITHUB_REDIRECT_URI)
+      APPSETTING_MAIL_MAILER: $(MAIL_MAILER)
+      APPSETTING_MAIL_SCHEME: $(MAIL_SCHEME)
+      APPSETTING_MAIL_HOST: $(MAIL_HOST)
+      APPSETTING_MAIL_PORT: $(MAIL_PORT)
+      APPSETTING_MAIL_USERNAME: $(MAIL_USERNAME)
+      APPSETTING_MAIL_PASSWORD: $(MAIL_PASSWORD)
+      APPSETTING_MAIL_FROM_ADDRESS: $(MAIL_FROM_ADDRESS)
+      APPSETTING_MAIL_FROM_NAME: $(MAIL_FROM_NAME)
+
+  - task: AzureWebApp@1
+    displayName: Deploy application ZIP
+    inputs:
+      azureSubscription: azure-movieapp
+      appType: webAppLinux
+      appName: ${{ parameters.appName }}
+      package: $(Pipeline.Workspace)/app/app.zip
+      runtimeStack: PHP|8.3
+      startUpCommand: bash /home/site/wwwroot/deploy/startup.sh
+      deploymentMethod: zipDeploy
+
+  - bash: |
+      set -euo pipefail
+
+      for endpoint in /up /login; do
+        curl --fail --silent --show-error \
+          --retry 12 \
+          --retry-all-errors \
+          --retry-delay 10 \
+          --connect-timeout 15 \
+          --max-time 60 \
+          --output /dev/null \
+          "${SITE_URL%/}${endpoint}"
+      done
+    displayName: Check health and login pages
+    env:
+      SITE_URL: $(APP_URL)
