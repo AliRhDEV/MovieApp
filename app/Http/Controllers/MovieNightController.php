@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreMovieNightRequest;
+use App\Http\Requests\UpdateMovieNightRequest;
+use App\Models\MovieNight;
+use App\Services\MovieNightService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+/** Movie nights: list, create, show, edit and cancel (S3-02). Rules live in MovieNightPolicy. */
+class MovieNightController extends Controller
+{
+    public function __construct(private MovieNightService $nights) {}
+
+    /** Three tabs: Hosting, Invited, Past (FR-6). */
+    public function index(Request $request): View
+    {
+        $validated = $request->validate(['tab' => ['nullable', Rule::in(MovieNightService::TABS)]]);
+        $tab = $validated['tab'] ?? 'hosting';
+
+        return view('movie-nights.index', [
+            'tab' => $tab,
+            'nights' => $this->nights->tab($request->user(), $tab),
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('movie-nights.create', ['night' => new MovieNight]);
+    }
+
+    public function store(StoreMovieNightRequest $request): RedirectResponse
+    {
+        $night = $this->nights->create($request->user(), $request->validated());
+
+        return redirect()
+            ->route('movie-nights.show', $night)
+            ->with('status', 'Movie night created.');
+    }
+
+    public function show(MovieNight $night): View
+    {
+        Gate::authorize('view', $night);
+
+        $night->load(['host:id,name,avatar_path', 'selectedMovie:id,title,tmdb_id', 'participants.user:id,name,avatar_path']);
+
+        return view('movie-nights.show', compact('night'));
+    }
+
+    public function edit(MovieNight $night): View
+    {
+        Gate::authorize('update', $night);
+
+        return view('movie-nights.edit', compact('night'));
+    }
+
+    public function update(UpdateMovieNightRequest $request, MovieNight $night): RedirectResponse
+    {
+        Gate::authorize('update', $night);
+
+        $this->nights->update($night, $request->validated());
+
+        return redirect()
+            ->route('movie-nights.show', $night)
+            ->with('status', 'Movie night updated.');
+    }
+
+    /** Needs the confirmation checkbox from the <details> form (FR-4, UI-3). */
+    public function cancel(Request $request, MovieNight $night): RedirectResponse
+    {
+        Gate::authorize('cancel', $night);
+
+        $request->validate(
+            ['confirm_cancel' => ['accepted']],
+            ['confirm_cancel.accepted' => 'Tick the box to confirm the cancellation.'],
+        );
+
+        $this->nights->cancel($night);
+
+        return redirect()
+            ->route('movie-nights.show', $night)
+            ->with('status', 'Movie night cancelled.');
+    }
+}
