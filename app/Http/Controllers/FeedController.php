@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\MovieList;
 use App\Models\Review;
+use App\Services\FollowSuggestionService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
@@ -15,7 +16,7 @@ class FeedController extends Controller
     /** How many recent reviews and lists are looked at before they are merged. */
     private const SOURCE_LIMIT = 50;
 
-    public function index(Request $request): View
+    public function index(Request $request, FollowSuggestionService $suggestions): View
     {
         $viewer = $request->user();
 
@@ -71,6 +72,8 @@ class FeedController extends Controller
         return view('feed.index', [
             'activities' => $paginator,
             'followingCount' => $followingCount,
+            // «Who to follow» card: the top 3 (S3-24).
+            'suggestions' => $suggestions->top($viewer, 3),
         ]);
     }
 }
