@@ -151,7 +151,26 @@ class YearInMoviesTest extends TestCase
         $this->actingAs($user)->get(route('stats.year', ['year' => 2026]))
             ->assertSee('Your people')
             ->assertSee('Leonardo DiCaprio')
-            ->assertSee('Christopher Nolan');
+            ->assertSee('Christopher Nolan')
+            // The person page takes a TMDB id, never the local people.id (review of PR 67).
+            ->assertSee('href="'.route('people.show', $actor->tmdb_id).'"', false)
+            ->assertSee('href="'.route('people.show', $director->tmdb_id).'"', false)
+            ->assertDontSee('href="'.route('people.show', $actor->id).'"', false);
+    }
+
+    public function test_person_without_tmdb_id_is_shown_without_a_link(): void
+    {
+        $user = User::factory()->create();
+        $movie = Movie::factory()->create();
+        $this->watch($user, $movie, '2026-04-01 20:00');
+        $actor = Person::factory()->create(['name' => 'Local Only Actor', 'tmdb_id' => null]);
+        DB::table('movie_credits')->insert([
+            'movie_id' => $movie->id, 'person_id' => $actor->id, 'credit_type' => 'actor', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->actingAs($user)->get(route('stats.year', ['year' => 2026]))
+            ->assertSee('Local Only Actor')
+            ->assertDontSee('href="'.route('people.show', $actor->id).'"', false);
     }
 
     public function test_years_out_of_range_give_404(): void
@@ -194,6 +213,18 @@ class YearInMoviesTest extends TestCase
 
         $this->assertSame(1, app(YearStatsService::class)->forUser($user, 2026)['months'][1]);
         $this->assertSame(0, app(YearStatsService::class)->forUser($user, 2025)['watches']);
+    }
+
+    public function test_year_switcher_counts_years_in_beirut_time(): void
+    {
+        $user = User::factory()->create();
+        // Beirut 00:30 on 1 Jan 2025 = UTC 22:30 on 31 Dec 2024: the switcher must offer 2025, not 2024.
+        $this->watch($user, Movie::factory()->create(), '2025-01-01 00:30');
+
+        $years = app(YearStatsService::class)->forUser($user, 2026)['years'];
+
+        $this->assertContains(2025, $years);
+        $this->assertNotContains(2024, $years);
     }
 
     public function test_stats_use_at_most_eight_queries(): void

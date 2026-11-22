@@ -96,16 +96,18 @@
             <section class="card people-card">
                 <h2>Your people</h2>
                 <div class="fact-grid facts">
-                    @if($stats['topActor'])
-                        <p class="fact"><strong>Most-watched actor:</strong>
-                            <a href="{{ route('people.show', $stats['topActor']['id']) }}">{{ $stats['topActor']['name'] }}</a>
-                            ({{ $stats['topActor']['watches'] }})</p>
-                    @endif
-                    @if($stats['topDirector'])
-                        <p class="fact"><strong>Most-watched director:</strong>
-                            <a href="{{ route('people.show', $stats['topDirector']['id']) }}">{{ $stats['topDirector']['name'] }}</a>
-                            ({{ $stats['topDirector']['watches'] }})</p>
-                    @endif
+                    @foreach(['topActor' => 'Most-watched actor', 'topDirector' => 'Most-watched director'] as $key => $label)
+                        @if($stats[$key])
+                            <p class="fact"><strong>{{ $label }}:</strong>
+                                {{-- The person page takes a TMDB id; without one the name is shown without a link. --}}
+                                @if($stats[$key]['tmdb_id'])
+                                    <a href="{{ route('people.show', $stats[$key]['tmdb_id']) }}">{{ $stats[$key]['name'] }}</a>
+                                @else
+                                    {{ $stats[$key]['name'] }}
+                                @endif
+                                ({{ $stats[$key]['watches'] }})</p>
+                        @endif
+                    @endforeach
                 </div>
             </section>
         @endif

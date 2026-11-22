@@ -135,8 +135,8 @@ class YearStatsService
             ->join('movie_credits', 'movie_credits.movie_id', '=', 'watch_history.movie_id')
             ->join('people', 'people.id', '=', 'movie_credits.person_id')
             ->where('movie_credits.credit_type', $type)
-            ->groupBy('people.id', 'people.name')
-            ->selectRaw('people.id, people.name, COUNT(*) AS total')
+            ->groupBy('people.id', 'people.name', 'people.tmdb_id')
+            ->selectRaw('people.tmdb_id, people.name, COUNT(*) AS total')
             ->orderByDesc('total')
             ->orderBy('people.name')
             ->first();
@@ -162,18 +162,31 @@ class YearStatsService
         ];
     }
 
+    /** tmdb_id, not the local id: the people.show route expects a TMDB id (PersonController). */
     private function person(?object $row): ?array
     {
-        return $row ? ['id' => (int) $row->id, 'name' => $row->name, 'watches' => (int) $row->total] : null;
+        return $row ? [
+            'tmdb_id' => $row->tmdb_id !== null ? (int) $row->tmdb_id : null,
+            'name' => $row->name,
+            'watches' => (int) $row->total,
+        ] : null;
     }
 
-    /** @return array<int, int> newest first; the current year is always offered */
+    /**
+     * Years with data in Beirut time, like the rest of the page (FR-7).
+     * The year changes on 1 January, when Beirut is always UTC+2 (no summer time),
+     * so shifting the stored UTC time by that offset gives the right year on every database.
+     *
+     * @return array<int, int> newest first; the current year is always offered
+     */
     private function yearsWithData(User $user, int $year): array
     {
+        $hours = (int) (CarbonImmutable::create(2000, 1, 1, 0, 0, 0, self::TIMEZONE)->utcOffset() / 60);
+
         $expression = match (DB::connection()->getDriverName()) {
-            'sqlite' => "CAST(strftime('%Y', watched_at) AS INTEGER)",
-            'pgsql' => 'CAST(EXTRACT(YEAR FROM watched_at) AS INTEGER)',
-            default => 'YEAR(watched_at)',
+            'sqlite' => "CAST(strftime('%Y', watched_at, '+{$hours} hours') AS INTEGER)",
+            'pgsql' => "CAST(EXTRACT(YEAR FROM watched_at + INTERVAL '{$hours} hours') AS INTEGER)",
+            default => "YEAR(DATE_ADD(watched_at, INTERVAL {$hours} HOUR))",
         };
 
         return DB::table('watch_history')
