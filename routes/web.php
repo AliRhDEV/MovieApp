@@ -10,12 +10,13 @@ use App\Http\Controllers\DiscussionRoomController;
 use App\Http\Controllers\FavoritePersonController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\FollowController;
-use App\Http\Controllers\GitHubAuthController;
+use App\Http\Controllers\GitHubAuthController; // ADDED
 use App\Http\Controllers\GoogleAuthController; // ADDED
 use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\MovieController;
 use App\Http\Controllers\MovieListController;
 use App\Http\Controllers\MovieListItemController;
+use App\Http\Controllers\MovieNightController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PersonController;
@@ -198,6 +199,32 @@ Route::middleware('auth')->group(function () {
         ->whereNumber(['room', 'message'])
         ->scopeBindings()
         ->name('discussions.messages.destroy');
+
+    // Movie nights (S3-02). Who may view, edit or cancel is decided by MovieNightPolicy.
+    Route::get('/movie-nights', [MovieNightController::class, 'index'])
+        ->name('movie-nights.index');
+
+    Route::get('/movie-nights/create', [MovieNightController::class, 'create'])
+        ->name('movie-nights.create');
+
+    Route::post('/movie-nights', [MovieNightController::class, 'store'])
+        ->name('movie-nights.store');
+
+    Route::get('/movie-nights/{night}', [MovieNightController::class, 'show'])
+        ->whereNumber('night')
+        ->name('movie-nights.show');
+
+    Route::get('/movie-nights/{night}/edit', [MovieNightController::class, 'edit'])
+        ->whereNumber('night')
+        ->name('movie-nights.edit');
+
+    Route::put('/movie-nights/{night}', [MovieNightController::class, 'update'])
+        ->whereNumber('night')
+        ->name('movie-nights.update');
+
+    Route::post('/movie-nights/{night}/cancel', [MovieNightController::class, 'cancel'])
+        ->whereNumber('night')
+        ->name('movie-nights.cancel');
 
     // Custom movie lists (S2-20). Who may view, edit or delete is decided by MovieListPolicy.
     Route::get('/lists', [MovieListController::class, 'index'])
