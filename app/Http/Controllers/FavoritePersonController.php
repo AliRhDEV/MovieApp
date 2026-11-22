@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\TmdbPersonNotFoundException;
 use App\Services\LocalPersonService;
+use App\Services\RecommendationService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\RedirectResponse;
@@ -42,6 +43,9 @@ class FavoritePersonController extends Controller
 
         $user->favoritePeople()->syncWithoutDetaching([$person->id]);
 
+        // Favourite people feed "For you" (S3-17, FR-7).
+        RecommendationService::forgetFor($user);
+
         return back()->with('favorite_status', "{$person->name} added to your favourites.");
     }
 
@@ -56,6 +60,8 @@ class FavoritePersonController extends Controller
         }
 
         $user->favoritePeople()->detach($person->id);
+
+        RecommendationService::forgetFor($user);
 
         return back()->with('favorite_status', "{$person->name} removed from your favourites.");
     }

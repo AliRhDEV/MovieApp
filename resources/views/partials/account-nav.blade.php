@@ -5,6 +5,7 @@
     // Primary destinations shown in the top bar (and in the menu on small screens).
     $primaryLinks = [
         ['route' => 'movies.index', 'match' => ['movies.index', 'movies.show', 'reviews.*'], 'label' => 'Movies', 'icon' => 'film'],
+        ['route' => 'for-you.index', 'match' => ['for-you.index'], 'label' => 'For you', 'icon' => 'star'],
         ['route' => 'movies.upcoming', 'match' => ['movies.upcoming'], 'label' => 'Upcoming', 'icon' => 'calendar'],
         ['route' => 'watchlist.index', 'match' => ['watchlist.*'], 'label' => 'Watchlist', 'icon' => 'bookmark'],
         ['route' => 'lists.index', 'match' => ['lists.index', 'lists.create'], 'label' => 'My lists', 'icon' => 'list'],
