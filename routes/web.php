@@ -1,32 +1,32 @@
 <?php
 
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminMovieController;
+use App\Http\Controllers\AdminReviewController;
+use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\MovieController;
-use App\Http\Controllers\PersonController;
-use App\Http\Controllers\PreferencesController;
+use App\Http\Controllers\DiscussionMessageController;
+use App\Http\Controllers\DiscussionRoomController;
 use App\Http\Controllers\FavoritePersonController;
-use App\Http\Controllers\ReviewController;
-use App\Http\Controllers\ReviewLikeController;
+use App\Http\Controllers\FeedController;
+use App\Http\Controllers\FollowController;
+use App\Http\Controllers\GitHubAuthController;
+use App\Http\Controllers\GoogleAuthController; // ADDED
+use App\Http\Controllers\LeaderboardController;
+use App\Http\Controllers\MovieController;
 use App\Http\Controllers\MovieListController;
 use App\Http\Controllers\MovieListItemController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\PersonController;
+use App\Http\Controllers\PreferencesController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ReviewLikeController;
 use App\Http\Controllers\UserConnectionsController;
-use App\Http\Controllers\UserProfileController; // ADDED
+use App\Http\Controllers\UserProfileController;
+use App\Http\Controllers\WatchHistoryController;
 use App\Http\Controllers\WatchlistController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\WatchHistoryController;
-use App\Http\Controllers\FollowController;
-use App\Http\Controllers\GoogleAuthController;
-use App\Http\Controllers\GitHubAuthController;
-use App\Http\Controllers\PasswordResetController;
-use App\Http\Controllers\AdminUserController;
-use App\Http\Controllers\AdminDashboardController;
-use App\Http\Controllers\AdminReviewController;
-use App\Http\Controllers\AdminMovieController;
-use App\Http\Controllers\FeedController;
-use App\Http\Controllers\LeaderboardController;
-use App\Http\Controllers\DiscussionMessageController;
-use App\Http\Controllers\DiscussionRoomController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -149,7 +149,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/watchlist/{item}/watched', [WatchlistController::class, 'watched'])
         ->whereNumber('item')
         ->name('watchlist.watched');
-    
+
     // Add and remove by TMDB id, from the movie page and the search cards (S3-01).
     Route::post('/watchlist', [WatchlistController::class, 'store'])
         ->middleware('throttle:30,1')
@@ -159,7 +159,7 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('tmdbId')
         ->middleware('throttle:30,1')
         ->name('watchlist.remove');
-    
+
     // Discussion rooms per movie (S3-11). Who may see, join and post is decided by DiscussionRoomPolicy.
     Route::get('/discussions', [DiscussionRoomController::class, 'index'])
         ->name('discussions.index');
@@ -198,7 +198,7 @@ Route::middleware('auth')->group(function () {
         ->whereNumber(['room', 'message'])
         ->scopeBindings()
         ->name('discussions.messages.destroy');
-        
+
     // Custom movie lists (S2-20). Who may view, edit or delete is decided by MovieListPolicy.
     Route::get('/lists', [MovieListController::class, 'index'])
         ->name('lists.index');
@@ -286,7 +286,7 @@ Route::middleware('auth')->group(function () {
             Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])
                 ->whereNumber('user')
                 ->name('users.destroy');
-                        Route::get('/reviews', [AdminReviewController::class, 'index'])
+            Route::get('/reviews', [AdminReviewController::class, 'index'])
                 ->name('reviews.index');
 
             Route::patch('/reviews/{review}/hide', [AdminReviewController::class, 'hide'])
@@ -296,7 +296,7 @@ Route::middleware('auth')->group(function () {
             Route::patch('/reviews/{review}/restore', [AdminReviewController::class, 'restore'])
                 ->whereNumber('review')
                 ->name('reviews.restore');
-                            Route::get('/movies', [AdminMovieController::class, 'index'])
+            Route::get('/movies', [AdminMovieController::class, 'index'])
                 ->name('movies.index');
 
             Route::get('/movies/{movie}/edit', [AdminMovieController::class, 'edit'])
@@ -310,14 +310,12 @@ Route::middleware('auth')->group(function () {
             Route::delete('/movies/{movie}', [AdminMovieController::class, 'destroy'])
                 ->whereNumber('movie')
                 ->name('movies.destroy');
-                    
-                
         });
 
     Route::get('/history', [WatchHistoryController::class, 'index'])
         ->name('history.index');
     Route::get('/feed', [FeedController::class, 'index'])
-                ->name('feed.index');
+        ->name('feed.index');
     Route::post('/users/{user}/follow', [FollowController::class, 'store'])
         ->whereNumber('user')
         ->middleware('throttle:30,1')
