@@ -34,7 +34,7 @@ class MovieListItemController extends Controller
             $movie = $localMovies->findOrCreate((int) $validated['tmdb_id']);
         } catch (TmdbMovieNotFoundException $e) {
             return back()->with('list_error', 'This movie could not be found.');
-        } catch (ConnectionException | RequestException | RuntimeException $e) {
+        } catch (ConnectionException|RequestException|RuntimeException $e) {
             report($e);
 
             return back()->with('list_error', 'The movie could not be added right now. Please try again later.');
