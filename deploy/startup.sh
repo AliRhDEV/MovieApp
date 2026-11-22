@@ -10,7 +10,7 @@ sed -i \
 
 # Send application routes to Laravel.
 sed -i \
-    's|try_files $uri $uri/ =404;|try_files $uri $uri/ /index.php?$query_string;|' \
+    '/location \/ {/,/}/c\    location / {\n        try_files $uri $uri/ /index.php?$query_string;\n    }' \
     /etc/nginx/sites-available/default
 
 mkdir -p storage/framework/cache/data \
