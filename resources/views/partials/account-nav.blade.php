@@ -79,6 +79,11 @@
                         @include('partials.icon', ['name' => 'history'])
                         History
                     </a>
+                                        <a class="menu-item" href="{{ route('stats.year') }}"
+                       @if(request()->routeIs('stats.year')) aria-current="page" @endif>
+                        @include('partials.icon', ['name' => 'activity'])
+                        My year in movies
+                    </a>
                     <a class="menu-item" href="{{ route('movie-nights.index') }}"
                        @if(request()->routeIs('movie-nights.*')) aria-current="page" @endif>
                         @include('partials.icon', ['name' => 'calendar'])
