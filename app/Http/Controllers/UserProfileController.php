@@ -4,13 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Services\TasteMatchService;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Validation\Rule;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class UserProfileController extends Controller
 {
@@ -55,7 +55,7 @@ class UserProfileController extends Controller
             $path = $request->file('avatar')->store('avatars', 'public');
 
             if ($path === false) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'avatar' => 'The avatar could not be uploaded. Please try again.',
                 ]);
             }
