@@ -25,6 +25,7 @@ use App\Http\Controllers\UserConnectionsController;
 use App\Http\Controllers\UserProfileController;
 use App\Http\Controllers\WatchHistoryController;
 use App\Http\Controllers\WatchlistController;
+use App\Http\Controllers\YearInMoviesController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -320,6 +321,11 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/history', [WatchHistoryController::class, 'index'])
         ->name('history.index');
+
+    // «My year in movies» statistics (S3-21). Only the signed-in member's own data.
+    Route::get('/me/year/{year?}', YearInMoviesController::class)
+        ->whereNumber('year')
+        ->name('stats.year');
     Route::get('/feed', [FeedController::class, 'index'])
         ->name('feed.index');
     Route::post('/users/{user}/follow', [FollowController::class, 'store'])

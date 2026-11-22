@@ -10,6 +10,9 @@
             <h1>Watch History</h1>
             <p class="page-subtitle">Every time you marked a movie as watched, newest first.</p>
         </div>
+                <a class="btn btn-secondary" href="{{ route('stats.year') }}">
+            @include('partials.icon', ['name' => 'activity']) My year in movies
+        </a>
     </header>
 
     @if($entries->isEmpty())
