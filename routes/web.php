@@ -17,6 +17,7 @@ use App\Http\Controllers\MovieController;
 use App\Http\Controllers\MovieListController;
 use App\Http\Controllers\MovieListItemController;
 use App\Http\Controllers\MovieNightController;
+use App\Http\Controllers\MovieNightInvitationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PersonController;
@@ -226,6 +227,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/movie-nights/{night}/cancel', [MovieNightController::class, 'cancel'])
         ->whereNumber('night')
         ->name('movie-nights.cancel');
+
+    Route::post('/movie-nights/{night}/invitations', [MovieNightInvitationController::class, 'store'])
+        ->whereNumber('night')->middleware('throttle:30,1')->name('movie-nights.invitations.store');
+
+    Route::delete('/movie-nights/{night}/invitations/{participant}', [MovieNightInvitationController::class, 'destroy'])
+        ->whereNumber(['night', 'participant'])->scopeBindings()->name('movie-nights.invitations.destroy');
+
+    Route::post('/movie-nights/{night}/respond', [MovieNightInvitationController::class, 'respond'])
+        ->whereNumber('night')->middleware('throttle:30,1')->name('movie-nights.respond');
 
     // Custom movie lists (S2-20). Who may view, edit or delete is decided by MovieListPolicy.
     Route::get('/lists', [MovieListController::class, 'index'])
