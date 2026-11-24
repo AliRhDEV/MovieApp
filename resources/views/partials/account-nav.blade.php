@@ -75,6 +75,11 @@
                         @include('partials.icon', ['name' => 'user'])
                         My profile
                     </a>
+                    <a class="menu-item" href="{{ route('preferences.edit') }}"
+                       @if(request()->routeIs('preferences.*')) aria-current="page" @endif>
+                        @include('partials.icon', ['name' => 'star'])
+                        Preferences
+                    </a>
                     <a class="menu-item" href="{{ route('history.index') }}">
                         @include('partials.icon', ['name' => 'history'])
                         History
