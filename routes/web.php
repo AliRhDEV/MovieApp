@@ -17,6 +17,7 @@ use App\Http\Controllers\MovieListController;
 use App\Http\Controllers\MovieListItemController;
 use App\Http\Controllers\MovieNightController;
 use App\Http\Controllers\MovieNightInvitationController;
+use App\Http\Controllers\MovieNightVotingController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PersonController;
@@ -214,6 +215,19 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/movie-nights/{night}/respond', [MovieNightInvitationController::class, 'respond'])
         ->whereNumber('night')->middleware('throttle:30,1')->name('movie-nights.respond');
+
+    Route::post('/movie-nights/{night}/candidates', [MovieNightVotingController::class, 'propose'])
+        ->whereNumber('night')->name('movie-nights.candidates.store');
+    Route::delete('/movie-nights/{night}/candidates/{candidate}', [MovieNightVotingController::class, 'removeCandidate'])
+        ->whereNumber(['night', 'candidate'])->scopeBindings()->name('movie-nights.candidates.destroy');
+    Route::post('/movie-nights/{night}/voting/open', [MovieNightVotingController::class, 'open'])
+        ->whereNumber('night')->name('movie-nights.voting.open');
+    Route::post('/movie-nights/{night}/votes', [MovieNightVotingController::class, 'vote'])
+        ->whereNumber('night')->name('movie-nights.votes.store');
+    Route::delete('/movie-nights/{night}/votes', [MovieNightVotingController::class, 'removeVote'])
+        ->whereNumber('night')->name('movie-nights.votes.destroy');
+    Route::post('/movie-nights/{night}/voting/close', [MovieNightVotingController::class, 'close'])
+        ->whereNumber('night')->name('movie-nights.voting.close');
 
     // Custom movie lists (S2-20). Who may view, edit or delete is decided by MovieListPolicy.
     Route::get('/lists', [MovieListController::class, 'index'])
