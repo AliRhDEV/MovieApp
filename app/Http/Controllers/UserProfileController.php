@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\ActivityHeatmapService;
 use App\Services\TasteMatchService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -106,7 +107,7 @@ class UserProfileController extends Controller
     }
 
     /** Show a user's public profile, respecting their privacy settings. */
-    public function show(Request $request, User $user, TasteMatchService $tasteMatchService): View
+    public function show(Request $request, User $user, TasteMatchService $tasteMatchService, ActivityHeatmapService $heatmapService): View
     {
         $viewer = $request->user();
 
@@ -127,6 +128,8 @@ class UserProfileController extends Controller
         $followersCount = 0;
         $followingCount = 0;
         $tasteMatch = null;
+        $badges = collect();
+        $heatmap = null;
 
         if (! $isRestricted) {
             $followersCount = $user->followers()->where('users.is_blocked', false)->count();
@@ -134,6 +137,10 @@ class UserProfileController extends Controller
         }
 
         if ($showActivity) {
+            $badges = $user->badges()->get();
+            // Watch history is private: only the owner and admins see it in the heatmap (S3-25 FR-5).
+            $heatmap = $heatmapService->forProfile($user, $canSeeEverything);
+
             if (! $isOwner) {
                 $tasteMatch = $tasteMatchService->between($viewer, $user);
             }
@@ -165,6 +172,8 @@ class UserProfileController extends Controller
             'reviews' => $reviews,
             'lists' => $lists,
             'tasteMatch' => $tasteMatch,
+            'badges' => $badges,
+            'heatmap' => $heatmap,
         ]);
     }
 }

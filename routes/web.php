@@ -11,6 +11,8 @@ use App\Http\Controllers\DiscussionRoomController;
 use App\Http\Controllers\FavoritePersonController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\FollowController;
+use App\Http\Controllers\FollowSuggestionController;
+use App\Http\Controllers\ForYouController;
 use App\Http\Controllers\GitHubAuthController; // ADDED
 use App\Http\Controllers\GoogleAuthController; // ADDED
 use App\Http\Controllers\LeaderboardController;
@@ -19,8 +21,10 @@ use App\Http\Controllers\MovieListController;
 use App\Http\Controllers\MovieListItemController;
 use App\Http\Controllers\MovieNightController;
 use App\Http\Controllers\MovieNightInvitationController;
+use App\Http\Controllers\MovieNightVotingController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\UserBadgesController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\PreferencesController;
 use App\Http\Controllers\ReviewController;
@@ -35,6 +39,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+// Installable app (S3-23): public page the service worker shows when the network is down.
+Route::view('/offline', 'offline')->name('offline');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])
@@ -89,6 +96,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/movies/upcoming', [MovieController::class, 'upcoming'])
         ->name('movies.upcoming');
+
+    // Personal recommendations (S3-17): genres, people and loved reviews.
+    Route::get('/for-you', [ForYouController::class, 'index'])
+        ->name('for-you.index');
 
     Route::get('/movies/{id}', [MovieController::class, 'show'])
         ->whereNumber('id')
@@ -247,6 +258,19 @@ Route::middleware('auth')->group(function () {
     Route::get('/movie-nights/{night}/calendar/google', [CalendarExportController::class, 'nightGoogle'])
         ->whereNumber('night')->middleware('throttle:30,1')->name('movie-nights.calendar.google');
 
+    Route::post('/movie-nights/{night}/candidates', [MovieNightVotingController::class, 'propose'])
+        ->whereNumber('night')->name('movie-nights.candidates.store');
+    Route::delete('/movie-nights/{night}/candidates/{candidate}', [MovieNightVotingController::class, 'removeCandidate'])
+        ->whereNumber(['night', 'candidate'])->scopeBindings()->name('movie-nights.candidates.destroy');
+    Route::post('/movie-nights/{night}/voting/open', [MovieNightVotingController::class, 'open'])
+        ->whereNumber('night')->name('movie-nights.voting.open');
+    Route::post('/movie-nights/{night}/votes', [MovieNightVotingController::class, 'vote'])
+        ->whereNumber('night')->name('movie-nights.votes.store');
+    Route::delete('/movie-nights/{night}/votes', [MovieNightVotingController::class, 'removeVote'])
+        ->whereNumber('night')->name('movie-nights.votes.destroy');
+    Route::post('/movie-nights/{night}/voting/close', [MovieNightVotingController::class, 'close'])
+        ->whereNumber('night')->name('movie-nights.voting.close');
+
     // Custom movie lists (S2-20). Who may view, edit or delete is decided by MovieListPolicy.
     Route::get('/lists', [MovieListController::class, 'index'])
         ->name('lists.index');
@@ -304,6 +328,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/users/{user}', [UserProfileController::class, 'show']) // ADDED
         ->whereNumber('user')
         ->name('users.show');
+
+    Route::get('/users/{user}/badges', [UserBadgesController::class, 'show'])
+        ->whereNumber('user')
+        ->name('users.badges');
 
     Route::get('/users/{user}/followers', [UserConnectionsController::class, 'followers'])
         ->whereNumber('user')
@@ -378,4 +406,8 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('user')
         ->middleware('throttle:30,1')
         ->name('users.unfollow');
+
+    // «Who to follow» suggestions (S3-24). Following uses users.follow above.
+    Route::get('/people-to-follow', FollowSuggestionController::class)
+        ->name('users.suggestions');
 });

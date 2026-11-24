@@ -46,6 +46,13 @@
         </div>
     @endif
 
+    @if($night->status === \App\Support\MovieNightStatus::CONFIRMED && $night->selectedMovie)
+        <section class="panel" aria-label="We are watching">
+            <h2>We are watching</h2>
+            <a href="{{ route('movies.show', $night->selectedMovie->tmdb_id) }}">{{ $night->selectedMovie->title }}</a>
+        </section>
+    @endif
+
     <section class="panel">
         <div class="fact-grid facts">
             <p class="fact">
@@ -79,6 +86,8 @@
             </div>
         @endif
     </section>
+
+    @include('movie-nights.partials.candidates')
 
     <div class="section-title"><h2 id="participants">Participants ({{ $night->participants->count() }})</h2></div>
     @include('movie-nights.partials.participants')

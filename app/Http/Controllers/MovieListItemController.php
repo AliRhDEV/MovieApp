@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\BadgeActivityOccurred;
 use App\Exceptions\TmdbMovieNotFoundException;
 use App\Models\Movie;
 use App\Models\MovieList;
@@ -50,6 +51,10 @@ class MovieListItemController extends Controller
         } catch (UniqueConstraintViolationException $e) {
             // Two clicks at the same moment: the database unique key stopped the duplicate.
             return back()->with('list_status', "\"{$movie->title}\" is already in \"{$list->title}\".");
+        }
+
+        if ($list->is_public) {
+            event(new BadgeActivityOccurred($list->user_id, 'list'));
         }
 
         return back()->with('list_status', "Added \"{$movie->title}\" to \"{$list->title}\".");

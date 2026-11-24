@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdatePreferencesRequest;
 use App\Models\Genre;
+use App\Services\RecommendationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -42,6 +43,9 @@ class PreferencesController extends Controller
         if ($user->preferences_completed_at === null) {
             $user->forceFill(['preferences_completed_at' => now()])->save();
         }
+
+        // Favourite genres feed "For you" (S3-17, FR-7).
+        RecommendationService::forgetFor($user);
 
         return redirect()
             ->route('preferences.edit')
