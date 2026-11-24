@@ -17,13 +17,16 @@
             </p>
         </div>
 
-        @can('update', $night)
-            <div class="actions">
+        <div class="actions">
+            @if($canExportCalendar ?? false)
+                @include('movie-nights.partials.add-to-calendar')
+            @endif
+            @can('update', $night)
                 <a class="btn btn-secondary" href="{{ route('movie-nights.edit', $night) }}">
                     @include('partials.icon', ['name' => 'edit']) Edit
                 </a>
-            </div>
-        @endcan
+            @endcan
+        </div>
     </header>
 
     @if(session('status'))
@@ -34,6 +37,12 @@
     @if($night->isCancelled())
         <div class="alert alert-error" role="status">
             This movie night was cancelled{{ $night->cancelled_at ? ' on '.$night->cancelled_at->timezone(config('app.timezone'))->format('j M Y') : '' }}.
+        </div>
+    @endif
+
+    @if($calendarOutOfDate ?? false)
+        <div class="alert alert-error" role="status">
+            Your calendar copy is out of date — download again.
         </div>
     @endif
 

@@ -6,6 +6,8 @@ use App\Http\Requests\StoreMovieNightRequest;
 use App\Http\Requests\UpdateMovieNightRequest;
 use App\Models\MovieNight;
 use App\Services\MovieNightService;
+use App\Support\MovieNightStatus;
+use App\Support\ParticipantResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -49,13 +51,26 @@ class MovieNightController extends Controller
 
         $search = $request->validate(['invite_q' => ['nullable', 'string', 'max:50']])['invite_q'] ?? '';
 
-        $night->load(['host:id,name,avatar_path', 'selectedMovie:id,title,tmdb_id', 'participants.user:id,name,avatar_path']);
+        $night->load(['host:id,name,avatar_path', 'selectedMovie:id,title,tmdb_id,runtime', 'participants.user:id,name,avatar_path']);
 
-        $invitees = Gate::allows('invite', $night) && in_array($night->status, \App\Support\MovieNightStatus::EDITABLE, true) && ! $night->hasStarted()
+        $invitees = Gate::allows('invite', $night) && in_array($night->status, MovieNightStatus::EDITABLE, true) && ! $night->hasStarted()
             ? $this->nights->eligibleInvitees($night, $request->user(), $search)
             : collect();
 
-        return view('movie-nights.show', compact('night', 'invitees', 'search'));
+        // Who may export this night to their own calendar (S3-19 FR-1): host, admin, or an accepted/maybe participant.
+        $user = $request->user();
+        $participant = $night->participants->firstWhere('user_id', $user->id);
+        $canExportCalendar = (int) $night->host_user_id === $user->id
+            || $user->isAdmin()
+            || ($participant && in_array($participant->response, [ParticipantResponse::ACCEPTED, ParticipantResponse::MAYBE], true));
+
+        // Has this member exported before the last change to the night (S3-19 FR-7)?
+        $calendarOutOfDate = $canExportCalendar && $night->calendarSyncEvents()
+            ->where('user_id', $user->id)
+            ->where('updated_at', '<', $night->updated_at)
+            ->exists();
+
+        return view('movie-nights.show', compact('night', 'invitees', 'search', 'canExportCalendar', 'calendarOutOfDate'));
     }
 
     public function edit(MovieNight $night): View

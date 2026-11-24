@@ -27,6 +27,9 @@
             $genreNames = collect($movie['genres'] ?? [])->pluck('name');
             $genres = $genreNames->implode(', ');
             $posterUrl = !empty($movie['poster_path']) ? 'https://image.tmdb.org/t/p/w500'.$movie['poster_path'] : null;
+            // S3-19 FR-5, FR-8: only an upcoming (future) release gets a calendar button.
+            $isUpcomingRelease = !empty($movie['release_date'])
+                && \Illuminate\Support\Carbon::parse($movie['release_date'])->startOfDay()->isFuture();
         @endphp
 
         <section class="movie-hero">
@@ -80,6 +83,10 @@
                             @include('movies.partials.add-to-list', ['movie' => $movie])
                         @else
                             <div class="placeholder" data-placeholder="lists">Add to list coming soon</div>
+                        @endif
+
+                        @if($isUpcomingRelease)
+                            @include('movies.partials.add-to-calendar', ['tmdbId' => $movie['id']])
                         @endif
                     </div>
 
