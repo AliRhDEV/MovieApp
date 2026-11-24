@@ -26,7 +26,7 @@ class PersonController extends Controller
                     ? 'This person could not be found.'
                     : 'This page is temporarily unavailable. Please try again later.',
             ], $notFound ? 404 : 503);
-        } catch (ConnectionException | RuntimeException $e) {
+        } catch (ConnectionException|RuntimeException $e) {
             report($e);
 
             return response()->view('people.show', [
@@ -39,6 +39,8 @@ class PersonController extends Controller
             'person' => $person,
             'born' => $this->bornText($person),
             'knownFor' => $this->knownFor($person),
+            // One column read via the pivot, scoped to the signed-in user (S3-16).
+            'isFavorite' => auth()->user()->favoritePeople()->where('tmdb_id', $id)->exists(),
             'error' => null,
         ]);
     }
@@ -64,7 +66,7 @@ class PersonController extends Controller
             ->take(18)
             ->map(fn (array $movie) => $movie + [
                 // Shown under the title on the card: "as Cobb" for actors, "Director" for crew.
-                'role' => ! empty($movie['character']) ? 'as ' . $movie['character'] : ($movie['job'] ?? null),
+                'role' => ! empty($movie['character']) ? 'as '.$movie['character'] : ($movie['job'] ?? null),
             ])
             ->values()
             ->all();
@@ -86,11 +88,11 @@ class PersonController extends Controller
         $text = $birthday->format('j M Y');
 
         if (! empty($person['place_of_birth'])) {
-            $text .= ' in ' . $person['place_of_birth'];
+            $text .= ' in '.$person['place_of_birth'];
         }
 
         if (empty($person['deathday'])) {
-            $text .= ' (age ' . $birthday->age . ')';
+            $text .= ' (age '.$birthday->age.')';
         }
 
         return $text;

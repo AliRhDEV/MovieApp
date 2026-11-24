@@ -9,9 +9,7 @@ use Illuminate\Notifications\Notification;
 /** "X liked your review of Movie" — stored in the notifications table (S2-38). */
 class ReviewLikedNotification extends Notification
 {
-    public function __construct(private User $liker, private Review $review)
-    {
-    }
+    public function __construct(private User $liker, private Review $review) {}
 
     public function via(object $notifiable): array
     {

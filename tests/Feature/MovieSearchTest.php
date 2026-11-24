@@ -53,8 +53,7 @@ class MovieSearchTest extends TestCase
             ->assertOk()
             ->assertSee('Inception');
 
-        Http::assertSent(fn (Request $request) =>
-            str_contains($request->url(), '/discover/movie')
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), '/discover/movie')
             && str_contains($request->url(), 'with_genres=28')
             && str_contains($request->url(), 'primary_release_year=2010')
             && str_contains($request->url(), 'sort_by=popularity.desc')
@@ -67,9 +66,8 @@ class MovieSearchTest extends TestCase
 
         $this->discover(['sort' => 'vote_average.desc'])->assertOk();
 
-        Http::assertSent(fn (Request $request) =>
-            str_contains($request->url(), 'sort_by=vote_average.desc')
-            && str_contains($request->url(), 'vote_count.gte=' . MovieApiService::MIN_VOTES_FOR_RATING_SORT)
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), 'sort_by=vote_average.desc')
+            && str_contains($request->url(), 'vote_count.gte='.MovieApiService::MIN_VOTES_FOR_RATING_SORT)
         );
     }
 
@@ -79,9 +77,8 @@ class MovieSearchTest extends TestCase
 
         $this->discover(['sort' => 'primary_release_date.desc'])->assertOk();
 
-        Http::assertSent(fn (Request $request) =>
-            str_contains($request->url(), 'sort_by=primary_release_date.desc')
-            && str_contains($request->url(), 'primary_release_date.lte=' . now()->toDateString())
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), 'sort_by=primary_release_date.desc')
+            && str_contains($request->url(), 'primary_release_date.lte='.now()->toDateString())
         );
     }
 
@@ -108,7 +105,7 @@ class MovieSearchTest extends TestCase
         // Both the Previous and Next links must still contain every filter.
         foreach (['page=1', 'page=3'] as $pageParam) {
             $this->assertMatchesRegularExpression(
-                '/href="[^"]*' . preg_quote($pageParam, '/') . '[^"]*"/',
+                '/href="[^"]*'.preg_quote($pageParam, '/').'[^"]*"/',
                 $html
             );
         }
@@ -179,8 +176,7 @@ class MovieSearchTest extends TestCase
             ->assertSee('Popular right now')
             ->assertSee('Inception');
 
-        Http::assertSent(fn (Request $request) =>
-            str_contains($request->url(), '/discover/movie')
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), '/discover/movie')
             && str_contains($request->url(), 'sort_by=popularity.desc')
         );
     }

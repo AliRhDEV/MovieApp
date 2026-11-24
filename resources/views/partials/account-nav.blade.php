@@ -5,6 +5,7 @@
     // Primary destinations shown in the top bar (and in the menu on small screens).
     $primaryLinks = [
         ['route' => 'movies.index', 'match' => ['movies.index', 'movies.show', 'reviews.*'], 'label' => 'Movies', 'icon' => 'film'],
+        ['route' => 'for-you.index', 'match' => ['for-you.index'], 'label' => 'For you', 'icon' => 'star'],
         ['route' => 'movies.upcoming', 'match' => ['movies.upcoming'], 'label' => 'Upcoming', 'icon' => 'calendar'],
         ['route' => 'watchlist.index', 'match' => ['watchlist.*'], 'label' => 'Watchlist', 'icon' => 'bookmark'],
         ['route' => 'lists.index', 'match' => ['lists.index', 'lists.create'], 'label' => 'My lists', 'icon' => 'list'],
@@ -75,9 +76,29 @@
                         @include('partials.icon', ['name' => 'user'])
                         My profile
                     </a>
+                    <a class="menu-item" href="{{ route('preferences.edit') }}"
+                       @if(request()->routeIs('preferences.*')) aria-current="page" @endif>
+                        @include('partials.icon', ['name' => 'star'])
+                        Preferences
+                    </a>
                     <a class="menu-item" href="{{ route('history.index') }}">
                         @include('partials.icon', ['name' => 'history'])
                         History
+                    </a>
+                                        <a class="menu-item" href="{{ route('stats.year') }}"
+                       @if(request()->routeIs('stats.year')) aria-current="page" @endif>
+                        @include('partials.icon', ['name' => 'activity'])
+                        My year in movies
+                    </a>
+                    <a class="menu-item" href="{{ route('movie-nights.index') }}"
+                       @if(request()->routeIs('movie-nights.*')) aria-current="page" @endif>
+                        @include('partials.icon', ['name' => 'calendar'])
+                        Movie nights
+                    </a>
+                    <a class="menu-item" href="{{ route('discussions.index') }}"
+                       @if(request()->routeIs('discussions.*')) aria-current="page" @endif>
+                        @include('partials.icon', ['name' => 'message'])
+                        Discussions
                     </a>
                     <a class="menu-item" href="{{ route('leaderboard.index') }}"
                        @if(request()->routeIs('leaderboard.*')) aria-current="page" @endif>

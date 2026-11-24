@@ -324,6 +324,106 @@ Reviews are classified locally from English or French review text and the 1–5 
 
 Authors can mark a review as containing spoilers when creating or editing it. The review body is collapsed for other members on movie pages, profiles and the feed; authors and admins see it with a warning badge. `php artisan migrate` adds the `reviews.has_spoilers` flag with a default of false for existing reviews. Run `php artisan test --filter=SpoilerWarningTest` to verify this behavior.
 
+
+## Shared Supabase databases
+
+We use separate Supabase projects for Development and Production.
+Laravel connects directly through PostgreSQL, using the session pooler.
+
+### Teammate setup
+
+1. Pull the latest `dev` branch and run `composer install`.
+2. Enable `pdo_pgsql` in your active PHP configuration.
+   Find it using `php --ini`.
+3. Obtain Development database credentials privately from the project owner.
+4. Update your local `.env`:
+
+```dotenv
+DB_CONNECTION=pgsql
+DB_HOST=your-development-session-pooler-host
+DB_PORT=5432
+DB_DATABASE=postgres
+DB_USERNAME=your-development-pooler-username
+DB_PASSWORD="your-development-database-password"
+DB_CHARSET=utf8
+DB_SSLMODE=require
+```
+
+Remove any existing `DB_URL` value so it does not override these settings.
+Keep credentials and `.env` out of Git.
+
+Clear cached configuration:
+
+```bash
+php artisan config:clear
+```
+
+Restart the local application server if it is running.
+
+Everyone using this Development database sees the same saved records.
+Uploaded files remain local unless shared storage is configured separately.
+
+### Migrations and seeding
+
+A designated teammate runs new migrations against Development after
+the team agrees the schema changes are ready:
+
+```bash
+php artisan migrate --database=pgsql
+```
+
+Default seeding creates only the required `user` and `admin` roles:
+
+```bash
+php artisan db:seed --database=pgsql
+```
+
+Demo data is optional and must be explicitly requested.
+Coordinate with the team before running this against shared Development:
+
+```bash
+php artisan db:seed --database=pgsql --class=DemoSeeder
+```
+
+Never run `migrate:fresh`, `migrate:refresh`, or `db:wipe` against either
+shared database.
+
+### Production connection
+
+Production credentials are configured separately using:
+
+```dotenv
+PROD_DB_HOST=your-production-session-pooler-host
+PROD_DB_PORT=5432
+PROD_DB_DATABASE=postgres
+PROD_DB_USERNAME=your-production-pooler-username
+PROD_DB_PASSWORD="your-production-database-password"
+```
+
+Keep `DB_CONNECTION=pgsql` for everyday development.
+Authorized maintainers can target Production for individual commands:
+
+```bash
+php artisan migrate --database=pgsql_production
+php artisan db:seed --database=pgsql_production --class=RoleSeeder
+```
+
+Do not run demo or load-test seeders against Production.
+The demo seeder's environment check does not identify which database
+project a connection targets.
+
+### Automated tests
+
+The test configuration uses temporary SQLite in memory, separate from
+both Supabase projects:
+
+```bash
+php artisan config:clear
+php artisan test
+```
+
+These tests verify application behavior on SQLite. PostgreSQL-specific
+behavior also requires verification against a separate PostgreSQL test database.
 ## Sprint 3 top reviewers leaderboard (S3-30)
 
 Signed-in members can open `/leaderboard` from Public lists or the account menu. The page ranks the top 20 eligible reviewers for this week, this month or all time. Each visible review earns two points and each helpful like on that review earns one point; hidden reviews, blocked members and private activity are excluded. Rankings are cached for ten minutes per period. A member outside the top 20 can see their own rank. Run `php artisan test --filter=LeaderboardTest` for focused tests. No migration is required.
@@ -337,3 +437,65 @@ When a signed-in member opens someone else's profile and that person's activity 
 Ten badges recognize visible reviews, distinct watched movies and genres, public lists, followers, confirmed movie nights, and discussion messages. Earned badges appear on a member's visible profile; the owner can see progress for locked badges on the badges page. New awards create an in-app notification and are never removed. Blocked accounts cannot earn new badges.
 
 After copying these files, run `php artisan migrate`, `php artisan db:seed --class=BadgeSeeder`, and once for existing members `php artisan badges:backfill`. The normal `DatabaseSeeder` also seeds the badge catalogue on fresh setups. In production, run `php artisan queue:work` for queued badge listeners; local testing with the sync queue processes them immediately. Focused tests: `php artisan test --filter=BadgeTest`.
+
+## Deployment — S3-03
+
+The application is hosted on Azure App Service using PHP 8.3 on Linux.
+Both websites share `plan-movieapp-g5` in Spain Central.
+
+### Deployment targets
+
+- Staging: https://movieapp-g5-staging-bqgfdbh4f9fygshe.spaincentral-01.azurewebsites.net
+- Production: https://movieapp-g5-prod-bqgtgwd4emcfdthn.spaincentral-01.azurewebsites.net
+
+Staging connects to Supabase Development. Production connects to the
+separate Supabase Production database.
+
+### Pipeline
+
+- Build runs tests, checks migrations and demo seeders on isolated SQLite,
+  and publishes `app/app.zip` without development dependencies or `.env`.
+- Merges into `dev` deploy Staging automatically after Build succeeds.
+- Merges into `main` deploy Production after Build succeeds and another
+  team member approves the `production` environment.
+- Feature-branch and PR validation runs do not deploy.
+
+Code style currently reports warnings without blocking the build.
+
+### Configuration
+
+The Azure Resource Manager service connection is `azure-movieapp`,
+scoped to `rg-movieapp-g5`.
+
+Configuration is stored in Azure DevOps variable groups:
+
+- `movieapp-staging`
+- `movieapp-production`
+
+These contain APP_*, DB_*, SESSION_*, CACHE_STORE, QUEUE_CONNECTION,
+LOG_CHANNEL, TMDB_READ_ACCESS_TOKEN, GOOGLE_*, GITHUB_* and MAIL_* settings.
+App keys, database passwords, API tokens and client secrets are marked secret.
+The deployment pipeline copies these settings into the corresponding Web App.
+
+OAuth callback URLs are registered separately for localhost, Staging
+and Production. Each hosted environment has its own persistent APP_KEY.
+
+### Startup and checks
+
+`deploy/startup.sh` configures the public web root, runs pending migrations
+with `migrate --force`, creates the storage link and rebuilds Laravel caches.
+
+Deployment checks request `/up` and `/login`.
+
+Production never runs demo seeders or destructive migration resets.
+Jobs currently run synchronously with `QUEUE_CONNECTION=sync`.
+
+### Rollback
+
+Open the last successful pipeline run from `main` and rerun its
+Deploy_Production stage, obtaining the required approval.
+
+This redeploys that run's application ZIP. It does not reverse database
+migrations. Confirm schema compatibility before rolling back application code.
+
+Basic B1 does not provide deployment slots, so rollback uses ZIP redeployment.

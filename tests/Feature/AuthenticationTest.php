@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -240,7 +241,7 @@ class AuthenticationTest extends TestCase
 
     public function test_seeded_admin_can_log_in(): void
     {
-        $this->seed();
+        $this->seed(DemoSeeder::class);
 
         $this->post('/login', [
             'email' => 'demo-admin@example.test',

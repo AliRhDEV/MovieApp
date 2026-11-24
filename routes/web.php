@@ -1,33 +1,46 @@
 <?php
 
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminMovieController;
+use App\Http\Controllers\AdminReviewController;
+use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DiscussionMessageController;
+use App\Http\Controllers\DiscussionRoomController;
+use App\Http\Controllers\FavoritePersonController;
+use App\Http\Controllers\FeedController;
+use App\Http\Controllers\FollowController;
+use App\Http\Controllers\FollowSuggestionController;
+use App\Http\Controllers\ForYouController;
+use App\Http\Controllers\GitHubAuthController; // ADDED
+use App\Http\Controllers\GoogleAuthController; // ADDED
+use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\MovieController;
-use App\Http\Controllers\PersonController;
-use App\Http\Controllers\ReviewController;
-use App\Http\Controllers\ReviewLikeController;
 use App\Http\Controllers\MovieListController;
 use App\Http\Controllers\MovieListItemController;
+use App\Http\Controllers\MovieNightController;
+use App\Http\Controllers\MovieNightInvitationController;
+use App\Http\Controllers\MovieNightVotingController;
 use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\UserConnectionsController;
-use App\Http\Controllers\UserProfileController; // ADDED
-use App\Http\Controllers\WatchlistController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\WatchHistoryController;
-use App\Http\Controllers\FollowController;
-use App\Http\Controllers\GoogleAuthController;
-use App\Http\Controllers\GitHubAuthController;
 use App\Http\Controllers\PasswordResetController;
-use App\Http\Controllers\AdminUserController;
-use App\Http\Controllers\AdminDashboardController;
-use App\Http\Controllers\AdminReviewController;
-use App\Http\Controllers\AdminMovieController;
-use App\Http\Controllers\FeedController;
-use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\UserBadgesController;
+use App\Http\Controllers\PersonController;
+use App\Http\Controllers\PreferencesController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ReviewLikeController;
+use App\Http\Controllers\UserConnectionsController;
+use App\Http\Controllers\UserProfileController;
+use App\Http\Controllers\WatchHistoryController;
+use App\Http\Controllers\WatchlistController;
+use App\Http\Controllers\YearInMoviesController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+// Installable app (S3-23): public page the service worker shows when the network is down.
+Route::view('/offline', 'offline')->name('offline');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])
@@ -83,6 +96,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/movies/upcoming', [MovieController::class, 'upcoming'])
         ->name('movies.upcoming');
 
+    // Personal recommendations (S3-17): genres, people and loved reviews.
+    Route::get('/for-you', [ForYouController::class, 'index'])
+        ->name('for-you.index');
+
     Route::get('/movies/{id}', [MovieController::class, 'show'])
         ->whereNumber('id')
         ->name('movies.show');
@@ -91,6 +108,26 @@ Route::middleware('auth')->group(function () {
     Route::get('/people/{id}', [PersonController::class, 'show'])
         ->whereNumber('id')
         ->name('people.show');
+
+    // Favourite genres and people (S3-16). Feeds "For you" (S3-17).
+    Route::get('/preferences', [PreferencesController::class, 'edit'])
+        ->name('preferences.edit');
+
+    Route::put('/preferences', [PreferencesController::class, 'update'])
+        ->name('preferences.update');
+
+    Route::post('/preferences/skip', [PreferencesController::class, 'skip'])
+        ->name('preferences.skip');
+
+    Route::post('/people/{tmdbId}/favorite', [FavoritePersonController::class, 'store'])
+        ->whereNumber('tmdbId')
+        ->middleware('throttle:30,1')
+        ->name('preferences.people.store');
+
+    Route::delete('/people/{tmdbId}/favorite', [FavoritePersonController::class, 'destroy'])
+        ->whereNumber('tmdbId')
+        ->middleware('throttle:30,1')
+        ->name('preferences.people.destroy');
 
     Route::post('/movies/{id}/reviews', [ReviewController::class, 'store'])
         ->whereNumber('id')
@@ -126,6 +163,103 @@ Route::middleware('auth')->group(function () {
     Route::post('/watchlist/{item}/watched', [WatchlistController::class, 'watched'])
         ->whereNumber('item')
         ->name('watchlist.watched');
+
+    // Add and remove by TMDB id, from the movie page and the search cards (S3-01).
+    Route::post('/watchlist', [WatchlistController::class, 'store'])
+        ->middleware('throttle:30,1')
+        ->name('watchlist.store');
+
+    Route::delete('/watchlist/movies/{tmdbId}', [WatchlistController::class, 'removeByMovie'])
+        ->whereNumber('tmdbId')
+        ->middleware('throttle:30,1')
+        ->name('watchlist.remove');
+
+    // Discussion rooms per movie (S3-11). Who may see, join and post is decided by DiscussionRoomPolicy.
+    Route::get('/discussions', [DiscussionRoomController::class, 'index'])
+        ->name('discussions.index');
+
+    Route::post('/movies/{id}/discussions', [DiscussionRoomController::class, 'store'])
+        ->whereNumber('id')
+        ->name('discussions.store');
+
+    Route::get('/discussions/{room}', [DiscussionRoomController::class, 'show'])
+        ->whereNumber('room')
+        ->name('discussions.show');
+
+    Route::post('/discussions/{room}/join', [DiscussionRoomController::class, 'join'])
+        ->whereNumber('room')
+        ->name('discussions.join');
+
+    Route::delete('/discussions/{room}/leave', [DiscussionRoomController::class, 'leave'])
+        ->whereNumber('room')
+        ->name('discussions.leave');
+
+    Route::post('/discussions/{room}/members', [DiscussionRoomController::class, 'addMembers'])
+        ->whereNumber('room')
+        ->name('discussions.members.store');
+
+    Route::get('/discussions/{room}/messages', [DiscussionMessageController::class, 'index'])
+        ->whereNumber('room')
+        ->middleware('throttle:60,1')
+        ->name('discussions.messages.index');
+
+    Route::post('/discussions/{room}/messages', [DiscussionMessageController::class, 'store'])
+        ->whereNumber('room')
+        ->middleware('throttle:20,1')
+        ->name('discussions.messages.store');
+
+    Route::delete('/discussions/{room}/messages/{message}', [DiscussionMessageController::class, 'destroy'])
+        ->whereNumber(['room', 'message'])
+        ->scopeBindings()
+        ->name('discussions.messages.destroy');
+
+    // Movie nights (S3-02). Who may view, edit or cancel is decided by MovieNightPolicy.
+    Route::get('/movie-nights', [MovieNightController::class, 'index'])
+        ->name('movie-nights.index');
+
+    Route::get('/movie-nights/create', [MovieNightController::class, 'create'])
+        ->name('movie-nights.create');
+
+    Route::post('/movie-nights', [MovieNightController::class, 'store'])
+        ->name('movie-nights.store');
+
+    Route::get('/movie-nights/{night}', [MovieNightController::class, 'show'])
+        ->whereNumber('night')
+        ->name('movie-nights.show');
+
+    Route::get('/movie-nights/{night}/edit', [MovieNightController::class, 'edit'])
+        ->whereNumber('night')
+        ->name('movie-nights.edit');
+
+    Route::put('/movie-nights/{night}', [MovieNightController::class, 'update'])
+        ->whereNumber('night')
+        ->name('movie-nights.update');
+
+    Route::post('/movie-nights/{night}/cancel', [MovieNightController::class, 'cancel'])
+        ->whereNumber('night')
+        ->name('movie-nights.cancel');
+
+    Route::post('/movie-nights/{night}/invitations', [MovieNightInvitationController::class, 'store'])
+        ->whereNumber('night')->middleware('throttle:30,1')->name('movie-nights.invitations.store');
+
+    Route::delete('/movie-nights/{night}/invitations/{participant}', [MovieNightInvitationController::class, 'destroy'])
+        ->whereNumber(['night', 'participant'])->scopeBindings()->name('movie-nights.invitations.destroy');
+
+    Route::post('/movie-nights/{night}/respond', [MovieNightInvitationController::class, 'respond'])
+        ->whereNumber('night')->middleware('throttle:30,1')->name('movie-nights.respond');
+
+    Route::post('/movie-nights/{night}/candidates', [MovieNightVotingController::class, 'propose'])
+        ->whereNumber('night')->name('movie-nights.candidates.store');
+    Route::delete('/movie-nights/{night}/candidates/{candidate}', [MovieNightVotingController::class, 'removeCandidate'])
+        ->whereNumber(['night', 'candidate'])->scopeBindings()->name('movie-nights.candidates.destroy');
+    Route::post('/movie-nights/{night}/voting/open', [MovieNightVotingController::class, 'open'])
+        ->whereNumber('night')->name('movie-nights.voting.open');
+    Route::post('/movie-nights/{night}/votes', [MovieNightVotingController::class, 'vote'])
+        ->whereNumber('night')->name('movie-nights.votes.store');
+    Route::delete('/movie-nights/{night}/votes', [MovieNightVotingController::class, 'removeVote'])
+        ->whereNumber('night')->name('movie-nights.votes.destroy');
+    Route::post('/movie-nights/{night}/voting/close', [MovieNightVotingController::class, 'close'])
+        ->whereNumber('night')->name('movie-nights.voting.close');
 
     // Custom movie lists (S2-20). Who may view, edit or delete is decided by MovieListPolicy.
     Route::get('/lists', [MovieListController::class, 'index'])
@@ -218,7 +352,7 @@ Route::middleware('auth')->group(function () {
             Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])
                 ->whereNumber('user')
                 ->name('users.destroy');
-                        Route::get('/reviews', [AdminReviewController::class, 'index'])
+            Route::get('/reviews', [AdminReviewController::class, 'index'])
                 ->name('reviews.index');
 
             Route::patch('/reviews/{review}/hide', [AdminReviewController::class, 'hide'])
@@ -228,7 +362,7 @@ Route::middleware('auth')->group(function () {
             Route::patch('/reviews/{review}/restore', [AdminReviewController::class, 'restore'])
                 ->whereNumber('review')
                 ->name('reviews.restore');
-                            Route::get('/movies', [AdminMovieController::class, 'index'])
+            Route::get('/movies', [AdminMovieController::class, 'index'])
                 ->name('movies.index');
 
             Route::get('/movies/{movie}/edit', [AdminMovieController::class, 'edit'])
@@ -242,14 +376,17 @@ Route::middleware('auth')->group(function () {
             Route::delete('/movies/{movie}', [AdminMovieController::class, 'destroy'])
                 ->whereNumber('movie')
                 ->name('movies.destroy');
-                    
-                
         });
 
     Route::get('/history', [WatchHistoryController::class, 'index'])
         ->name('history.index');
+
+    // «My year in movies» statistics (S3-21). Only the signed-in member's own data.
+    Route::get('/me/year/{year?}', YearInMoviesController::class)
+        ->whereNumber('year')
+        ->name('stats.year');
     Route::get('/feed', [FeedController::class, 'index'])
-                ->name('feed.index');
+        ->name('feed.index');
     Route::post('/users/{user}/follow', [FollowController::class, 'store'])
         ->whereNumber('user')
         ->middleware('throttle:30,1')
@@ -259,4 +396,8 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('user')
         ->middleware('throttle:30,1')
         ->name('users.unfollow');
+
+    // «Who to follow» suggestions (S3-24). Following uses users.follow above.
+    Route::get('/people-to-follow', FollowSuggestionController::class)
+        ->name('users.suggestions');
 });

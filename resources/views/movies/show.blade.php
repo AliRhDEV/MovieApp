@@ -16,7 +16,7 @@
     <a class="back-link" href="{{ route('movies.index') }}">
         @include('partials.icon', ['name' => 'arrow-left']) Back to movies
     </a>
-
+      @include('movies.partials.watchlist-flash')
     @if($error)
         <div class="alert alert-error" role="alert">{{ $error }}</div>
     @elseif($movie)
@@ -189,6 +189,8 @@
                 @include('movies.partials.reviews', ['reviews' => $reviews, 'reviewSort' => $reviewSort])
             </div>
         </div>
+
+        @include('discussions.partials.movie-rooms')
 
         @if(!empty($recommendations))
             <div class="section-title"><h2 id="more-like-this">More like this</h2></div>

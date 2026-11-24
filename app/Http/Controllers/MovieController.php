@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Movie;
+use App\Services\DiscussionService;
 use App\Services\MovieApiService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -29,7 +30,7 @@ class MovieController extends Controller
             'rating' => ['nullable', 'numeric', 'between:0,10'],
             'language' => ['nullable', Rule::in(array_keys(config('movies.languages')))],
             'sort' => ['nullable', Rule::in(array_keys(config('movies.sorts')))],
-            'page' => ['nullable', 'integer', 'between:1,' . self::MAX_TMDB_PAGE],
+            'page' => ['nullable', 'integer', 'between:1,'.self::MAX_TMDB_PAGE],
         ]);
 
         $query = trim((string) ($validated['query'] ?? ''));
@@ -78,10 +79,18 @@ class MovieController extends Controller
             // TMDB never returns more than 500 pages.
             $totalPages = max(1, min((int) ($data['total_pages'] ?? 1), self::MAX_TMDB_PAGE));
             $totalResults = (int) ($data['total_results'] ?? count($movies));
-        } catch (ConnectionException | RequestException | RuntimeException $e) {
+        } catch (ConnectionException|RequestException|RuntimeException $e) {
             report($e);
             $error = 'Movies are temporarily unavailable. Please try again later.';
         }
+        // Which of these cards are already in the watchlist: one query for the whole page (S3-01).
+        $watchlistTmdbIds = $movies === []
+            ? []
+            : $request->user()->watchlistMovies()
+                ->whereIn('movies.tmdb_id', collect($movies)->pluck('id')->filter()->all())
+                ->pluck('movies.tmdb_id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
 
         return view('movies.index', [
             'movies' => $movies,
@@ -100,6 +109,7 @@ class MovieController extends Controller
             'languages' => config('movies.languages'),
             'sorts' => config('movies.sorts'),
             'ratings' => config('movies.ratings'),
+            'watchlistTmdbIds' => $watchlistTmdbIds,
         ]);
     }
 
@@ -140,7 +150,7 @@ class MovieController extends Controller
     public function upcoming(Request $request, MovieApiService $movieApiService): View
     {
         $validated = $request->validate([
-            'page' => ['nullable', 'integer', 'between:1,' . self::MAX_TMDB_PAGE],
+            'page' => ['nullable', 'integer', 'between:1,'.self::MAX_TMDB_PAGE],
         ]);
 
         $page = (int) ($validated['page'] ?? 1);
@@ -155,12 +165,12 @@ class MovieController extends Controller
             // TMDB is already asked for future dates; this is a safety net so a past
             // or missing release date can never be shown.
             $movies = collect($data['results'] ?? [])
-                ->filter(fn (array $movie) => !empty($movie['release_date']) && $movie['release_date'] > $today)
+                ->filter(fn (array $movie) => ! empty($movie['release_date']) && $movie['release_date'] > $today)
                 ->values()
                 ->all();
 
             $totalPages = max(1, min((int) ($data['total_pages'] ?? 1), self::MAX_TMDB_PAGE));
-        } catch (ConnectionException | RequestException | RuntimeException $e) {
+        } catch (ConnectionException|RequestException|RuntimeException $e) {
             report($e);
             $error = 'Upcoming movies are temporarily unavailable. Please try again later.';
         }
@@ -168,7 +178,7 @@ class MovieController extends Controller
         return view('movies.upcoming', compact('movies', 'page', 'totalPages', 'error'));
     }
 
-    public function show(Request $request, int $id, MovieApiService $movieApiService): Response
+    public function show(Request $request, int $id, MovieApiService $movieApiService, DiscussionService $discussions): Response
     {
         $options = $request->validate([
             'sort' => ['nullable', 'in:newest,helpful'],
@@ -180,6 +190,14 @@ class MovieController extends Controller
         try {
             $movie = $movieApiService->getMovieDetails($id);
             $localMovie = Movie::where('tmdb_id', $id)->first();
+            // Button state for the watchlist partial (S3-01): one exists() query.
+            $inWatchlist = $localMovie !== null
+                && $request->user()->watchlistItems()->where('movie_id', $localMovie->id)->exists();
+            // Discussions section (S3-11): up to 5 rooms I can see, plus the total for "All discussions (n)".
+            $discussionRooms = $localMovie ? $discussions->roomsForMovie($localMovie, $request->user()) : collect();
+            $discussionCount = $localMovie
+                ? $discussions->visibleRooms($request->user())->where('movie_id', $localMovie->id)->count()
+                : 0;
             $userReview = $localMovie?->reviews()
                 ->where('user_id', auth()->id())
                 ->first();
@@ -230,6 +248,10 @@ class MovieController extends Controller
                 'trailerKey' => $this->trailerKey($movie),
                 'recommendations' => array_slice($movie['recommendations']['results'] ?? [], 0, 12),
                 'myLists' => $this->listsForAddMenu($request, $id),
+                'inWatchlist' => $inWatchlist,
+                // Discussions section (S3-11).
+                'discussionRooms' => $discussionRooms,
+                'discussionCount' => $discussionCount,
                 'error' => null,
             ]);
         } catch (RequestException $e) {
@@ -243,7 +265,7 @@ class MovieController extends Controller
                     ? 'This movie could not be found.'
                     : 'Movie details are temporarily unavailable. Please try again later.',
             ], $notFound ? 404 : 503);
-        } catch (ConnectionException | RuntimeException $e) {
+        } catch (ConnectionException|RuntimeException $e) {
             report($e);
 
             return response()->view('movies.show', [

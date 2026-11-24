@@ -3,14 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\ActivityHeatmapService;
 use App\Services\TasteMatchService;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Validation\Rule;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class UserProfileController extends Controller
 {
@@ -55,7 +56,7 @@ class UserProfileController extends Controller
             $path = $request->file('avatar')->store('avatars', 'public');
 
             if ($path === false) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'avatar' => 'The avatar could not be uploaded. Please try again.',
                 ]);
             }
@@ -106,7 +107,7 @@ class UserProfileController extends Controller
     }
 
     /** Show a user's public profile, respecting their privacy settings. */
-    public function show(Request $request, User $user, TasteMatchService $tasteMatchService): View
+    public function show(Request $request, User $user, TasteMatchService $tasteMatchService, ActivityHeatmapService $heatmapService): View
     {
         $viewer = $request->user();
 
@@ -128,6 +129,7 @@ class UserProfileController extends Controller
         $followingCount = 0;
         $tasteMatch = null;
         $badges = collect();
+        $heatmap = null;
 
         if (! $isRestricted) {
             $followersCount = $user->followers()->where('users.is_blocked', false)->count();
@@ -136,6 +138,9 @@ class UserProfileController extends Controller
 
         if ($showActivity) {
             $badges = $user->badges()->get();
+            // Watch history is private: only the owner and admins see it in the heatmap (S3-25 FR-5).
+            $heatmap = $heatmapService->forProfile($user, $canSeeEverything);
+
             if (! $isOwner) {
                 $tasteMatch = $tasteMatchService->between($viewer, $user);
             }
@@ -168,6 +173,7 @@ class UserProfileController extends Controller
             'lists' => $lists,
             'tasteMatch' => $tasteMatch,
             'badges' => $badges,
+            'heatmap' => $heatmap,
         ]);
     }
 }

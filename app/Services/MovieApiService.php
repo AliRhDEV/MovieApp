@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -50,11 +52,11 @@ class MovieApiService
             $parameters['primary_release_date.lte'] = now()->toDateString();
         }
 
-        if (!empty($filters['genre'])) {
+        if (! empty($filters['genre'])) {
             $parameters['with_genres'] = $filters['genre'];
         }
 
-        if (!empty($filters['year'])) {
+        if (! empty($filters['year'])) {
             $parameters['primary_release_year'] = $filters['year'];
         }
 
@@ -62,7 +64,7 @@ class MovieApiService
             $parameters['vote_average.gte'] = $filters['rating'];
         }
 
-        if (!empty($filters['language'])) {
+        if (! empty($filters['language'])) {
             $parameters['with_original_language'] = $filters['language'];
         }
 
@@ -87,7 +89,7 @@ class MovieApiService
     /** Fetch details, cast, videos (trailers) and recommendations in a single TMDB request. */
     public function getMovieDetails(int $id): array
     {
-        return $this->get('movie/' . $id, [
+        return $this->get('movie/'.$id, [
             'append_to_response' => 'credits,videos,recommendations',
         ]);
     }
@@ -95,9 +97,80 @@ class MovieApiService
     /** Fetch a person (actor, director) and their movie credits in a single TMDB request. */
     public function getPerson(int $id): array
     {
-        return $this->get('person/' . $id, [
+        return $this->get('person/'.$id, [
             'append_to_response' => 'movie_credits',
         ]);
+    }
+
+    /** Movies associated with any of these favourite people, most popular first (S3-17). */
+    public function discoverWithPeople(array $tmdbPersonIds): array
+    {
+        return $this->get('discover/movie', [
+            'with_people' => implode(',', $tmdbPersonIds),
+            'sort_by' => 'popularity.desc',
+            'include_adult' => 'false',
+        ]);
+    }
+
+    /** TMDB's own "recommended if you liked this" list for one movie (S3-17). */
+    public function recommendationsFor(int $tmdbId): array
+    {
+        return $this->get('movie/'.$tmdbId.'/recommendations', []);
+    }
+
+    /**
+     * Run several TMDB GET requests at once (S3-17 "For you" gathers up to ~9 sources per
+     * uncached page build; NFR-2). Each request is ['path' => ..., 'parameters' => [...]],
+     * keyed so the caller can match a result back to the source that asked for it. A request
+     * that errors or fails resolves to null instead of throwing, so one broken source does not
+     * take the others down with it (FR-8).
+     *
+     * @param  array<string, array{path: string, parameters?: array}>  $requests
+     * @return array<string, array|null>
+     */
+    public function poolGet(array $requests): array
+    {
+        if ($requests === []) {
+            return [];
+        }
+
+        $token = config('services.tmdb.token');
+
+        if (! is_string($token) || trim($token) === '') {
+            throw new RuntimeException('TMDB API token is not configured.');
+        }
+
+        $baseUrl = rtrim(
+            (string) config('services.tmdb.base_url', 'https://api.themoviedb.org/3'),
+            '/'
+        );
+
+        $responses = Http::pool(function (Pool $pool) use ($requests, $token, $baseUrl) {
+            foreach ($requests as $key => $request) {
+                $pool->as($key)
+                    ->withToken($token)
+                    ->acceptJson()
+                    ->timeout(10)
+                    ->get($baseUrl.'/'.ltrim($request['path'], '/'), $request['parameters'] ?? []);
+            }
+        });
+
+        $results = [];
+
+        foreach ($requests as $key => $request) {
+            $response = $responses[$key] ?? null;
+
+            if (! $response instanceof Response || ! $response->successful()) {
+                $results[$key] = null;
+
+                continue;
+            }
+
+            $data = $response->json();
+            $results[$key] = is_array($data) ? $data : null;
+        }
+
+        return $results;
     }
 
     /** All TMDB requests go through this method. */
@@ -105,7 +178,7 @@ class MovieApiService
     {
         $token = config('services.tmdb.token');
 
-        if (!is_string($token) || trim($token) === '') {
+        if (! is_string($token) || trim($token) === '') {
             throw new RuntimeException('TMDB API token is not configured.');
         }
 
@@ -117,13 +190,13 @@ class MovieApiService
         $response = Http::withToken($token)
             ->acceptJson()
             ->timeout(10)
-            ->get($baseUrl . '/' . ltrim($path, '/'), $parameters);
+            ->get($baseUrl.'/'.ltrim($path, '/'), $parameters);
 
         $response->throw();
 
         $data = $response->json();
 
-        if (!is_array($data)) {
+        if (! is_array($data)) {
             throw new RuntimeException('TMDB returned an invalid response.');
         }
 

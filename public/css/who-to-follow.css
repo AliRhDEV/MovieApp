@@ -1,0 +1,7 @@
+/* S3-24: «Who to follow» card and page. Kept in its own file so it never conflicts with other app.css changes. */
+.who-to-follow { margin-bottom: 20px; }
+.who-to-follow-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+.who-to-follow-head h2 { font-size: 17px; margin: 0; }
+.suggestion-row { align-items: center; }
+.suggestion-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.suggestion-row form { margin: 0; }
