@@ -2,15 +2,20 @@
 
 namespace App\Services;
 
+use App\Events\MemberInvitedToMovieNight;
+use App\Events\MovieNightResponseChanged;
 use App\Models\MovieNight;
+use App\Models\MovieNightParticipant;
 use App\Models\User;
 use App\Support\MovieNightStatus;
 use App\Support\ParticipantResponse;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
-/** Create, edit, cancel and list movie nights (S3-02). Invitations and votes come in S3-07 and S3-08. */
+/** Movie night creation, lists and invitations. */
 class MovieNightService
 {
     public const TABS = ['hosting', 'invited', 'past'];
@@ -53,6 +58,89 @@ class MovieNightService
         ])->save();
 
         return $night;
+    }
+
+    /** Followers and following in one subquery, without loading each relation into memory. */
+    public function eligibleMembersQuery(User $host): Builder
+    {
+        $ids = DB::table('user_follows')->select('following_id as id')
+            ->where('follower_id', $host->id)
+            ->union(
+                DB::table('user_follows')->select('follower_id as id')
+                    ->where('following_id', $host->id)
+            );
+
+        return User::query()
+            ->whereIn('users.id', $ids)
+            ->where('users.id', '<>', $host->id)
+            ->where('users.is_blocked', false);
+    }
+
+    public function eligibleInvitees(MovieNight $night, User $host, string $search = ''): Collection
+    {
+        return $this->eligibleMembersQuery($host)
+            ->whereNotIn('users.id', MovieNightParticipant::query()
+                ->select('user_id')->where('movie_night_id', $night->id))
+            ->when($search !== '', fn (Builder $query) => $query->where('users.name', 'like', '%'.$search.'%'))
+            ->orderBy('users.name')->orderBy('users.id')
+            ->limit(50)->get(['users.id', 'users.name', 'users.avatar_path']);
+    }
+
+    public function invite(MovieNight $night, User $host, array $ids): int
+    {
+        $created = DB::transaction(function () use ($night, $host, $ids) {
+            $this->assertOpen($night->fresh());
+            $participants = [];
+
+            foreach ($ids as $id) {
+                $participant = $night->participants()->firstOrCreate(
+                    ['user_id' => $id],
+                    ['response' => ParticipantResponse::PENDING, 'invited_by' => $host->id]
+                );
+
+                if ($participant->wasRecentlyCreated) {
+                    $participants[] = $participant;
+                }
+            }
+
+            return $participants;
+        });
+
+        foreach ($created as $participant) {
+            MemberInvitedToMovieNight::dispatch($participant);
+        }
+
+        return count($created);
+    }
+
+    public function respond(MovieNight $night, User $user, string $response): void
+    {
+        $participant = DB::transaction(function () use ($night, $user, $response) {
+            $this->assertOpen($night->fresh());
+            $participant = $night->participants()->where('user_id', $user->id)->firstOrFail();
+            $participant->update(['response' => $response, 'responded_at' => now()]);
+
+            return $participant;
+        });
+
+        MovieNightResponseChanged::dispatch($participant);
+    }
+
+    public function removeInvitee(MovieNight $night, MovieNightParticipant $participant): void
+    {
+        DB::transaction(function () use ($night, $participant) {
+            $this->assertOpen($night->fresh());
+            $participant->delete();
+        });
+    }
+
+    private function assertOpen(MovieNight $night): void
+    {
+        if (! in_array($night->status, MovieNightStatus::EDITABLE, true) || $night->hasStarted()) {
+            throw ValidationException::withMessages([
+                'night' => 'This movie night has started or is no longer open for invitations and replies.',
+            ]);
+        }
     }
 
     /** One page of a tab on /movie-nights, with host, selected movie and participant count eager-loaded (NFR-3). */

@@ -43,13 +43,19 @@ class MovieNightController extends Controller
             ->with('status', 'Movie night created.');
     }
 
-    public function show(MovieNight $night): View
+    public function show(Request $request, MovieNight $night): View
     {
         Gate::authorize('view', $night);
 
+        $search = $request->validate(['invite_q' => ['nullable', 'string', 'max:50']])['invite_q'] ?? '';
+
         $night->load(['host:id,name,avatar_path', 'selectedMovie:id,title,tmdb_id', 'participants.user:id,name,avatar_path']);
 
-        return view('movie-nights.show', compact('night'));
+        $invitees = Gate::allows('invite', $night) && in_array($night->status, \App\Support\MovieNightStatus::EDITABLE, true) && ! $night->hasStarted()
+            ? $this->nights->eligibleInvitees($night, $request->user(), $search)
+            : collect();
+
+        return view('movie-nights.show', compact('night', 'invitees', 'search'));
     }
 
     public function edit(MovieNight $night): View

@@ -1,0 +1,35 @@
+<section class="panel" aria-labelledby="invite-members">
+    <h2 id="invite-members">Invite members</h2>
+    <form method="GET" action="{{ route('movie-nights.show', $night) }}">
+        <label for="invite-q">Search people you follow or who follow you</label>
+        <div class="actions">
+            <input id="invite-q" type="search" name="invite_q" maxlength="50" value="{{ $search }}">
+            <button class="btn btn-secondary" type="submit">Search</button>
+        </div>
+    </form>
+    @error('invite_q') <div class="field-error">{{ $message }}</div> @enderror
+    <form method="POST" action="{{ route('movie-nights.invitations.store', $night) }}">
+        @csrf
+        @error('user_ids') <div class="field-error" role="alert">{{ $message }}</div> @enderror
+        @if($invitees->isEmpty())
+            <p class="meta">No eligible members found.</p>
+        @else
+            <ul class="participant-list">
+                @foreach($invitees as $member)
+                    <li>
+                        <label class="checkbox">
+                            <input type="checkbox" name="user_ids[]" value="{{ $member->id }}" @checked(in_array($member->id, old('user_ids', [])))>
+                            @if($member->avatar_path)
+                                <img class="avatar avatar-sm" src="{{ asset('storage/'.$member->avatar_path) }}" alt="">
+                            @else
+                                <span class="avatar avatar-sm" aria-hidden="true">{{ mb_strtoupper(mb_substr($member->name, 0, 1)) }}</span>
+                            @endif
+                            {{ $member->name }}
+                        </label>
+                    </li>
+                @endforeach
+            </ul>
+            <button class="btn btn-primary" type="submit">Invite selected</button>
+        @endif
+    </form>
+</section>
