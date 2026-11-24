@@ -1,0 +1,15 @@
+@php $myResponse = $night->participants->firstWhere('user_id', auth()->id())?->response; @endphp
+<section class="panel" aria-labelledby="your-answer">
+    <h2 id="your-answer">Your answer</h2>
+    <div class="actions" role="group" aria-label="Respond to invitation">
+        @foreach(['accepted' => 'Going', 'maybe' => 'Maybe', 'declined' => "Can't go"] as $value => $label)
+            <form method="POST" action="{{ route('movie-nights.respond', $night) }}">
+                @csrf
+                <input type="hidden" name="response" value="{{ $value }}">
+                <button class="btn {{ $myResponse === $value ? 'btn-primary' : 'btn-secondary' }}" type="submit"
+                    aria-pressed="{{ $myResponse === $value ? 'true' : 'false' }}">{{ $label }}</button>
+            </form>
+        @endforeach
+    </div>
+    @error('response') <div class="field-error" role="alert">{{ $message }}</div> @enderror
+</section>

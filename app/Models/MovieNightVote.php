@@ -10,7 +10,7 @@ class MovieNightVote extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['movie_night_candidate_id'];
+    protected $fillable = ['movie_night_participant_id', 'movie_night_candidate_id'];
 
     public function participant(): BelongsTo
     {

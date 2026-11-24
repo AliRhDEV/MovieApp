@@ -49,6 +49,34 @@ class MovieNightPolicy
         return Response::allow();
     }
 
+    /** Ownership is a 403; a closed night is handled as a form error by the service. */
+    public function invite(User $user, MovieNight $night): bool
+    {
+        return $this->isHost($user, $night);
+    }
+
+    public function respond(User $user, MovieNight $night): bool
+    {
+        return ! $this->isHost($user, $night)
+            && $night->participants()->where('user_id', $user->id)->exists();
+    }
+
+    public function propose(User $user, MovieNight $night): bool
+    {
+        return $night->participants()->where('user_id', $user->id)
+            ->whereIn('response', ['accepted', 'maybe'])->exists();
+    }
+
+    public function vote(User $user, MovieNight $night): bool
+    {
+        return $this->propose($user, $night);
+    }
+
+    public function manageVoting(User $user, MovieNight $night): bool
+    {
+        return $this->isHost($user, $night);
+    }
+
     private function isHost(User $user, MovieNight $night): bool
     {
         return (int) $night->host_user_id === $user->id;

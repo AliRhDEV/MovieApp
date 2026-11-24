@@ -1888,3 +1888,24 @@ tr:first-child .rank-num { background: var(--accent); color: var(--accent-ink); 
 .participant-list { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 10px; }
 .participant-list li { display: flex; align-items: center; gap: 10px; }
 .night-card .meta svg { width: 14px; height: 14px; vertical-align: -2px; }
+
+/* S3-21: my year in movies */
+.stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin: 20px 0; }
+.stat-tile { display: flex; flex-direction: column; gap: 2px; }
+.stat-value { font-family: 'Outfit', sans-serif; font-size: 34px; font-weight: 700; color: var(--accent); line-height: 1.1; }
+.stat-label { font-weight: 600; }
+.stat-note { font-size: 12.5px; color: var(--text-muted); }
+.chart-card { margin: 0 0 20px; }
+.chart-card h2, .stats-columns h2, .people-card h2 { font-size: 17px; margin: 0 0 12px; }
+.bar-chart { width: 100%; max-height: 220px; }
+.chart-bar { fill: var(--accent); }
+.chart-value { fill: var(--text); font-size: 10px; }
+.chart-label { fill: var(--text-muted); font-size: 10px; }
+.stats-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 20px; }
+.stats-columns .chart-card { margin: 0; }
+.ranked-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ranked-bars li { display: grid; grid-template-columns: 120px 1fr 32px; align-items: center; gap: 10px; }
+.ranked-track { height: 10px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
+.ranked-fill { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.ranked-value { text-align: right; color: var(--text-muted); font-size: 13px; }
+.people-card { margin-bottom: 20px; }

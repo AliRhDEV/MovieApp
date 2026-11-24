@@ -29,11 +29,19 @@
     @if(session('status'))
         <div class="alert alert-success" role="status">{{ session('status') }}</div>
     @endif
+    @error('night') <div class="alert alert-error" role="alert">{{ $message }}</div> @enderror
 
     @if($night->isCancelled())
         <div class="alert alert-error" role="status">
             This movie night was cancelled{{ $night->cancelled_at ? ' on '.$night->cancelled_at->timezone(config('app.timezone'))->format('j M Y') : '' }}.
         </div>
+    @endif
+
+    @if($night->status === \App\Support\MovieNightStatus::CONFIRMED && $night->selectedMovie)
+        <section class="panel" aria-label="We are watching">
+            <h2>We are watching</h2>
+            <a href="{{ route('movies.show', $night->selectedMovie->tmdb_id) }}">{{ $night->selectedMovie->title }}</a>
+        </section>
     @endif
 
     <section class="panel">
@@ -70,24 +78,22 @@
         @endif
     </section>
 
+    @include('movie-nights.partials.candidates')
+
     <div class="section-title"><h2 id="participants">Participants ({{ $night->participants->count() }})</h2></div>
-    <ul class="participant-list">
-        @foreach($night->participants->sortBy(fn ($participant) => $participant->user_id === $night->host_user_id ? 0 : 1) as $participant)
-            <li>
-                @if($participant->user?->avatar_path)
-                    <img class="avatar avatar-sm" src="{{ asset('storage/'.$participant->user->avatar_path) }}" alt="">
-                @else
-                    <span class="avatar avatar-sm" aria-hidden="true">{{ mb_strtoupper(mb_substr($participant->user?->name ?? '?', 0, 1)) }}</span>
-                @endif
-                <span>{{ $participant->user?->name ?? 'Former member' }}</span>
-                @if($participant->user_id === $night->host_user_id)
-                    <span class="badge badge-accent">Host</span>
-                @else
-                    <span class="badge badge-private">{{ ucfirst($participant->response) }}</span>
-                @endif
-            </li>
-        @endforeach
-    </ul>
+    @include('movie-nights.partials.participants')
+
+    @can('respond', $night)
+        @if(in_array($night->status, \App\Support\MovieNightStatus::EDITABLE, true) && ! $night->hasStarted())
+            @include('movie-nights.partials.respond')
+        @endif
+    @endcan
+
+    @can('invite', $night)
+        @if(in_array($night->status, \App\Support\MovieNightStatus::EDITABLE, true) && ! $night->hasStarted())
+            @include('movie-nights.partials.invite-form')
+        @endif
+    @endcan
 
     @can('cancel', $night)
         {{-- A <details> confirmation like «Delete movie» (S2-29), never a JS confirm(). --}}
