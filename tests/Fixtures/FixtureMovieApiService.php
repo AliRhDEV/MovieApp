@@ -39,8 +39,7 @@ class FixtureMovieApiService extends MovieApiService
             default => ['popularity', -1],
         };
 
-        usort($movies, fn (array $a, array $b): int =>
-            $direction * ($a[$field] <=> $b[$field]));
+        usort($movies, fn (array $a, array $b): int => $direction * ($a[$field] <=> $b[$field]));
 
         return $this->paginate($movies, (int) ($filters['page'] ?? 1));
     }
