@@ -10,6 +10,7 @@ use App\Http\Controllers\DiscussionRoomController;
 use App\Http\Controllers\FavoritePersonController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\FollowController;
+use App\Http\Controllers\FollowSuggestionController;
 use App\Http\Controllers\GitHubAuthController; // ADDED
 use App\Http\Controllers\GoogleAuthController; // ADDED
 use App\Http\Controllers\LeaderboardController;
@@ -382,4 +383,8 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('user')
         ->middleware('throttle:30,1')
         ->name('users.unfollow');
+
+    // «Who to follow» suggestions (S3-24). Following uses users.follow above.
+    Route::get('/people-to-follow', FollowSuggestionController::class)
+        ->name('users.suggestions');
 });
