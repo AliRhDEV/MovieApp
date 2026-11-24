@@ -80,8 +80,14 @@
             <p>This member keeps their activity private.</p>
         </div>
     @else
+        @include('users.partials.badges', ['badges' => $badges, 'profileUser' => $profileUser])
+
         @if($tasteMatch !== null)
             @include('users.partials.taste-match', ['match' => $tasteMatch])
+        @endif
+
+        @if($heatmap !== null)
+            @include('users.partials.heatmap', ['heatmap' => $heatmap])
         @endif
 
         <div class="section-title"><h2>Recent reviews</h2></div>

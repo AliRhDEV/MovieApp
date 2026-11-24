@@ -42,6 +42,8 @@
                         <span class="activity-icon blue">@include('partials.icon', ['name' => 'user'])</span>
                     @elseif($kind === 'review_liked')
                         <span class="activity-icon red">@include('partials.icon', ['name' => 'heart'])</span>
+                    @elseif($kind === 'badge_earned')
+                        <span class="activity-icon">@include('partials.icon', ['name' => 'star'])</span>
                     @else
                         <span class="activity-icon">@include('partials.icon', ['name' => 'bell'])</span>
                     @endif

@@ -65,6 +65,12 @@ class User extends Authenticatable
         return $this->hasMany(ReviewLike::class);
     }
 
+    public function badges(): BelongsToMany
+    {
+        return $this->belongsToMany(Badge::class, 'user_badges')
+            ->using(UserBadge::class)->withPivot('awarded_at')->withTimestamps();
+    }
+
     public function moderatedReviews(): HasMany
     {
         return $this->hasMany(Review::class, 'moderated_by');

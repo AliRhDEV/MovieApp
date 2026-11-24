@@ -11,6 +11,7 @@ use App\Http\Controllers\FavoritePersonController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\FollowSuggestionController;
+use App\Http\Controllers\ForYouController;
 use App\Http\Controllers\GitHubAuthController; // ADDED
 use App\Http\Controllers\GoogleAuthController; // ADDED
 use App\Http\Controllers\LeaderboardController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\MovieNightInvitationController;
 use App\Http\Controllers\MovieNightVotingController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\UserBadgesController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\PreferencesController;
 use App\Http\Controllers\ReviewController;
@@ -36,6 +38,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+// Installable app (S3-23): public page the service worker shows when the network is down.
+Route::view('/offline', 'offline')->name('offline');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])
@@ -90,6 +95,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/movies/upcoming', [MovieController::class, 'upcoming'])
         ->name('movies.upcoming');
+
+    // Personal recommendations (S3-17): genres, people and loved reviews.
+    Route::get('/for-you', [ForYouController::class, 'index'])
+        ->name('for-you.index');
 
     Route::get('/movies/{id}', [MovieController::class, 'show'])
         ->whereNumber('id')
@@ -316,6 +325,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/users/{user}', [UserProfileController::class, 'show']) // ADDED
         ->whereNumber('user')
         ->name('users.show');
+
+    Route::get('/users/{user}/badges', [UserBadgesController::class, 'show'])
+        ->whereNumber('user')
+        ->name('users.badges');
 
     Route::get('/users/{user}/followers', [UserConnectionsController::class, 'followers'])
         ->whereNumber('user')
