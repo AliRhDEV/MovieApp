@@ -39,6 +39,8 @@ class PersonController extends Controller
             'person' => $person,
             'born' => $this->bornText($person),
             'knownFor' => $this->knownFor($person),
+            // One column read via the pivot, scoped to the signed-in user (S3-16).
+            'isFavorite' => auth()->user()->favoritePeople()->where('tmdb_id', $id)->exists(),
             'error' => null,
         ]);
     }

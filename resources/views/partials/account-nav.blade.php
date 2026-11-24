@@ -75,9 +75,24 @@
                         @include('partials.icon', ['name' => 'user'])
                         My profile
                     </a>
+                    <a class="menu-item" href="{{ route('preferences.edit') }}"
+                       @if(request()->routeIs('preferences.*')) aria-current="page" @endif>
+                        @include('partials.icon', ['name' => 'star'])
+                        Preferences
+                    </a>
                     <a class="menu-item" href="{{ route('history.index') }}">
                         @include('partials.icon', ['name' => 'history'])
                         History
+                    </a>
+                                        <a class="menu-item" href="{{ route('stats.year') }}"
+                       @if(request()->routeIs('stats.year')) aria-current="page" @endif>
+                        @include('partials.icon', ['name' => 'activity'])
+                        My year in movies
+                    </a>
+                    <a class="menu-item" href="{{ route('movie-nights.index') }}"
+                       @if(request()->routeIs('movie-nights.*')) aria-current="page" @endif>
+                        @include('partials.icon', ['name' => 'calendar'])
+                        Movie nights
                     </a>
                     <a class="menu-item" href="{{ route('discussions.index') }}"
                        @if(request()->routeIs('discussions.*')) aria-current="page" @endif>

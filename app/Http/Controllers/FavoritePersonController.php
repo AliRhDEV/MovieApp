@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Exceptions\TmdbPersonNotFoundException;
+use App\Services\LocalPersonService;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use RuntimeException;
+
+/** Favourite actors and directors from their person page (S3-16). */
+class FavoritePersonController extends Controller
+{
+    /** Maximum favourite people a member may keep (FR-3, AC-5). */
+    private const MAX_FAVORITE_PEOPLE = 20;
+
+    public function store(Request $request, int $tmdbId, LocalPersonService $localPeople): RedirectResponse
+    {
+        $user = $request->user();
+
+        try {
+            // Saves the person locally the first time; reuses the saved row afterwards (BR-3).
+            $person = $localPeople->findOrCreate($tmdbId);
+        } catch (TmdbPersonNotFoundException) {
+            abort(404, 'This person could not be found.');
+        } catch (ConnectionException|RequestException|RuntimeException $e) {
+            report($e);
+
+            return back()->with('favorite_error', 'This person could not be added right now. Please try again later.');
+        }
+
+        // Written through the user relation, never from a request-supplied user id (BR-2).
+        if ($user->favoritePeople()->where('people.id', $person->id)->exists()) {
+            return back()->with('favorite_status', "{$person->name} is already in your favourites.");
+        }
+
+        if ($user->favoritePeople()->count() >= self::MAX_FAVORITE_PEOPLE) {
+            return back()->with('favorite_error', 'You can only have 20 favourite people. Remove one before adding another.');
+        }
+
+        $user->favoritePeople()->syncWithoutDetaching([$person->id]);
+
+        return back()->with('favorite_status', "{$person->name} added to your favourites.");
+    }
+
+    public function destroy(Request $request, int $tmdbId): RedirectResponse
+    {
+        $user = $request->user();
+
+        $person = $user->favoritePeople()->where('tmdb_id', $tmdbId)->first();
+
+        if (! $person) {
+            return back()->with('favorite_status', 'This person was not in your favourites.');
+        }
+
+        $user->favoritePeople()->detach($person->id);
+
+        return back()->with('favorite_status', "{$person->name} removed from your favourites.");
+    }
+}

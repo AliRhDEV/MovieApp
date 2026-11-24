@@ -12,6 +12,12 @@
         </div>
     </header>
 
+    @if(session('status'))
+        <div class="alert alert-success" role="status">{{ session('status') }}</div>
+    @endif
+
+    @include('feed.partials.who-to-follow')
+
     @if($activities->isEmpty())
         <div class="empty-state">
             <span class="empty-icon">@include('partials.icon', ['name' => 'users'])</span>
