@@ -6,6 +6,7 @@ use App\Exceptions\TmdbMovieNotFoundException;
 use App\Http\Requests\StoreWatchlistItemRequest;
 use App\Models\Movie;
 use App\Services\LocalMovieService;
+use App\Services\RecommendationService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -65,6 +66,9 @@ class WatchlistController extends Controller
 
             $watchlistItem->delete();
         });
+
+        // Watched movies are excluded from "For you" (S3-17, FR-4, FR-7).
+        RecommendationService::forgetFor($user);
 
         return redirect()
             ->route('watchlist.index')
