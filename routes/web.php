@@ -37,6 +37,9 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+// Installable app (S3-23): public page the service worker shows when the network is down.
+Route::view('/offline', 'offline')->name('offline');
+
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])
         ->name('register');
