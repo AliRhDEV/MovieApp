@@ -24,6 +24,10 @@ class ForYouController extends Controller
         $totalResults = count($allMovies);
         $totalPages = max(1, (int) ceil($totalResults / self::PER_PAGE));
 
+        // A requested page beyond what exists (e.g. ?page=2 with only 15 results) falls
+        // back to the last real page, rather than rendering an empty "no suggestions" page.
+        $page = min($page, $totalPages);
+
         $pageMovies = array_slice($allMovies, ($page - 1) * self::PER_PAGE, self::PER_PAGE);
 
         // Which of these cards are already in the watchlist: one query for the page (S3-01).

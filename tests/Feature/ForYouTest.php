@@ -224,4 +224,137 @@ class ForYouTest extends TestCase
             ->get(route('for-you.index', ['page' => 3]))
             ->assertSessionHasErrors('page');
     }
+
+    /** Ahmad's PR #69 review: a TMDB outage must not be cached for 30 minutes. */
+    public function test_a_tmdb_outage_is_not_cached_so_it_recovers_on_the_next_request(): void
+    {
+        $user = User::factory()->create();
+        $scifi = Genre::firstOrCreate(['tmdb_id' => 878], ['name' => 'Science Fiction']);
+        $user->favoriteGenres()->attach($scifi);
+
+        // One endpoint, two calls: down the first time, back up the second (a single Http::fake()
+        // registration, since a later Http::fake() call can't override an earlier wildcard stub).
+        Http::fake([
+            'api.themoviedb.org/3/discover/movie*with_genres=878*' => Http::sequence()
+                ->push(['message' => 'down'], 500)
+                ->push(['results' => [
+                    $this->movie(['id' => 1, 'title' => 'Back Online', 'genre_ids' => [878], 'vote_average' => 7.0, 'popularity' => 50]),
+                ]]),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('for-you.index'))
+            ->assertOk()
+            ->assertSee('Suggestions are temporarily unavailable.');
+
+        // If the outage had been cached for 30 minutes, this would still show the "unavailable" message.
+        $this->actingAs($user)
+            ->get(route('for-you.index'))
+            ->assertOk()
+            ->assertSee('Back Online');
+    }
+
+    /** Ahmad's PR #69 review: deleting a review must refresh suggestions, not just posting one. */
+    public function test_deleting_a_review_clears_the_cached_suggestions(): void
+    {
+        $user = User::factory()->create();
+        $inception = Movie::factory()->create(['tmdb_id' => 27205, 'title' => 'Inception']);
+        $review = $user->reviews()->create(['movie_id' => $inception->id, 'rating' => 5, 'body' => 'A masterpiece.']);
+
+        Http::fake([
+            'api.themoviedb.org/3/movie/27205/recommendations*' => Http::response(['results' => [
+                $this->movie(['id' => 157336, 'title' => 'Interstellar', 'genre_ids' => [878], 'vote_average' => 8.6, 'popularity' => 70]),
+            ]]),
+            'api.themoviedb.org/3/discover/movie*' => Http::response(['results' => [
+                $this->movie(['id' => 1, 'title' => 'Popular One', 'genre_ids' => [878], 'vote_average' => 7.0, 'popularity' => 50]),
+            ]]),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('for-you.index'))
+            ->assertOk()
+            ->assertSee('Interstellar');
+        Http::assertSentCount(1);
+
+        // Still well within the 30-minute cache window, but the loved review behind this is gone.
+        $review->delete();
+
+        $this->actingAs($user)
+            ->get(route('for-you.index'))
+            ->assertOk()
+            ->assertSee('Popular One');
+        Http::assertSentCount(2);
+    }
+
+    /** Ahmad's PR #69 review: ?page=2 with fewer than 21 results should show page 1, not "No suggestions yet". */
+    public function test_requesting_a_page_past_the_last_one_falls_back_to_the_last_page(): void
+    {
+        $user = User::factory()->create();
+        $scifi = Genre::firstOrCreate(['tmdb_id' => 878], ['name' => 'Science Fiction']);
+        $user->favoriteGenres()->attach($scifi);
+
+        $results = collect(range(1, 15))->map(fn (int $i) => $this->movie([
+            'id' => 200000 + $i,
+            'title' => "Movie {$i}",
+            'genre_ids' => [878],
+            'vote_average' => 6.0,
+            'popularity' => $i,
+        ]))->all();
+
+        Http::fake([
+            'api.themoviedb.org/3/discover/movie*with_genres=878*' => Http::response(['results' => $results]),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('for-you.index', ['page' => 2]))
+            ->assertOk()
+            ->assertSee('Movie 1')
+            ->assertDontSee('No suggestions yet');
+    }
+
+    /** Ahmad's PR #69 review: the "With ..." label should only name the (up to 5) people actually searched. */
+    public function test_the_people_label_only_names_the_five_people_actually_searched(): void
+    {
+        $user = User::factory()->create();
+
+        foreach (['Nolan', 'Spielberg', 'Scorsese', 'Tarantino', 'Villeneuve', 'Fincher'] as $i => $name) {
+            $person = Person::factory()->create(['tmdb_id' => 900 + $i, 'name' => $name]);
+            $user->favoritePeople()->attach($person);
+        }
+
+        Http::fake([
+            'api.themoviedb.org/3/discover/movie*with_people=*' => Http::response(['results' => [
+                $this->movie(['id' => 1, 'title' => 'Ensemble Picture', 'genre_ids' => [878], 'vote_average' => 7.0, 'popularity' => 50]),
+            ]]),
+        ]);
+
+        $html = $this->actingAs($user)
+            ->get(route('for-you.index'))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('With Nolan, Spielberg, Scorsese, Tarantino, Villeneuve', $html);
+        $this->assertStringNotContainsString('Fincher', $html);
+    }
+
+    /** Ahmad's PR #69 review: the no-preferences fallback should hide already-watched movies too. */
+    public function test_the_no_preferences_fallback_hides_an_already_watched_movie(): void
+    {
+        $user = User::factory()->create();
+        $watched = Movie::factory()->create(['tmdb_id' => 42, 'title' => 'Already Watched']);
+        $user->watchHistory()->create(['movie_id' => $watched->id, 'watched_at' => now()]);
+
+        Http::fake([
+            'api.themoviedb.org/3/discover/movie*' => Http::response(['results' => [
+                $this->movie(['id' => 42, 'title' => 'Already Watched', 'genre_ids' => [878], 'vote_average' => 8.0, 'popularity' => 90]),
+                $this->movie(['id' => 1, 'title' => 'Popular One', 'genre_ids' => [878], 'vote_average' => 7.0, 'popularity' => 80]),
+            ]]),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('for-you.index'))
+            ->assertOk()
+            ->assertSee('Popular One')
+            ->assertDontSee('Already Watched');
+    }
 }

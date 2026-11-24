@@ -49,7 +49,20 @@ class RecommendationService
      */
     public function forUser(User $user): array
     {
-        return Cache::remember(self::cacheKey($user), self::CACHE_TTL_SECONDS, fn () => $this->build($user));
+        $cached = Cache::get(self::cacheKey($user));
+
+        if ($cached !== null) {
+            return $cached;
+        }
+
+        $result = $this->build($user);
+
+        // Don't cache an outage: a brief TMDB blip shouldn't show "unavailable" for 30 minutes.
+        if (! $result['unavailable']) {
+            Cache::put(self::cacheKey($user), $result, self::CACHE_TTL_SECONDS);
+        }
+
+        return $result;
     }
 
     private function build(User $user): array
@@ -67,7 +80,7 @@ class RecommendationService
         $hasData = $favoriteGenreIds !== [] || $favoritePeople->isNotEmpty() || $lovedReviews->isNotEmpty();
 
         if (! $hasData) {
-            return $this->fallback();
+            return $this->fallback($user);
         }
 
         $requests = $this->buildRequests($favoriteGenreIds, $favoritePeople, $lovedReviews);
@@ -212,7 +225,7 @@ class RecommendationService
         $candidates = [];
         $sources = [];
 
-        $peopleLabel = 'With '.$favoritePeople->pluck('name')->implode(', ');
+        $peopleLabel = 'With '.$favoritePeople->take(self::MAX_PEOPLE)->pluck('name')->implode(', ');
         $lovedTitlesByTmdbId = $lovedReviews->filter(fn ($review) => $review->movie)
             ->keyBy(fn ($review) => $review->movie->tmdb_id)
             ->map(fn ($review) => $review->movie->title);
@@ -260,7 +273,7 @@ class RecommendationService
     }
 
     /** No preferences and no loved review yet: popular movies with a hint to set preferences (FR-6, US-3). */
-    private function fallback(): array
+    private function fallback(User $user): array
     {
         try {
             $data = $this->movieApi->discoverMovies(['sort' => 'popularity.desc']);
@@ -270,7 +283,12 @@ class RecommendationService
             return ['movies' => [], 'unavailable' => true, 'hint' => null];
         }
 
-        $movies = array_slice($data['results'] ?? [], 0, self::MAX_RESULTS);
+        $excludedTmdbIds = $this->excludedTmdbIds($user);
+
+        $movies = collect($data['results'] ?? [])
+            ->reject(fn (array $movie) => in_array((int) ($movie['id'] ?? 0), $excludedTmdbIds, true))
+            ->take(self::MAX_RESULTS)
+            ->all();
 
         foreach ($movies as &$movie) {
             $movie['reason'] = 'Popular right now';
