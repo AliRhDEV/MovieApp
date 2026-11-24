@@ -1,0 +1,3537 @@
+{
+    "info": {
+        "_postman_id": "9ec1636f-4ae9-4a0d-a43f-cbcb75c9e3e7",
+        "name": "MovieApplication — Sprint 3 Movie Nights and Sentiment (S3-05)",
+        "description": "Cross-test for Hussein's Sprint 3 work: S3-07 (invitations), S3-08 (candidates and voting) and S3-09 (sentiment filter), by Ali (S3-05).\n\nHOW TO RUN: `php artisan migrate:fresh --seed`, then `php artisan db:seed --class=DemoSeeder`, start `php artisan serve`, and run the whole collection IN ORDER with the Collection Runner (or `newman run`). Requests share one session cookie; the collection script reads the CSRF token from every HTML page into {{csrf}}. Redirects are not followed so each 302/403/404 can be checked. No hard-coded ids: the night id is read from the Location header and member, participant and candidate ids from the night page. Folder 9 needs TMDB_READ_ACCESS_TOKEN in .env.\n\nGuest (logged-out) POSTs stay under 6 per minute. Never export real tokens or passwords other than the seeded demo password.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "event": [
+        {
+            "listen": "prerequest",
+            "script": {
+                "type": "text/javascript",
+                "exec": [
+                    "// A start date two weeks ahead in the datetime-local format the form expects.",
+                    "if (!pm.collectionVariables.get('startsAt')) {",
+                    "  const d = new Date(Date.now() + 14 * 24 * 3600 * 1000);",
+                    "  const pad = n => String(n).padStart(2, '0');",
+                    "  pm.collectionVariables.set('startsAt', `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T20:00`);",
+                    "}"
+                ]
+            }
+        },
+        {
+            "listen": "test",
+            "script": {
+                "type": "text/javascript",
+                "exec": [
+                    "// Runs after every request: keep the latest CSRF token (same pattern as the S2-32 collection).",
+                    "const html = pm.response.text();",
+                    "const token = html.match(/name=\"_token\" value=\"([^\"]+)\"/);",
+                    "if (token) { pm.collectionVariables.set('csrf', token[1]); }"
+                ]
+            }
+        }
+    ],
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://127.0.0.1:8000"
+        },
+        {
+            "key": "hostEmail",
+            "value": "demo-user-01@example.test"
+        },
+        {
+            "key": "guest02Email",
+            "value": "demo-user-02@example.test"
+        },
+        {
+            "key": "strangerEmail",
+            "value": "demo-user-05@example.test"
+        },
+        {
+            "key": "password",
+            "value": "password"
+        },
+        {
+            "key": "csrf",
+            "value": ""
+        },
+        {
+            "key": "startsAt",
+            "value": ""
+        },
+        {
+            "key": "nightId",
+            "value": ""
+        },
+        {
+            "key": "guest02Id",
+            "value": ""
+        },
+        {
+            "key": "guest08Id",
+            "value": ""
+        },
+        {
+            "key": "participant08Id",
+            "value": ""
+        },
+        {
+            "key": "inceptionCandidateId",
+            "value": ""
+        },
+        {
+            "key": "interstellarCandidateId",
+            "value": ""
+        }
+    ],
+    "item": [
+        {
+            "name": "1. Setup: host signs in and creates a movie night (S3-02)",
+            "item": [
+                {
+                    "name": "Login page (reads CSRF token)",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Log in as host (demo-user-01)",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "email",
+                                    "value": "{{hostEmail}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "password",
+                                    "value": "{{password}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));",
+                                    "pm.test(\"Redirects to /movies$\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(/\\/movies$/));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Movie nights page",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Create a movie night in two weeks",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "title",
+                                    "value": "Postman cross-test night",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "starts_at",
+                                    "value": "{{startsAt}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "location",
+                                    "value": "Hamra",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));",
+                                    "pm.test(\"Redirects to /movie-nights/\\d+$\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(/\\/movie-nights\\/\\d+$/));",
+                                    "const m_nightId = (pm.response.headers.get(\"Location\") || \"\").match(/\\/movie-nights\\/(\\d+)$/);",
+                                    "pm.test(\"Captures nightId\", () => pm.expect(m_nightId, \"nightId not found\").to.not.equal(null));",
+                                    "if (m_nightId) { pm.collectionVariables.set(\"nightId\", m_nightId[1]); }"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Night page lists eligible members (02, 03, 08) and not 05",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Shows Invite members\", () => pm.expect(pm.response.text()).to.include(\"Invite members\"));",
+                                    "pm.test(\"Shows Demo User 02\", () => pm.expect(pm.response.text()).to.include(\"Demo User 02\"));",
+                                    "pm.test(\"Shows Demo User 08\", () => pm.expect(pm.response.text()).to.include(\"Demo User 08\"));",
+                                    "pm.test(\"Does not show Demo User 05\", () => pm.expect(pm.response.text()).to.not.include(\"Demo User 05\"));",
+                                    "const m_guest02Id = (pm.response.text()).match(/value=\"(\\d+)\"[^>]*>\\s*(?:<img[^>]*>|<span[^>]*>[^<]*<\\/span>)\\s*Demo User 02\\b/);",
+                                    "pm.test(\"Captures guest02Id\", () => pm.expect(m_guest02Id, \"guest02Id not found\").to.not.equal(null));",
+                                    "if (m_guest02Id) { pm.collectionVariables.set(\"guest02Id\", m_guest02Id[1]); }",
+                                    "const m_guest08Id = (pm.response.text()).match(/value=\"(\\d+)\"[^>]*>\\s*(?:<img[^>]*>|<span[^>]*>[^<]*<\\/span>)\\s*Demo User 08\\b/);",
+                                    "pm.test(\"Captures guest08Id\", () => pm.expect(m_guest08Id, \"guest08Id not found\").to.not.equal(null));",
+                                    "if (m_guest08Id) { pm.collectionVariables.set(\"guest08Id\", m_guest08Id[1]); }"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "2. Invitations (S3-07)",
+            "item": [
+                {
+                    "name": "Unknown member id is refused",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/invitations",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "invitations"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "user_ids[]",
+                                    "value": "999999",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));",
+                                    "pm.test(\"Redirects to /movie-nights/\\d+$\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(/\\/movie-nights\\/\\d+$/));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Eligibility error is shown",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Shows You can only invite people you follow or who follow you.\", () => pm.expect(pm.response.text()).to.include(\"You can only invite people you follow or who follow you.\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Invite 02 and 08",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/invitations",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "invitations"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "user_ids[]",
+                                    "value": "{{guest02Id}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "user_ids[]",
+                                    "value": "{{guest08Id}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "«2 members invited.» and both are waiting for an answer",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Shows 2 members invited.\", () => pm.expect(pm.response.text()).to.include(\"2 members invited.\"));",
+                                    "pm.test(\"Shows Invited, no answer (2)\", () => pm.expect(pm.response.text()).to.include(\"Invited, no answer (2)\"));",
+                                    "const m_participant08Id = (pm.response.text()).match(/>Demo User 08<\\/a>[\\s\\S]*?\\/invitations\\/(\\d+)\"/);",
+                                    "pm.test(\"Captures participant08Id\", () => pm.expect(m_participant08Id, \"participant08Id not found\").to.not.equal(null));",
+                                    "if (m_participant08Id) { pm.collectionVariables.set(\"participant08Id\", m_participant08Id[1]); }"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Inviting 02 again is skipped silently",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/invitations",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "invitations"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "user_ids[]",
+                                    "value": "{{guest02Id}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Still two invitees",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Shows Invited, no answer (2)\", () => pm.expect(pm.response.text()).to.include(\"Invited, no answer (2)\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Host cannot answer their own night (403)",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/respond",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "respond"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "response",
+                                    "value": "declined",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Removing a participant of an unknown id gives 404",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/invitations/999999",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "invitations",
+                                "999999"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "_method",
+                                    "value": "DELETE",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Host removes 08",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/invitations/{{participant08Id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "invitations",
+                                "{{participant08Id}}"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "_method",
+                                    "value": "DELETE",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Only 02 is left",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Shows Invited, no answer (1)\", () => pm.expect(pm.response.text()).to.include(\"Invited, no answer (1)\"));"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "3. Candidates (S3-08)",
+            "item": [
+                {
+                    "name": "Host proposes Inception (27205, already saved by the demo seed)",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/candidates",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "candidates"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "tmdb_id",
+                                    "value": "27205",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Proposing Inception again is refused",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/candidates",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "candidates"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "tmdb_id",
+                                    "value": "27205",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "«This movie is already proposed.» is shown",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Shows This movie is already proposed.\", () => pm.expect(pm.response.text()).to.include(\"This movie is already proposed.\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Opening the vote with one candidate is refused",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/voting/open",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "voting",
+                                "open"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "«Add at least two movies…» is shown",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Shows Add at least two movies before opening the vote.\", () => pm.expect(pm.response.text()).to.include(\"Add at least two movies before opening the vote.\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Invalid tmdb_id fails validation",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/candidates",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "candidates"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "tmdb_id",
+                                    "value": "abc",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "4. Guest 02: answer, propose, vote (S3-07, S3-08)",
+            "item": [
+                {
+                    "name": "Log out",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/logout",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "logout"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Login page (reads CSRF token)",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Log in as guest (demo-user-02)",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "email",
+                                    "value": "{{guest02Email}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "password",
+                                    "value": "{{password}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));",
+                                    "pm.test(\"Redirects to /movies$\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(/\\/movies$/));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Guest opens the night",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Shows Your answer\", () => pm.expect(pm.response.text()).to.include(\"Your answer\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Pending guest cannot propose (403)",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/candidates",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "candidates"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "tmdb_id",
+                                    "value": "157336",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Invalid answer is refused",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/respond",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "respond"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "response",
+                                    "value": "later",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Guest answers Going",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/respond",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "respond"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "response",
+                                    "value": "accepted",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Going (2) now",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Shows Going (2)\", () => pm.expect(pm.response.text()).to.include(\"Going (2)\"));",
+                                    "pm.test(\"Shows aria-pressed=\\\"true\\\">Going\", () => pm.expect(pm.response.text()).to.include(\"aria-pressed=\\\"true\\\">Going\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Guest proposes Interstellar (157336)",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/candidates",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "candidates"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "tmdb_id",
+                                    "value": "157336",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Two candidates",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Shows Movie candidates (2)\", () => pm.expect(pm.response.text()).to.include(\"Movie candidates (2)\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Guest cannot open the vote (403)",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/voting/open",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "voting",
+                                "open"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "5. Host opens the vote (S3-08)",
+            "item": [
+                {
+                    "name": "Log out",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/logout",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "logout"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Login page (reads CSRF token)",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Log in as host again",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "email",
+                                    "value": "{{hostEmail}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "password",
+                                    "value": "{{password}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));",
+                                    "pm.test(\"Redirects to /movies$\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(/\\/movies$/));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Night page as host; read the candidate ids",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                                    "const m_inceptionCandidateId = (pm.response.text()).match(/\\/movies\\/27205\"[^>]*>[^<]*<\\/a>[\\s\\S]*?\\/candidates\\/(\\d+)\"/);",
+                                    "pm.test(\"Captures inceptionCandidateId\", () => pm.expect(m_inceptionCandidateId, \"inceptionCandidateId not found\").to.not.equal(null));",
+                                    "if (m_inceptionCandidateId) { pm.collectionVariables.set(\"inceptionCandidateId\", m_inceptionCandidateId[1]); }",
+                                    "const m_interstellarCandidateId = (pm.response.text()).match(/\\/movies\\/157336\"[^>]*>[^<]*<\\/a>[\\s\\S]*?\\/candidates\\/(\\d+)\"/);",
+                                    "pm.test(\"Captures interstellarCandidateId\", () => pm.expect(m_interstellarCandidateId, \"interstellarCandidateId not found\").to.not.equal(null));",
+                                    "if (m_interstellarCandidateId) { pm.collectionVariables.set(\"interstellarCandidateId\", m_interstellarCandidateId[1]); }"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Closing time after the start is refused",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/voting/open",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "voting",
+                                "open"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "voting_closes_at",
+                                    "value": "2099-01-01T20:00",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Open the vote",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/voting/open",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "voting",
+                                "open"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "voting_closes_at",
+                                    "value": "",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "«Voting is open.»",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Shows Voting is open.\", () => pm.expect(pm.response.text()).to.include(\"Voting is open.\"));",
+                                    "pm.test(\"Shows Voting\", () => pm.expect(pm.response.text()).to.include(\"Voting\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Host votes Inception",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/votes",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "votes"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "candidate_id",
+                                    "value": "{{inceptionCandidateId}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Inception has the host vote",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Shows Your vote\", () => pm.expect(pm.response.text()).to.include(\"Your vote\"));",
+                                    "pm.test(\"Shows 1 votes (100%)\", () => pm.expect(pm.response.text()).to.include(\"1 votes (100%)\"));"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "6. Guest 02 votes and changes the vote (S3-08)",
+            "item": [
+                {
+                    "name": "Log out",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/logout",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "logout"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Login page (reads CSRF token)",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Log in as guest (demo-user-02)",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "email",
+                                    "value": "{{guest02Email}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "password",
+                                    "value": "{{password}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));",
+                                    "pm.test(\"Redirects to /movies$\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(/\\/movies$/));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Night page as guest",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Guest votes Inception",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/votes",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "votes"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "candidate_id",
+                                    "value": "{{inceptionCandidateId}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Guest changes the vote to Interstellar (one row, no double vote)",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/votes",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "votes"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "candidate_id",
+                                    "value": "{{interstellarCandidateId}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Counts are 1 and 1 (50% each), «Your vote» on Interstellar",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Shows Your vote\", () => pm.expect(pm.response.text()).to.include(\"Your vote\"));",
+                                    "pm.test(\"Shows 1 votes (50%)\", () => pm.expect(pm.response.text()).to.include(\"1 votes (50%)\"));",
+                                    "pm.test(\"Does not show 2 votes\", () => pm.expect(pm.response.text()).to.not.include(\"2 votes\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Candidate of another night is refused",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/votes",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "votes"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "candidate_id",
+                                    "value": "999999",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Guest cannot close the vote (403)",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/voting/close",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "voting",
+                                "close"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "7. Stranger demo-user-05 (403)",
+            "item": [
+                {
+                    "name": "Log out",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/logout",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "logout"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Login page (reads CSRF token)",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Log in as stranger (demo-user-05)",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "email",
+                                    "value": "{{strangerEmail}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "password",
+                                    "value": "{{password}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));",
+                                    "pm.test(\"Redirects to /movies$\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(/\\/movies$/));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Stranger cannot open the night",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Stranger cannot answer",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/respond",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "respond"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "response",
+                                    "value": "accepted",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Stranger cannot vote",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/votes",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "votes"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "candidate_id",
+                                    "value": "{{inceptionCandidateId}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Unknown night gives 404",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/999999",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "999999"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "8. Host closes a 1–1 tie (S3-08)",
+            "item": [
+                {
+                    "name": "Log out",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/logout",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "logout"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Login page (reads CSRF token)",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Log in as host again",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "email",
+                                    "value": "{{hostEmail}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "password",
+                                    "value": "{{password}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));",
+                                    "pm.test(\"Redirects to /movies$\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(/\\/movies$/));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Night page as host (tie-break form)",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Shows Votes are tied. Pick a tied movie:\", () => pm.expect(pm.response.text()).to.include(\"Votes are tied. Pick a tied movie:\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Closing a tie without a winner is refused",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/voting/close",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "voting",
+                                "close"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "«Choose one of the tied movies.»",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Shows Choose one of the tied movies.\", () => pm.expect(pm.response.text()).to.include(\"Choose one of the tied movies.\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Host breaks the tie with Interstellar",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/voting/close",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "voting",
+                                "close"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "winner_candidate_id",
+                                    "value": "{{interstellarCandidateId}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Confirmed: «We are watching Interstellar»",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Shows We are watching\", () => pm.expect(pm.response.text()).to.include(\"We are watching\"));",
+                                    "pm.test(\"Shows Interstellar\", () => pm.expect(pm.response.text()).to.include(\"Interstellar\"));",
+                                    "pm.test(\"Shows Confirmed\", () => pm.expect(pm.response.text()).to.include(\"Confirmed\"));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Proposing after confirmation is refused",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/candidates",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "candidates"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "tmdb_id",
+                                    "value": "238",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "«no longer open» is shown",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Shows no longer open\", () => pm.expect(pm.response.text()).to.include(\"no longer open\"));"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "9. Sentiment filter (S3-09, needs TMDB_READ_ACCESS_TOKEN in .env)",
+            "item": [
+                {
+                    "name": "Movie page filtered to positive reviews",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movies/27205?sentiment=positive",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movies",
+                                "27205"
+                            ],
+                            "query": [
+                                {
+                                    "key": "sentiment",
+                                    "value": "positive"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Unknown sentiment is refused",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movies/27205?sentiment=angry",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movies",
+                                "27205"
+                            ],
+                            "query": [
+                                {
+                                    "key": "sentiment",
+                                    "value": "angry"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "10. Guests",
+            "item": [
+                {
+                    "name": "Log out",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/logout",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "logout"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Guest is sent to login from a night",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));",
+                                    "pm.test(\"Redirects to /login$\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(/\\/login$/));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Login page (guest CSRF token)",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Guest cannot answer",
+                    "protocolProfileBehavior": {
+                        "followRedirects": false,
+                        "disableCookies": false
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/movie-nights/{{nightId}}/respond",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "movie-nights",
+                                "{{nightId}}",
+                                "respond"
+                            ]
+                        },
+                        "body": {
+                            "mode": "urlencoded",
+                            "urlencoded": [
+                                {
+                                    "key": "_token",
+                                    "value": "{{csrf}}",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "response",
+                                    "value": "accepted",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status is 302\", () => pm.response.to.have.status(302));",
+                                    "pm.test(\"Redirects to /login$\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(/\\/login$/));"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
