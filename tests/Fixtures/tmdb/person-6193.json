@@ -1,0 +1,14 @@
+{
+    "id": 6193,
+    "name": "Leonardo DiCaprio",
+    "biography": "A fictional biography for automated testing.",
+    "birthday": "1974-11-11",
+    "deathday": null,
+    "place_of_birth": "Test location",
+    "profile_path": null,
+    "known_for_department": "Acting",
+    "movie_credits": {
+        "cast": [],
+        "crew": []
+    }
+}
