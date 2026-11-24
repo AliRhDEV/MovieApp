@@ -11,6 +11,7 @@ use App\Http\Controllers\FavoritePersonController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\FollowSuggestionController;
+use App\Http\Controllers\ForYouController;
 use App\Http\Controllers\GitHubAuthController; // ADDED
 use App\Http\Controllers\GoogleAuthController; // ADDED
 use App\Http\Controllers\LeaderboardController;
@@ -36,6 +37,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+// Installable app (S3-23): public page the service worker shows when the network is down.
+Route::view('/offline', 'offline')->name('offline');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])
@@ -90,6 +94,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/movies/upcoming', [MovieController::class, 'upcoming'])
         ->name('movies.upcoming');
+
+    // Personal recommendations (S3-17): genres, people and loved reviews.
+    Route::get('/for-you', [ForYouController::class, 'index'])
+        ->name('for-you.index');
 
     Route::get('/movies/{id}', [MovieController::class, 'show'])
         ->whereNumber('id')
