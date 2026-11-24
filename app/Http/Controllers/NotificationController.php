@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -16,8 +17,11 @@ class NotificationController extends Controller
         // $user->notifications() only ever returns this user's own notifications.
         $notifications = $user->notifications()->latest()->paginate(20);
         $unreadCount = $user->unreadNotifications()->count();
+        $activeActorIds = User::query()
+            ->whereIn('id', $notifications->getCollection()->pluck('data.actor_id')->filter()->unique())
+            ->pluck('id')->all();
 
-        return view('notifications.index', compact('notifications', 'unreadCount'));
+        return view('notifications.index', compact('notifications', 'unreadCount', 'activeActorIds'));
     }
 
     public function markAllRead(Request $request): RedirectResponse

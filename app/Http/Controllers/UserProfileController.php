@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DeleteAccountRequest;
+use App\Http\Requests\UpdatePrivacyRequest;
 use App\Models\User;
+use App\Services\AccountDeletionService;
 use App\Services\ActivityHeatmapService;
 use App\Services\TasteMatchService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -104,6 +108,32 @@ class UserProfileController extends Controller
         return redirect()
             ->route('profile.edit')
             ->with('status', 'Your password has been changed.');
+    }
+
+    public function updatePrivacy(UpdatePrivacyRequest $request): RedirectResponse
+    {
+        $privacy = $request->validated();
+        $request->user()->update([
+            'is_profile_public' => (bool) $privacy['is_profile_public'],
+            'show_activity' => (bool) $privacy['show_activity'],
+        ]);
+
+        return redirect()->route('profile.edit')
+            ->with('status', 'Your privacy settings have been updated.');
+    }
+
+    public function destroy(DeleteAccountRequest $request, AccountDeletionService $accounts): RedirectResponse
+    {
+        $accounts->delete($request->user());
+
+        // Normal logout rotates and saves the remember token, which would
+        // reinsert this model after it has been deleted.
+        Auth::guard('web')->logoutCurrentDevice();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')
+            ->with('status', 'Your account has been deleted.');
     }
 
     /** Show a user's public profile, respecting their privacy settings. */
