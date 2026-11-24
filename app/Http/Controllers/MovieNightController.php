@@ -8,6 +8,7 @@ use App\Models\MovieNight;
 use App\Services\MovieApiService;
 use App\Services\MovieNightService;
 use App\Services\MovieNightVotingService;
+use App\Support\MovieNightStatus;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\RedirectResponse;
@@ -61,7 +62,7 @@ class MovieNightController extends Controller
 
         $night->load(['host:id,name,avatar_path', 'selectedMovie:id,title,tmdb_id', 'participants.user:id,name,avatar_path', 'participants.vote']);
 
-        $invitees = Gate::allows('invite', $night) && in_array($night->status, \App\Support\MovieNightStatus::EDITABLE, true) && ! $night->hasStarted()
+        $invitees = Gate::allows('invite', $night) && in_array($night->status, MovieNightStatus::EDITABLE, true) && ! $night->hasStarted()
             ? $this->nights->eligibleInvitees($night, $request->user(), $search)
             : collect();
 
@@ -69,10 +70,10 @@ class MovieNightController extends Controller
         $myVote = $night->participants->firstWhere('user_id', $request->user()->id)?->vote?->movie_night_candidate_id;
         $movieResults = [];
         $movieSearchError = null;
-        if ($movieSearch !== '' && Gate::allows('propose', $night) && $night->status === \App\Support\MovieNightStatus::PLANNING && ! $night->hasStarted()) {
+        if ($movieSearch !== '' && Gate::allows('propose', $night) && $night->status === MovieNightStatus::PLANNING && ! $night->hasStarted()) {
             try {
                 $movieResults = array_slice($movieApi->searchMovies($movieSearch)['results'] ?? [], 0, 10);
-            } catch (ConnectionException | RequestException | RuntimeException $e) {
+            } catch (ConnectionException|RequestException|RuntimeException $e) {
                 report($e);
                 $movieSearchError = 'Movie search is temporarily unavailable.';
             }

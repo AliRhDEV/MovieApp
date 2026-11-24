@@ -6,6 +6,7 @@ use App\Events\MovieNightConfirmed;
 use App\Events\MovieNightVotingOpened;
 use App\Models\Movie;
 use App\Models\MovieNight;
+use App\Models\MovieNightCandidate;
 use App\Models\User;
 use App\Support\MovieNightStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,7 +26,7 @@ class MovieNightVotingTest extends TestCase
         return $night;
     }
 
-    private function candidate(MovieNight $night, User $user): \App\Models\MovieNightCandidate
+    private function candidate(MovieNight $night, User $user): MovieNightCandidate
     {
         return $night->candidates()->create([
             'movie_id' => Movie::factory()->create()->id,
