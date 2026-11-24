@@ -116,11 +116,12 @@ class FollowSuggestionService
             ->where('users.id', '<>', $me->id)
             ->whereNotIn('users.id', $followed)
             ->where('users.is_blocked', false)
-            ->withCount(['followers', 'reviews'])
+            // Only visible reviews count, like the «Active reviewer» bonus above (review of PR 68).
+            ->withCount(['followers', 'reviews' => fn (Builder $reviews) => $reviews->where('is_hidden', false)])
             ->withExists(['role as is_admin' => fn (Builder $role) => $role->where('name', 'admin')])
             ->when($fallback, fn (Builder $query) => $query->orderByDesc('followers_count')->orderBy('users.id')->limit(self::MAX * 3))
             ->get(['users.id', 'users.name', 'users.avatar_path', 'users.is_profile_public', 'users.role_id'])
-            // FR-1: admins are suggested only when they also write reviews.
+            // FR-1: admins are suggested only when they also have visible reviews.
             ->reject(fn (User $user) => $user->is_admin && $user->reviews_count === 0);
 
         return $users

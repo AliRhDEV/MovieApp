@@ -122,6 +122,17 @@ class FollowSuggestionTest extends TestCase
         $this->assertContains($reviewingAdmin->id, $ids);
     }
 
+    public function test_admin_whose_only_reviews_are_hidden_is_not_suggested(): void
+    {
+        [$u01, $u02] = $this->exampleData();
+        $admin = $this->member('Hidden Admin');
+        $admin->role()->associate(Role::firstOrCreate(['name' => 'admin']))->save();
+        Review::factory()->for($admin)->for(Movie::factory())->create(['is_hidden' => true]);
+        $u02->following()->attach($admin->id);
+
+        $this->assertNotContains($admin->id, app(FollowSuggestionService::class)->top($u01)->pluck('id'));
+    }
+
     public function test_reasons_for_several_mutuals_and_active_reviewers(): void
     {
         $me = $this->member('Me');
