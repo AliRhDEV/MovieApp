@@ -3,10 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\AccountDeletionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -69,7 +68,7 @@ class AdminUserController extends Controller
             ->with('status', 'The account has been unblocked.');
     }
 
-    public function destroy(Request $request, User $user): RedirectResponse
+    public function destroy(Request $request, User $user, AccountDeletionService $accounts): RedirectResponse
     {
         abort_if(
             $request->user()->is($user),
@@ -81,15 +80,7 @@ class AdminUserController extends Controller
             'confirm_delete' => ['required', 'accepted'],
         ]);
 
-        DB::transaction(function () use ($user) {
-            Password::broker('users')->deleteToken($user);
-
-            // Notifications use a polymorphic relation without a foreign key.
-            $user->notifications()->delete();
-
-            // Foreign keys delete the user's related records.
-            $user->delete();
-        });
+        $accounts->delete($user);
 
         return redirect()
             ->route('admin.users.index')

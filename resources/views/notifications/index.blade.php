@@ -35,6 +35,7 @@
                 @php
                     $data = $notification->data;
                     $kind = $data['kind'] ?? null;
+                    $actorExists = in_array((int) ($data['actor_id'] ?? 0), $activeActorIds, true);
                 @endphp
                 <li class="notif {{ $notification->read_at ? '' : 'unread' }}">
                     @if($kind === 'new_follower')
@@ -47,10 +48,18 @@
 
                     <div class="notif-body">
                         @if($kind === 'new_follower')
-                            <a href="{{ route('users.show', ['user' => $data['actor_id']]) }}">{{ $data['actor_name'] }}</a>
+                            @if($actorExists)
+                                <a href="{{ route('users.show', ['user' => $data['actor_id']]) }}">{{ $data['actor_name'] ?? 'Member' }}</a>
+                            @else
+                                A deleted member
+                            @endif
                             followed you.
                         @elseif($kind === 'review_liked')
-                            <a href="{{ route('users.show', ['user' => $data['actor_id']]) }}">{{ $data['actor_name'] }}</a>
+                            @if($actorExists)
+                                <a href="{{ route('users.show', ['user' => $data['actor_id']]) }}">{{ $data['actor_name'] ?? 'Member' }}</a>
+                            @else
+                                A deleted member
+                            @endif
                             liked your review of
                             @if(!empty($data['movie_tmdb_id']))
                                 <a href="{{ route('movies.show', ['id' => $data['movie_tmdb_id']]) }}">{{ $data['movie_title'] ?? 'a movie' }}</a>.

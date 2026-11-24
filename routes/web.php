@@ -302,6 +302,13 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [UserProfileController::class, 'update'])
         ->name('profile.update');
 
+    Route::patch('/profile/privacy', [UserProfileController::class, 'updatePrivacy'])
+        ->name('profile.privacy.update');
+
+    Route::delete('/profile', [UserProfileController::class, 'destroy'])
+        ->middleware('throttle:6,1')
+        ->name('profile.destroy');
+
     Route::put('/profile/password', [UserProfileController::class, 'updatePassword'])
         ->middleware('throttle:6,1')
         ->name('profile.password.update');
