@@ -18,6 +18,13 @@ class CalendarExportTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['services.tmdb.token' => 'test-token']);
+    }
+
     private function night(User $host, array $attributes = []): MovieNight
     {
         $night = MovieNight::factory()->for($host, 'host')->create($attributes);
