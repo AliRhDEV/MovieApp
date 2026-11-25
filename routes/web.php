@@ -316,6 +316,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])
         ->name('notifications.readAll');
 
+    Route::get('/notifications/{notification}/open', [NotificationController::class, 'open'])
+        ->name('notifications.open');
+
     Route::get('/profile/edit', [UserProfileController::class, 'edit'])
         ->name('profile.edit');
 

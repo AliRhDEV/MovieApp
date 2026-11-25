@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Events\MemberInvitedToMovieNight;
+use App\Events\MovieNightCancelled;
 use App\Events\MovieNightResponseChanged;
 use App\Models\MovieNight;
 use App\Models\MovieNightParticipant;
@@ -50,12 +51,14 @@ class MovieNightService
     }
 
     /** The night stays visible as "Cancelled" (FR-4). */
-    public function cancel(MovieNight $night): MovieNight
+    public function cancel(MovieNight $night, User $cancelledBy): MovieNight
     {
         $night->forceFill([
             'status' => MovieNightStatus::CANCELLED,
             'cancelled_at' => now(),
         ])->save();
+
+        MovieNightCancelled::dispatch($night, $cancelledBy);
 
         return $night;
     }
