@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "MovieApplication — Sprint 3 Watchlist, Nights and Discussions",
-    "description": "S3-20: independent API check of Ali's S3-01 (watchlist), S3-02 (movie nights) and S3-11 (discussion rooms), including negative cases and the discussion polling endpoint (NFR-2: reads the last message id from the previous response). Run against `php artisan serve` with the Sprint 2/3 demo seed loaded.",
+    "description": "S3-20: independent API check of Ali's S3-01 (watchlist), S3-02 (movie nights) and S3-11 (discussion rooms), including negative cases and the discussion polling endpoint (NFR-2: reads the last message id from the previous response). Run against `php artisan serve` with the Sprint 2/3 demo seed loaded (php artisan db:seed --class=Sprint2DemoSeeder, then --class=Sprint3DemoSeeder). The first request logs out whatever session Postman's cookie jar carried over from a previous run, so reruns are safe without manually clearing cookies.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -82,6 +82,52 @@
     {
       "name": "1. Watchlist (S3-01)",
       "item": [
+        {
+          "name": "Reset session (logs out whoever Postman's cookie jar remembers from a previous run)",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "_token",
+                  "value": "{{csrf}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No crash either way\", () => pm.expect([302, 419]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
         {
           "name": "Login page (reads CSRF token) — host",
           "protocolProfileBehavior": {
