@@ -2,15 +2,25 @@
 
 namespace App\Services;
 
+use Illuminate\Cache\TaggableStore;
+use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
+use Throwable;
 
 class MovieApiService
 {
     /** Minimum TMDB votes a movie needs to appear in the "Highest rated" sort. */
     public const MIN_VOTES_FOR_RATING_SORT = 200;
+
+    /** Where the list of cached keys lives when the cache store cannot tag entries (S3-40, FR-5). */
+    private const CACHE_REGISTRY_KEY = 'tmdb:_registry';
 
     /**
      * Search movie titles. TMDB's search endpoint only supports the title and the
@@ -75,6 +85,9 @@ class MovieApiService
      * Movies releasing after today, most popular first.
      * TMDB's movie/upcoming list is mostly already-released movies, so we ask
      * discover for future release dates only; every page is then full.
+     *
+     * Shares its TMDB path with discoverMovies() but gets its own cache TTL
+     * (S3-40, FR-2), via the $ttlKey override below.
      */
     public function upcomingMovies(int $page = 1): array
     {
@@ -83,7 +96,7 @@ class MovieApiService
             'sort_by' => 'popularity.desc',
             'include_adult' => 'false',
             'page' => max(1, $page),
-        ]);
+        ], ttlKey: 'upcoming');
     }
 
     /** Fetch details, cast, videos (trailers) and recommendations in a single TMDB request. */
@@ -124,6 +137,9 @@ class MovieApiService
      * keyed so the caller can match a result back to the source that asked for it. A request
      * that errors or fails resolves to null instead of throwing, so one broken source does not
      * take the others down with it (FR-8).
+     *
+     * Not cached (S3-40 only covers get()): these are already a one-off burst for a single
+     * page build, and each source's own single-request method is cached independently.
      *
      * @param  array<string, array{path: string, parameters?: array}>  $requests
      * @return array<string, array|null>
@@ -173,8 +189,47 @@ class MovieApiService
         return $results;
     }
 
-    /** All TMDB requests go through this method. */
-    private function get(string $path, array $parameters = []): array
+    /**
+     * All single-request TMDB calls go through this method. Caches successful, valid
+     * JSON responses (FR-1, FR-3); on a connection failure or a 5xx, serves a 7-day
+     * stale copy if one exists, otherwise the exception propagates as before (FR-4).
+     */
+    private function get(string $path, array $parameters = [], ?string $ttlKey = null): array
+    {
+        $cacheKey = $this->cacheKey($path, $parameters);
+        $tmdbKey = 'tmdb:'.$cacheKey;
+        $staleKey = 'stale:'.$cacheKey;
+
+        $cached = self::cacheStore()->get($tmdbKey);
+
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        try {
+            $data = $this->fetch($path, $parameters);
+        } catch (ConnectionException $e) {
+            return $this->staleOrRethrow($staleKey, $e);
+        } catch (RequestException $e) {
+            // 404 (and any other 4xx) is never cached and never served stale (FR-3, FR-4, AC-5).
+            if ($e->response->status() < 500) {
+                throw $e;
+            }
+
+            return $this->staleOrRethrow($staleKey, $e);
+        }
+
+        $ttl = $this->ttlFor($path, $ttlKey);
+
+        self::cacheStore()->put($tmdbKey, $data, $ttl);
+        self::cacheStore()->put($staleKey, $data, now()->addDays((int) config('movies.stale_ttl_days', 7)));
+        $this->rememberKeys([$tmdbKey, $staleKey]);
+
+        return $data;
+    }
+
+    /** The actual TMDB HTTP call: unchanged behaviour, just split out of get(). */
+    private function fetch(string $path, array $parameters): array
     {
         $token = config('services.tmdb.token');
 
@@ -201,5 +256,77 @@ class MovieApiService
         }
 
         return $data;
+    }
+
+    /** FR-4: serve the stale copy (if any) and log a warning; otherwise rethrow as before. */
+    private function staleOrRethrow(string $staleKey, Throwable $e): array
+    {
+        $stale = self::cacheStore()->get($staleKey);
+
+        if (is_array($stale)) {
+            Log::warning('TMDB unavailable, served a stale cached response.', [
+                'cache_key' => $staleKey,
+                'exception' => $e->getMessage(),
+            ]);
+
+            return $stale;
+        }
+
+        throw $e;
+    }
+
+    /** FR-1: path + sorted parameters (+ the app's language), so identical requests share a key. */
+    private function cacheKey(string $path, array $parameters): string
+    {
+        $parameters['language'] = app()->getLocale();
+        ksort($parameters);
+
+        return sha1($path.'?'.http_build_query($parameters));
+    }
+
+    /** FR-2: TTL by endpoint prefix, or by an explicit override (upcomingMovies vs discoverMovies). */
+    private function ttlFor(string $path, ?string $ttlKey): int
+    {
+        $ttls = config('movies.cache_ttl', []);
+
+        if ($ttlKey !== null && isset($ttls[$ttlKey])) {
+            return (int) $ttls[$ttlKey];
+        }
+
+        foreach ($ttls as $prefix => $ttl) {
+            if (str_starts_with($path, $prefix)) {
+                return (int) $ttl;
+            }
+        }
+
+        return 600; // 10 minutes: a safe default for any endpoint not listed in config.
+    }
+
+    /** FR-5: track every key written so tmdb:cache-clear can remove them without tag support. */
+    private function rememberKeys(array $keys): void
+    {
+        if (self::usesTaggableStore()) {
+            return; // The tag itself is enough to find and flush every entry.
+        }
+
+        $registry = Cache::get(self::CACHE_REGISTRY_KEY, []);
+        $registry = array_values(array_unique(array_merge($registry, $keys)));
+        Cache::forever(self::CACHE_REGISTRY_KEY, $registry);
+    }
+
+    /** The cache repository to read/write TMDB entries through: tagged when the store allows it. */
+    public static function cacheStore(): Repository
+    {
+        return self::usesTaggableStore() ? Cache::tags(['tmdb']) : Cache::store();
+    }
+
+    public static function usesTaggableStore(): bool
+    {
+        return Cache::getStore() instanceof TaggableStore;
+    }
+
+    public static function registryKey(): string
+    {
+        return self::CACHE_REGISTRY_KEY;
     }
 }
