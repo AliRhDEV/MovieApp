@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminMovieController;
 use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CalendarExportController;
 use App\Http\Controllers\DiscussionMessageController;
 use App\Http\Controllers\DiscussionRoomController;
 use App\Http\Controllers\FavoritePersonController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\MovieNightInvitationController;
 use App\Http\Controllers\MovieNightVotingController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\UserBadgesController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\PreferencesController;
 use App\Http\Controllers\ReviewController;
@@ -102,6 +104,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/movies/{id}', [MovieController::class, 'show'])
         ->whereNumber('id')
         ->name('movies.show');
+
+    Route::get('/movies/{id}/calendar.ics', [CalendarExportController::class, 'movieRelease'])
+        ->whereNumber('id')->middleware('throttle:30,1')->name('movies.calendar.ics');
 
     // Actor and crew pages, linked from a movie's cast.
     Route::get('/people/{id}', [PersonController::class, 'show'])
@@ -247,6 +252,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/movie-nights/{night}/respond', [MovieNightInvitationController::class, 'respond'])
         ->whereNumber('night')->middleware('throttle:30,1')->name('movie-nights.respond');
 
+    Route::get('/movie-nights/{night}/calendar.ics', [CalendarExportController::class, 'night'])
+        ->whereNumber('night')->middleware('throttle:30,1')->name('movie-nights.calendar.ics');
+
+    Route::get('/movie-nights/{night}/calendar/google', [CalendarExportController::class, 'nightGoogle'])
+        ->whereNumber('night')->middleware('throttle:30,1')->name('movie-nights.calendar.google');
+
     Route::post('/movie-nights/{night}/candidates', [MovieNightVotingController::class, 'propose'])
         ->whereNumber('night')->name('movie-nights.candidates.store');
     Route::delete('/movie-nights/{night}/candidates/{candidate}', [MovieNightVotingController::class, 'removeCandidate'])
@@ -310,6 +321,13 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [UserProfileController::class, 'update'])
         ->name('profile.update');
 
+    Route::patch('/profile/privacy', [UserProfileController::class, 'updatePrivacy'])
+        ->name('profile.privacy.update');
+
+    Route::delete('/profile', [UserProfileController::class, 'destroy'])
+        ->middleware('throttle:6,1')
+        ->name('profile.destroy');
+
     Route::put('/profile/password', [UserProfileController::class, 'updatePassword'])
         ->middleware('throttle:6,1')
         ->name('profile.password.update');
@@ -317,6 +335,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/users/{user}', [UserProfileController::class, 'show']) // ADDED
         ->whereNumber('user')
         ->name('users.show');
+
+    Route::get('/users/{user}/badges', [UserBadgesController::class, 'show'])
+        ->whereNumber('user')
+        ->name('users.badges');
 
     Route::get('/users/{user}/followers', [UserConnectionsController::class, 'followers'])
         ->whereNumber('user')

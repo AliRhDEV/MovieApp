@@ -57,6 +57,11 @@
                         <p class="card-meta">
                             <span class="release-badge">{{ $releaseDate->format('M j, Y') }}</span>
                             <span>in {{ $daysLeft }} {{ \Illuminate\Support\Str::plural('day', $daysLeft) }}</span>
+                            {{-- S3-19 FR-8: a calendar icon per card, same export as the movie page. --}}
+                            <a class="btn btn-ghost btn-sm" href="{{ route('movies.calendar.ics', $movie['id']) }}"
+                               aria-label="Add {{ $movie['title'] ?? 'this movie' }} release to calendar" title="Add to calendar">
+                                @include('partials.icon', ['name' => 'calendar'])
+                            </a>
                         </p>
                     </div>
                 </article>

@@ -1579,6 +1579,18 @@ input[type="checkbox"] {
 .delete-confirmation label { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0; font-size: 13px; font-weight: 400; line-height: 1.5; }
 .delete-confirmation label input { margin-top: 2px; }
 
+.privacy-option + .privacy-option { margin-top: 20px; }
+.privacy-toggle { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; }
+.privacy-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.privacy-toggle-track { width: 38px; height: 22px; border-radius: 12px; background: var(--text-faint); position: relative; flex: none; }
+.privacy-toggle-track::after { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; border-radius: 50%; background: white; transition: transform .2s; }
+.privacy-toggle input:checked + .privacy-toggle-track { background: var(--accent); }
+.privacy-toggle input:checked + .privacy-toggle-track::after { transform: translateX(16px); }
+.privacy-toggle input:focus-visible + .privacy-toggle-track { outline: 2px solid var(--text); outline-offset: 3px; }
+.account-danger-zone { border: 1px solid rgba(240, 82, 95, .6); }
+.account-danger-zone .delete-confirmation { margin-top: 10px; }
+.account-danger-zone .delete-confirmation form { display: grid; gap: 12px; justify-items: start; }
+
 /* ---------- Admin ---------- */
 
 .admin-tabs { margin-bottom: 28px; }
@@ -1858,7 +1870,7 @@ tr:first-child .rank-num { background: var(--accent); color: var(--accent-ink); 
 /* S3-01: watchlist bookmark button on movie cards */
 .movie-card .card-watchlist { position: absolute; top: 10px; right: 10px; z-index: 3; margin: 0; }
 .btn-icon { padding: 8px; border-radius: 999px; line-height: 0; }
-.btn-icon svg { width: 16px; height: 16px; } 
+.btn-icon svg { width: 16px; height: 16px; }
 /* S3-11: discussion rooms */
 .discussions-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
 .discussions-layout .room-card + .room-card { margin-top: 12px; }
