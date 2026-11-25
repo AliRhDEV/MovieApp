@@ -24,6 +24,7 @@ use App\Http\Controllers\MovieNightInvitationController;
 use App\Http\Controllers\MovieNightVotingController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\UserBadgesController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\PreferencesController;
 use App\Http\Controllers\ReviewController;
@@ -327,6 +328,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/users/{user}', [UserProfileController::class, 'show']) // ADDED
         ->whereNumber('user')
         ->name('users.show');
+
+    Route::get('/users/{user}/badges', [UserBadgesController::class, 'show'])
+        ->whereNumber('user')
+        ->name('users.badges');
 
     Route::get('/users/{user}/followers', [UserConnectionsController::class, 'followers'])
         ->whereNumber('user')

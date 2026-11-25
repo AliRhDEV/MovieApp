@@ -128,6 +128,7 @@ class UserProfileController extends Controller
         $followersCount = 0;
         $followingCount = 0;
         $tasteMatch = null;
+        $badges = collect();
         $heatmap = null;
 
         if (! $isRestricted) {
@@ -136,6 +137,7 @@ class UserProfileController extends Controller
         }
 
         if ($showActivity) {
+            $badges = $user->badges()->get();
             // Watch history is private: only the owner and admins see it in the heatmap (S3-25 FR-5).
             $heatmap = $heatmapService->forProfile($user, $canSeeEverything);
 
@@ -170,6 +172,7 @@ class UserProfileController extends Controller
             'reviews' => $reviews,
             'lists' => $lists,
             'tasteMatch' => $tasteMatch,
+            'badges' => $badges,
             'heatmap' => $heatmap,
         ]);
     }
