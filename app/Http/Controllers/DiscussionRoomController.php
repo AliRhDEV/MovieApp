@@ -33,7 +33,13 @@ class DiscussionRoomController extends Controller
             : DiscussionRoom::whereHas('members', fn ($members) => $members->where('users.id', $user->id));
 
         $rooms = $rooms->with('movie:id,tmdb_id,title')
-            ->withCount(['messages', 'members'])
+            ->withCount([
+                'members',
+                'messages' => fn ($query) => $query->when(
+                    ! $request->user()->isAdmin(),
+                    fn ($query) => $query->where('is_hidden', false)
+                ),
+            ])
             ->orderByRaw(DiscussionService::ACTIVITY_ORDER)
             ->paginate(15)
             ->withQueryString();

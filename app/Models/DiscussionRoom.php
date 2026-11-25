@@ -12,7 +12,7 @@ class DiscussionRoom extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['movie_id', 'name', 'is_public', 'closed_at', 'closed_by', 'last_message_at'];
+    protected $fillable = ['movie_id', 'name', 'is_public', 'last_message_at'];
 
     protected function casts(): array
     {

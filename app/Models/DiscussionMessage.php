@@ -10,7 +10,7 @@ class DiscussionMessage extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['discussion_room_id', 'body', 'is_hidden', 'hidden_by', 'hidden_at'];
+    protected $fillable = ['discussion_room_id', 'body'];
 
     protected function casts(): array
     {

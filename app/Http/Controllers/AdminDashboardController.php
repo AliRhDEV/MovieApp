@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DiscussionMessage;
+use App\Models\DiscussionRoom;
 use App\Models\Movie;
 use App\Models\MovieList;
 use App\Models\Review;
@@ -20,6 +22,8 @@ class AdminDashboardController extends Controller
             'hidden_reviews' => Review::where('is_hidden', true)->count(),
             'lists' => MovieList::count(),
             'movies' => Movie::count(),
+            'open_discussion_rooms' => DiscussionRoom::whereNull('closed_at')->count(),
+            'hidden_discussion_messages' => DiscussionMessage::where('is_hidden', true)->count(),
         ];
 
         $visibleReviews = static function (Builder $query): void {

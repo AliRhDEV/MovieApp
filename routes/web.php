@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminDiscussionController;
 use App\Http\Controllers\AdminMovieController;
 use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\AdminUserController;
@@ -357,6 +358,30 @@ Route::middleware('auth')->group(function () {
             Route::patch('/reviews/{review}/restore', [AdminReviewController::class, 'restore'])
                 ->whereNumber('review')
                 ->name('reviews.restore');
+
+            Route::get('/discussions', [AdminDiscussionController::class, 'index'])
+                ->name('discussions.index');
+
+            Route::get('/discussions/{room}', [AdminDiscussionController::class, 'show'])
+                ->whereNumber('room')
+                ->name('discussions.show');
+
+            Route::patch('/discussions/messages/{message}/hide', [AdminDiscussionController::class, 'hide'])
+                ->whereNumber('message')
+                ->name('discussions.messages.hide');
+
+            Route::patch('/discussions/messages/{message}/restore', [AdminDiscussionController::class, 'restore'])
+                ->whereNumber('message')
+                ->name('discussions.messages.restore');
+
+            Route::patch('/discussions/{room}/close', [AdminDiscussionController::class, 'close'])
+                ->whereNumber('room')
+                ->name('discussions.close');
+
+            Route::patch('/discussions/{room}/reopen', [AdminDiscussionController::class, 'reopen'])
+                ->whereNumber('room')
+                ->name('discussions.reopen');
+
             Route::get('/movies', [AdminMovieController::class, 'index'])
                 ->name('movies.index');
 
