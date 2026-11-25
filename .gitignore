@@ -22,3 +22,7 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/database/e2e.sqlite*
+/playwright-report/
+/test-results/
+/bootstrap/cache/config-e2e.php

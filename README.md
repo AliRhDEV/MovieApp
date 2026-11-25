@@ -499,3 +499,46 @@ This redeploys that run's application ZIP. It does not reverse database
 migrations. Confirm schema compatibility before rolling back application code.
 
 Basic B1 does not provide deployment slots, so rollback uses ZIP redeployment.
+
+## End-to-end browser tests (S3-14)
+
+Install dependencies and Chromium:
+
+    composer install
+    npm ci
+    npx playwright install chromium
+
+Run the browser suite:
+
+    npm run e2e
+
+The suite starts Laravel at http://127.0.0.1:8010 using APP_ENV=e2e.
+Before each suite run, e2e/prepare.php verifies the exact SQLite test
+database configuration, then resets database/e2e.sqlite and seeds roles.
+The application's normal .env and shared Supabase databases are not used.
+
+Movie API responses come from tests/Fixtures/tmdb through
+FixtureMovieApiService, bound only in the e2e environment.
+Laravel HTTP client requests without a fake are blocked in e2e.
+
+Five journeys currently cover registration/login, search/review/watchlist,
+watchlist-to-history, follow/feed, and movie-night invitations/voting.
+The sixth journey, admin review and discussion moderation, is pending
+the admin discussion moderation feature.
+
+Tests create their own member accounts. Run one journey with:
+
+    npm run e2e -- e2e/j1-auth.spec.ts
+
+Open the HTML report with:
+
+    npx playwright show-report
+
+CI runs Chromium after PHPUnit and publishes playwright-report and
+playwright-results artifacts. CI retries failures once; traces and videos
+for Playwright-managed contexts are recorded on the first retry.
+A browser-test failure fails the build. Report any test that passes only
+on retry in the PR and fix it within the sprint.
+
+Do not commit database/e2e.sqlite, playwright-report, or test-results.
+The committed .env.e2e contains disposable test settings only.

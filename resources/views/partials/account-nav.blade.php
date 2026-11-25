@@ -46,7 +46,7 @@
             </a>
 
             <details class="menu">
-                <summary>
+                <summary aria-label="Open account menu">
                     @if($navUser->avatar_path)
                         <img class="avatar avatar-sm" src="{{ asset('storage/'.$navUser->avatar_path) }}" alt="">
                     @else
