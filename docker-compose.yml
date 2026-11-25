@@ -1,0 +1,52 @@
+# Local development only (S3-22). For more information: https://laravel.com/docs/sail
+# There is no database container: the app uses the shared Supabase
+# Development database configured in .env. Ports listen on 127.0.0.1 only.
+x-app: &app
+    build:
+        context: ./vendor/laravel/sail/runtimes/8.3
+        dockerfile: Dockerfile
+        args:
+            WWWGROUP: '${WWWGROUP}'
+    image: sail-8.3/app
+    extra_hosts:
+        - 'host.docker.internal:host-gateway'
+    volumes:
+        - '.:/var/www/html'
+    networks:
+        - sail
+
+services:
+    laravel.test:
+        <<: *app
+        ports:
+            - '127.0.0.1:${APP_PORT:-8000}:80'
+        environment:
+            WWWUSER: '${WWWUSER}'
+            LARAVEL_SAIL: 1
+            XDEBUG_MODE: '${SAIL_XDEBUG_MODE:-off}'
+            XDEBUG_CONFIG: '${SAIL_XDEBUG_CONFIG:-client_host=host.docker.internal}'
+            IGNITION_LOCAL_SITES_PATH: '${PWD}'
+        depends_on:
+            - mailpit
+
+    queue:
+        <<: *app
+        command: ['php', 'artisan', 'queue:work', '--tries=3']
+        environment:
+            WWWUSER: '${WWWUSER}'
+            LARAVEL_SAIL: 1
+        restart: unless-stopped
+        depends_on:
+            - laravel.test
+
+    mailpit:
+        image: 'axllent/mailpit:v1.20'
+        ports:
+            - '127.0.0.1:${FORWARD_MAILPIT_PORT:-1025}:1025'
+            - '127.0.0.1:${FORWARD_MAILPIT_DASHBOARD_PORT:-8025}:8025'
+        networks:
+            - sail
+
+networks:
+    sail:
+        driver: bridge

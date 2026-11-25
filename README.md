@@ -499,3 +499,78 @@ This redeploys that run's application ZIP. It does not reverse database
 migrations. Confirm schema compatibility before rolling back application code.
 
 Basic B1 does not provide deployment slots, so rollback uses ZIP redeployment.
+
+## Run with Docker (S3-22)
+
+Docker is optional. The normal path (`php artisan serve` with your local PHP)
+keeps working unchanged.
+
+Laravel Sail runs three containers: the app (PHP 8.3 with gd, pdo_pgsql,
+pdo_sqlite, intl and zip), a queue worker, and Mailpit for reading emails.
+There is no database container. The app uses the shared Supabase Development
+database configured in your `.env`.
+
+### First-time setup on Windows
+
+1. In an administrator PowerShell, run `wsl --install -d Ubuntu-24.04`,
+   then restart and create your Linux user.
+2. Install Docker Desktop. In Settings → Resources → WSL integration,
+   enable Ubuntu-24.04.
+3. Open the Ubuntu terminal and clone the repository inside the Linux file
+   system, for example `~/MovieApplication`. Avoid `/mnt/c` and `/mnt/d`:
+   file access there is much slower.
+4. Copy `.env.example` to `.env`. Add the Supabase `DB_*` settings, then
+   uncomment the mail settings in the Docker block of `.env.example`.
+5. Install PHP dependencies without a local PHP:
+
+        docker run --rm -u "$(id -u):$(id -g)" \
+            -v "$(pwd):/var/www/html" -w /var/www/html \
+            laravelsail/php83-composer:latest \
+            composer install --ignore-platform-reqs
+
+6. Start the containers, then create the app key if `APP_KEY` is empty:
+
+        ./vendor/bin/sail up -d
+        ./vendor/bin/sail artisan key:generate
+
+On macOS or Linux, skip steps 1 and 2 and install Docker Desktop or Docker
+Engine instead.
+
+The first start builds the image and takes a few minutes. Later starts take
+a few seconds.
+
+### Daily use
+
+| Task | Command |
+|---|---|
+| Start | `./vendor/bin/sail up -d` |
+| Stop | `./vendor/bin/sail stop` |
+| Remove containers | `./vendor/bin/sail down` |
+| Artisan | `./vendor/bin/sail artisan route:list` |
+| Tests | `./vendor/bin/sail test` |
+| Queue worker logs | `./vendor/bin/sail logs -f queue` |
+| Shell in the app container | `./vendor/bin/sail shell` |
+
+- App: http://127.0.0.1:8000
+- Mailpit (emails sent by the app): http://127.0.0.1:8025
+
+All ports listen on 127.0.0.1 only. A shorter command is available with
+`alias sail='sh $([ -f sail ] && echo sail || echo vendor/bin/sail)'`.
+
+### Browser tests in Docker
+
+    ./vendor/bin/sail npm ci
+    ./vendor/bin/sail npx playwright install chromium
+    ./vendor/bin/sail npm run e2e
+
+### Shared database rules
+
+- `sail artisan migrate` and `sail artisan db:seed` change the shared
+  Supabase Development database for the whole team. Follow the
+  "Migrations and seeding" rules above.
+- Never run `migrate:fresh`, `migrate:refresh` or `db:wipe`.
+- There is no local database to reset. `sail down -v` only removes the
+  containers and the network.
+- `sail test` and `sail npm run e2e` use SQLite and never touch Supabase.
+- The queue worker reads the shared `jobs` table, so it may also process
+  jobs queued by teammates.
