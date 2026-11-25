@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\BadgeActivityOccurred;
 use App\Models\User;
 use App\Notifications\NewFollowerNotification;
 use App\Services\FollowSuggestionService;
@@ -36,6 +37,7 @@ class FollowController extends Controller
         // Notify only on a new follow, so following twice does not notify twice (S2-38).
         if (! empty($result['attached'])) {
             $user->notify(new NewFollowerNotification($viewer));
+            event(new BadgeActivityOccurred($user->id, 'follower'));
         }
 
         // The member's suggestions change as soon as they follow someone (S3-24 BR-2).

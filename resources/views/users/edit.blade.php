@@ -109,6 +109,35 @@
         </div>
     </form>
 
+    <div class="section-title"><h2>Privacy</h2></div>
+    <form class="panel" method="POST" action="{{ route('profile.privacy.update') }}">
+        @csrf
+        @method('PATCH')
+        <div class="privacy-option">
+            <label class="privacy-toggle" for="is-profile-public">
+                <input id="is-profile-public" type="checkbox" name="is_profile_public" value="1"
+                    role="switch" aria-describedby="public-profile-help"
+                    @checked(old('is_profile_public', $user->is_profile_public))>
+                <span class="privacy-toggle-track" aria-hidden="true"></span>
+                <span>Public profile</span>
+            </label>
+            <p class="hint" id="public-profile-help">Anyone signed in can see your bio, followers and activity.</p>
+        </div>
+        <div class="privacy-option">
+            <label class="privacy-toggle" for="show-activity">
+                <input id="show-activity" type="checkbox" name="show_activity" value="1"
+                    role="switch" aria-describedby="show-activity-help"
+                    @checked(old('show_activity', $user->show_activity))>
+                <span class="privacy-toggle-track" aria-hidden="true"></span>
+                <span>Show my activity</span>
+            </label>
+            <p class="hint" id="show-activity-help">Your reviews and public lists appear on your profile and in followers' feeds.</p>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Save privacy settings</button>
+        </div>
+    </form>
+
     <div class="section-title"><h2>Change password</h2></div>
 
     @if ($user->password === null)
@@ -171,4 +200,29 @@
             </div>
         </form>
     @endif
+
+    <div class="section-title"><h2>Danger zone</h2></div>
+    <section class="panel account-danger-zone">
+        <p>Deleting your account permanently removes your profile and related data.</p>
+        <details class="delete-confirmation"
+            @if($errors->has('current_password') || $errors->has('confirm_text') || $errors->has('account')) open @endif>
+            <summary>Delete my account</summary>
+            <form method="POST" action="{{ route('profile.destroy') }}">
+                @csrf
+                @method('DELETE')
+                @if($user->password === null)
+                    <label for="confirm-text">Type DELETE to confirm</label>
+                    <input id="confirm-text" type="text" name="confirm_text" autocomplete="off" required>
+                    @error('confirm_text') <p class="field-error">{{ $message }}</p> @enderror
+                @else
+                    <label for="delete-current-password">Current password</label>
+                    <input id="delete-current-password" type="password" name="current_password"
+                        autocomplete="current-password" required>
+                    @error('current_password') <p class="field-error">{{ $message }}</p> @enderror
+                @endif
+                @error('account') <p class="field-error">{{ $message }}</p> @enderror
+                <button class="btn btn-danger" type="submit">Delete my account permanently</button>
+            </form>
+        </details>
+    </section>
 @endsection
