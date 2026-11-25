@@ -24,6 +24,8 @@
             'hidden_reviews' => 'Hidden reviews',
             'lists' => 'Total lists',
             'movies' => 'Total movies',
+            'open_discussion_rooms' => 'Open discussion rooms',
+            'hidden_discussion_messages' => 'Hidden discussion messages',
         ] as $key => $label)
             <section class="stat-card" aria-label="{{ $label }}">
                 <h2>{{ $label }}</h2>

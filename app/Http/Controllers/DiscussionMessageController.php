@@ -36,8 +36,6 @@ class DiscussionMessageController extends Controller
     /** Post a message. Answers 201 JSON to discussions.js and a redirect to a normal form post. */
     public function store(StoreDiscussionMessageRequest $request, DiscussionRoom $room): JsonResponse|RedirectResponse
     {
-        Gate::authorize('post', $room);
-
         $message = $this->discussions->postMessage($room, $request->user(), $request->validated('body'));
 
         if ($request->expectsJson()) {

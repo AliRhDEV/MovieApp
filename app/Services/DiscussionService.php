@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 /** Rooms, members and messages of the movie discussions (S3-11). */
 class DiscussionService
@@ -36,7 +37,13 @@ class DiscussionService
     {
         return $this->visibleRooms($user)
             ->where('movie_id', $movie->id)
-            ->withCount(['messages', 'members'])
+            ->withCount([
+                'members',
+                'messages' => fn ($query) => $query->when(
+                    ! $user->isAdmin(),
+                    fn ($query) => $query->where('is_hidden', false)
+                ),
+            ])
             ->orderByRaw(self::ACTIVITY_ORDER)
             ->limit($limit)
             ->get();
@@ -115,6 +122,8 @@ class DiscussionService
     public function postMessage(DiscussionRoom $room, User $user, string $body): DiscussionMessage
     {
         $message = DB::transaction(function () use ($room, $user, $body) {
+            $room = DiscussionRoom::query()->lockForUpdate()->findOrFail($room->getKey());
+            Gate::forUser($user)->authorize('post', $room);
             $message = new DiscussionMessage(['body' => $body]);
             $message->user()->associate($user);
             $room->messages()->save($message);
@@ -122,7 +131,7 @@ class DiscussionService
             $room->forceFill(['last_message_at' => $message->created_at])->save();
 
             return $message;
-        });
+        }, 3);
 
         DiscussionMessagePosted::dispatch($message);
 

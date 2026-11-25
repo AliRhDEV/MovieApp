@@ -26,6 +26,7 @@
                     'admin.users.index' => 'Users',
                     'admin.reviews.index' => 'Reviews',
                     'admin.movies.index' => 'Movies',
+                    'admin.discussions.index' => 'Discussions',
                 ] as $routeName => $label)
                     @if (\Illuminate\Support\Facades\Route::has($routeName))
                         <a

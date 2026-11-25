@@ -87,7 +87,7 @@ class MovieNightController extends Controller
         if ($movieSearch !== '' && Gate::allows('propose', $night) && $night->status === MovieNightStatus::PLANNING && ! $night->hasStarted()) {
             try {
                 $movieResults = array_slice($movieApi->searchMovies($movieSearch)['results'] ?? [], 0, 10);
-            } catch (ConnectionException | RequestException | RuntimeException $e) {
+            } catch (ConnectionException|RequestException|RuntimeException $e) {
                 report($e);
                 $movieSearchError = 'Movie search is temporarily unavailable.';
             }
