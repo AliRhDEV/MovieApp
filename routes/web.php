@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminMovieController;
 use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CalendarExportController;
 use App\Http\Controllers\DiscussionMessageController;
 use App\Http\Controllers\DiscussionRoomController;
 use App\Http\Controllers\FavoritePersonController;
@@ -103,6 +104,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/movies/{id}', [MovieController::class, 'show'])
         ->whereNumber('id')
         ->name('movies.show');
+
+    Route::get('/movies/{id}/calendar.ics', [CalendarExportController::class, 'movieRelease'])
+        ->whereNumber('id')->middleware('throttle:30,1')->name('movies.calendar.ics');
 
     // Actor and crew pages, linked from a movie's cast.
     Route::get('/people/{id}', [PersonController::class, 'show'])
@@ -247,6 +251,12 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/movie-nights/{night}/respond', [MovieNightInvitationController::class, 'respond'])
         ->whereNumber('night')->middleware('throttle:30,1')->name('movie-nights.respond');
+
+    Route::get('/movie-nights/{night}/calendar.ics', [CalendarExportController::class, 'night'])
+        ->whereNumber('night')->middleware('throttle:30,1')->name('movie-nights.calendar.ics');
+
+    Route::get('/movie-nights/{night}/calendar/google', [CalendarExportController::class, 'nightGoogle'])
+        ->whereNumber('night')->middleware('throttle:30,1')->name('movie-nights.calendar.google');
 
     Route::post('/movie-nights/{night}/candidates', [MovieNightVotingController::class, 'propose'])
         ->whereNumber('night')->name('movie-nights.candidates.store');
