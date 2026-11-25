@@ -61,6 +61,22 @@ class MovieNightPolicy
             && $night->participants()->where('user_id', $user->id)->exists();
     }
 
+    public function propose(User $user, MovieNight $night): bool
+    {
+        return $night->participants()->where('user_id', $user->id)
+            ->whereIn('response', ['accepted', 'maybe'])->exists();
+    }
+
+    public function vote(User $user, MovieNight $night): bool
+    {
+        return $this->propose($user, $night);
+    }
+
+    public function manageVoting(User $user, MovieNight $night): bool
+    {
+        return $this->isHost($user, $night);
+    }
+
     private function isHost(User $user, MovieNight $night): bool
     {
         return (int) $night->host_user_id === $user->id;

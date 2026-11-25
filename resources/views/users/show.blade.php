@@ -84,6 +84,10 @@
             @include('users.partials.taste-match', ['match' => $tasteMatch])
         @endif
 
+        @if($heatmap !== null)
+            @include('users.partials.heatmap', ['heatmap' => $heatmap])
+        @endif
+
         <div class="section-title"><h2>Recent reviews</h2></div>
         <div class="stack">
             @forelse($reviews as $review)
