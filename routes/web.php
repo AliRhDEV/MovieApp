@@ -25,8 +25,9 @@ use App\Http\Controllers\MovieNightInvitationController;
 use App\Http\Controllers\MovieNightVotingController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
-use App\Http\Controllers\UserBadgesController;
 use App\Http\Controllers\PersonController;
+use App\Http\Controllers\RandomPickController;
+use App\Http\Controllers\UserBadgesController;
 use App\Http\Controllers\PreferencesController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewLikeController;
@@ -97,6 +98,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/movies/upcoming', [MovieController::class, 'upcoming'])
         ->name('movies.upcoming');
+
+    // "Pick for me": a random movie from the watchlist or a list (S3-38).
+    Route::get('/pick', [RandomPickController::class, 'show'])
+        ->name('pick.show');
 
     // Personal recommendations (S3-17): genres, people and loved reviews.
     Route::get('/for-you', [ForYouController::class, 'index'])

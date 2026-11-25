@@ -30,8 +30,14 @@
             @endif
         </div>
 
-        @can('update', $list)
-            <div class="btn-group">
+        <div class="btn-group">
+            @if($movies->isNotEmpty())
+                <a class="btn btn-primary" href="{{ route('pick.show', ['source' => 'list', 'list_id' => $list->id]) }}">
+                    @include('partials.icon', ['name' => 'film']) Pick for me
+                </a>
+            @endif
+
+            @can('update', $list)
                 <a class="btn btn-secondary" href="{{ route('lists.edit', $list) }}">
                     @include('partials.icon', ['name' => 'edit']) Edit
                 </a>
@@ -43,8 +49,8 @@
                         @include('partials.icon', ['name' => 'trash']) Delete
                     </button>
                 </form>
-            </div>
-        @endcan
+            @endcan
+        </div>
     </header>
 
     @if($movies->isEmpty())
