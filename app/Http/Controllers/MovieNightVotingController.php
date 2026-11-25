@@ -33,7 +33,7 @@ class MovieNightVotingController extends Controller
             $movie = $movies->findOrCreate($tmdbId);
         } catch (TmdbMovieNotFoundException $e) {
             return back()->withErrors(['tmdb_id' => 'This movie could not be found.']);
-        } catch (ConnectionException | RequestException | RuntimeException $e) {
+        } catch (ConnectionException|RequestException|RuntimeException $e) {
             report($e);
 
             return back()->withErrors(['tmdb_id' => 'Movie details are temporarily unavailable.']);
