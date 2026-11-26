@@ -44,6 +44,22 @@ class MovieList extends Model
 
     public function movies(): BelongsToMany
     {
-        return $this->belongsToMany(Movie::class, 'movie_list_items')->withTimestamps();
+        return $this->belongsToMany(Movie::class, 'movie_list_items')->withPivot('added_by')->withTimestamps();
+    }
+
+    /** Editors this owner has shared the list with (S3-36). Never includes the owner (BR-1). */
+    public function collaborators(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'movie_list_collaborators')->withTimestamps();
+    }
+
+    /** Owner or editor: both may add/remove movies (S3-36 FR-3). */
+    public function isEditableBy(?User $user): bool
+    {
+        if ($user === null) {
+            return false;
+        }
+
+        return $user->id === $this->user_id || $this->collaborators()->whereKey($user->id)->exists();
     }
 }

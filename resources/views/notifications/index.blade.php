@@ -37,7 +37,7 @@
                     $data = $notification->data;
                     $kind = $data['kind'] ?? null;
                     $actorExists = in_array((int) ($data['actor_id'] ?? 0), $activeActorIds, true);
-                    $newKinds = ['movie_night_invited', 'movie_night_response', 'movie_night_voting_opened', 'movie_night_confirmed', 'movie_night_cancelled', 'discussion_message'];
+                    $newKinds = ['movie_night_invited', 'movie_night_response', 'movie_night_voting_opened', 'movie_night_confirmed', 'movie_night_cancelled', 'discussion_message', 'list_collaboration_invited'];
                     // Names and titles are escaped here, then placed into the translated sentence with {!! !!}.
                     $actorHtml = $actorExists
                         ? '<a href="'.e(route('users.show', ['user' => $data['actor_id']])).'">'.e($data['actor_name'] ?? __('Member')).'</a>'
@@ -64,6 +64,8 @@
                         <span class="activity-icon">@include('partials.icon', ['name' => 'trash'])</span>
                     @elseif($kind === 'discussion_message')
                         <span class="activity-icon">@include('partials.icon', ['name' => 'message'])</span>
+                    @elseif($kind === 'list_collaboration_invited')
+                        <span class="activity-icon">@include('partials.icon', ['name' => 'users'])</span>
                     @else
                         <span class="activity-icon">@include('partials.icon', ['name' => 'bell'])</span>
                     @endif
@@ -110,6 +112,8 @@
                                     {{ __(':night was cancelled by :name.', ['night' => $data['night_title'] ?? __('A movie night'), 'name' => $data['actor_name'] ?? __('the host')]) }}
                                 @elseif($kind === 'discussion_message')
                                     {{ trans_choice(':count new message in :room.|:count new messages in :room.', (int) ($data['count'] ?? 1), ['room' => $data['room_name'] ?? __('a discussion')]) }}
+                                @elseif($kind === 'list_collaboration_invited')
+                                    {{ __(':name added you as an editor to :list.', ['name' => $actorName, 'list' => $data['list_title'] ?? __('a list')]) }}
                                 @endif
                             </a>
                         @elseif(!empty($data['message']))

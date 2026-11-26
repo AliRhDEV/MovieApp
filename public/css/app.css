@@ -1348,6 +1348,10 @@ input[type="checkbox"] {
 }
 
 .avatar-sm { width: 30px; height: 30px; font-size: 12.5px; }
+/* Editor avatars under a shared list's title (S3-36). */
+.avatar-stack { display: flex; margin-top: 12px; }
+.avatar-stack .avatar { margin-left: -10px; border: 2px solid var(--surface); }
+.avatar-stack .avatar:first-child { margin-left: 0; }
 .avatar-xl { width: 112px; height: 112px; font-size: 44px; border-width: 3px; border-color: var(--surface); box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
 
 .profile-hero {
