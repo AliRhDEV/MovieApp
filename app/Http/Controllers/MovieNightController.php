@@ -124,7 +124,7 @@ class MovieNightController extends Controller
             ['confirm_cancel.accepted' => 'Tick the box to confirm the cancellation.'],
         );
 
-        $this->nights->cancel($night);
+        $this->nights->cancel($night, $request->user());
 
         return redirect()
             ->route('movie-nights.show', $night)
