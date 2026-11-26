@@ -8,16 +8,16 @@
     <meta name="theme-color" content="#07080c">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <style>.offline-mark svg { width: 28px; height: 28px; }</style>
-    <title>You are offline | MovieApplication</title>
+    <title>{{ __('You are offline') }} | MovieApplication</title>
 </head>
 <body>
     <main class="page">
         <div class="container container-tight">
             <div class="empty-state" style="margin-top:12vh;">
                 <span class="brand-mark offline-mark" style="width:56px;height:56px;border-radius:16px;margin:0 auto;">@include('partials.icon', ['name' => 'logo'])</span>
-                <h1 style="margin:16px 0 4px;color:var(--text);">You are offline</h1>
-                <p>Check your connection and try again.</p>
-                <p><button type="button" class="btn btn-primary" onclick="location.reload()">Retry</button></p>
+                <h1 style="margin:16px 0 4px;color:var(--text);">{{ __('You are offline') }}</h1>
+                <p>{{ __('Check your connection and try again.') }}</p>
+                <p><button type="button" class="btn btn-primary" onclick="location.reload()">{{ __('Retry') }}</button></p>
             </div>
         </div>
     </main>

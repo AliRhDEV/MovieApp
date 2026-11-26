@@ -20,8 +20,8 @@
             </a>
 
             <div class="art-copy">
-                <h2>Every film you love, in one place.</h2>
-                <p>Discover new releases, keep a watchlist, build lists to share, and follow members whose taste you trust.</p>
+                <h2>{{ __('Every film you love, in one place.') }}</h2>
+                <p>{{ __('Discover new releases, keep a watchlist, build lists to share, and follow members whose taste you trust.') }}</p>
             </div>
         </aside>
 

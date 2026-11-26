@@ -38,12 +38,12 @@
                     <div class="error-actions">
                         @auth
                             <a class="btn btn-primary" href="{{ route('movies.index') }}">
-                                @include('partials.icon', ['name' => 'film']) Browse movies
+                                @include('partials.icon', ['name' => 'film']) {{ __('Browse movies') }}
                             </a>
-                            <a class="btn btn-secondary" href="{{ route('lists.public') }}">Public lists</a>
+                            <a class="btn btn-secondary" href="{{ route('lists.public') }}">{{ __('Public lists') }}</a>
                         @else
-                            <a class="btn btn-primary" href="{{ route('login') }}">Log in</a>
-                            <a class="btn btn-secondary" href="{{ url('/') }}">Home</a>
+                            <a class="btn btn-primary" href="{{ route('login') }}">{{ __('Log in') }}</a>
+                            <a class="btn btn-secondary" href="{{ url('/') }}">{{ __('Home') }}</a>
                         @endauth
                     </div>
                 </div>
@@ -54,7 +54,7 @@
     <footer class="site-footer">
         <div class="container">
             <span>&copy; {{ date('Y') }} MovieApplication</span>
-            <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+            <span>{{ __('This product uses the TMDB API but is not endorsed or certified by TMDB.') }}</span>
         </div>
     </footer>
 </body>

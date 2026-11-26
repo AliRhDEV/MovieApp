@@ -1961,3 +1961,7 @@ html:lang(ar) {
 }
 
 .menu-panel .locale-switcher { padding: 4px 10px; margin: 0; }
+
+/* Arrows that point "back" or "forward" flip in right-to-left languages (S3-31 FR-4). */
+.dir-arrow { display: inline-block; }
+[dir="rtl"] .dir-arrow { transform: scaleX(-1); }
