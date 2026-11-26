@@ -15,4 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap">
+@if(app()->getLocale() === 'ar')
+    {{-- Arabic interface font, loaded only for Arabic (S3-31 NFR-2). --}}
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap">
+@endif
 <link rel="stylesheet" href="{{ asset('css/app.css') }}">

@@ -114,6 +114,10 @@
 
                     <div class="menu-divider"></div>
 
+                    @include('partials.locale-switcher')
+
+                    <div class="menu-divider"></div>
+
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="logout">

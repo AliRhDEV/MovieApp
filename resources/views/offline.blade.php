@@ -1,7 +1,7 @@
 {{-- S3-23: shown by the service worker when a page cannot load. Cached on every device, so it holds
      no session data (no CSRF token, no user name) and no links that need the network to look right. --}}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}" dir="{{ config('localization.locales.'.app()->getLocale().'.dir', 'ltr') }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

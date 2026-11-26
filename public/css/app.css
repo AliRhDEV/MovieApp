@@ -1921,3 +1921,43 @@ tr:first-child .rank-num { background: var(--accent); color: var(--accent-ink); 
 .ranked-fill { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
 .ranked-value { text-align: right; color: var(--text-muted); font-size: 13px; }
 .people-card { margin-bottom: 20px; }
+
+/* ---------- Languages (S3-31) ---------- */
+html:lang(ar) {
+    --font-sans: 'Noto Kufi Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Noto Kufi Arabic', 'Outfit', ui-sans-serif, system-ui, sans-serif;
+}
+
+.locale-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 12px;
+}
+
+.locale-switcher-label { font-size: 12px; color: var(--text-muted); margin-inline-end: 4px; }
+
+.locale-switcher button,
+.menu-panel .locale-switcher button {
+    width: auto;
+    padding: 4px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.locale-switcher button:hover:not(:disabled) { color: var(--text); background: var(--surface-2); }
+
+.locale-switcher button[aria-current="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    cursor: default;
+}
+
+.menu-panel .locale-switcher { padding: 4px 10px; margin: 0; }

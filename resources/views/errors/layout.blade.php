@@ -3,7 +3,7 @@
     error can happen before anyone is signed in and the main nav needs a user.
 --}}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}" dir="{{ config('localization.locales.'.app()->getLocale().'.dir', 'ltr') }}">
 <head>
     @include('partials.head')
     <title>@yield('title') | MovieApplication</title>

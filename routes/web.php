@@ -17,6 +17,7 @@ use App\Http\Controllers\ForYouController;
 use App\Http\Controllers\GitHubAuthController; // ADDED
 use App\Http\Controllers\GoogleAuthController; // ADDED
 use App\Http\Controllers\LeaderboardController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MovieController;
 use App\Http\Controllers\MovieListController;
 use App\Http\Controllers\MovieListItemController;
@@ -44,6 +45,11 @@ Route::get('/', function () {
 
 // Installable app (S3-23): public page the service worker shows when the network is down.
 Route::view('/offline', 'offline')->name('offline');
+
+// Language switcher for guests and members (S3-31).
+Route::post('/locale', [LocaleController::class, 'update'])
+    ->middleware('throttle:20,1')
+    ->name('locale.update');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])

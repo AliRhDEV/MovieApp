@@ -31,15 +31,18 @@ class RecommendationService
 
     public function __construct(private MovieApiService $movieApi) {}
 
-    public static function cacheKey(User $user): string
+    public static function cacheKey(User $user, ?string $locale = null): string
     {
-        return "for-you:{$user->id}";
+        // Titles come from TMDB in the member's language (S3-31), so each language is cached separately.
+        return "for-you:{$user->id}:".($locale ?? app()->getLocale());
     }
 
     /** Drop the cached suggestions for this member (FR-7): preferences changed, a review was posted, or a movie was marked watched. */
     public static function forgetFor(User $user): void
     {
-        Cache::forget(self::cacheKey($user));
+        foreach (array_keys(config('localization.locales')) as $locale) {
+            Cache::forget(self::cacheKey($user, $locale));
+        }
     }
 
     /**

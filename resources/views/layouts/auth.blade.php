@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}" dir="{{ config('localization.locales.'.app()->getLocale().'.dir', 'ltr') }}">
 <head>
     @include('partials.head')
 
@@ -31,6 +31,8 @@
                     <span class="brand-mark">@include('partials.icon', ['name' => 'logo'])</span>
                     <span>Movie<em>App</em></span>
                 </a>
+
+                @include('partials.locale-switcher')
 
                 <h1>@yield('title')</h1>
                 @hasSection('lead')
