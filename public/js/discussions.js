@@ -29,6 +29,22 @@
     var timer = null;
     var polling = room.dataset.polling === 'on';
 
+    // Texts in the page language, written by discussions/show.blade.php (S3-31). English is the fallback.
+    var i18n = {};
+    try {
+        i18n = JSON.parse(room.dataset.i18n || '{}');
+    } catch (error) {
+        i18n = {};
+    }
+
+    function t(key, fallback) {
+        return i18n[key] || fallback;
+    }
+
+    // Arabic keeps Western digits (S3-31 FR-6).
+    var pageLang = document.documentElement.lang || 'en';
+    var timeLocale = pageLang === 'ar' ? 'ar-u-nu-latn' : pageLang;
+
     function el(tag, className, text) {
         var node = document.createElement(tag);
         if (className) {
@@ -43,9 +59,9 @@
     function relativeTime(iso) {
         var seconds = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
         if (seconds < 60) {
-            return 'just now';
+            return t('justNow', 'just now');
         }
-        return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return new Date(iso).toLocaleTimeString(timeLocale, { hour: '2-digit', minute: '2-digit' });
     }
 
     /* Same markup as resources/views/discussions/partials/message.blade.php. */
@@ -69,14 +85,14 @@
 
         var bubble = el('div', 'chat-bubble');
         var meta = el('p', 'chat-meta');
-        var author = el('a', '', message.isMine ? 'You' : message.user.name);
+        var author = el('a', '', message.isMine ? t('you', 'You') : message.user.name);
         author.href = '/users/' + message.user.id;
         var time = el('time', '', relativeTime(message.createdAt));
         time.setAttribute('datetime', message.createdAt);
         meta.appendChild(author);
         meta.appendChild(time);
         if (message.isHidden) {
-            meta.appendChild(el('span', 'badge badge-danger', 'Hidden'));
+            meta.appendChild(el('span', 'badge badge-danger', t('hidden', 'Hidden')));
         }
         bubble.appendChild(meta);
 
@@ -95,9 +111,9 @@
             methodInput.type = 'hidden';
             methodInput.name = '_method';
             methodInput.value = 'DELETE';
-            var button = el('button', 'btn btn-ghost btn-sm', 'Delete');
+            var button = el('button', 'btn btn-ghost btn-sm', t('delete', 'Delete'));
             button.type = 'submit';
-            button.setAttribute('aria-label', 'Delete your message');
+            button.setAttribute('aria-label', t('deleteYourMessage', 'Delete your message'));
             deleteForm.appendChild(tokenInput);
             deleteForm.appendChild(methodInput);
             deleteForm.appendChild(button);
@@ -126,7 +142,9 @@
             }
             list.lastElementChild.scrollIntoView({ block: 'nearest' });
             if (announce) {
-                liveRegion.textContent = added === 1 ? '1 new message' : added + ' new messages';
+                liveRegion.textContent = added === 1
+                    ? t('oneNewMessage', '1 new message')
+                    : t('newMessages', ':count new messages').replace(':count', String(added));
             }
         }
     }
@@ -232,15 +250,15 @@
                     }
                     var text = (result.data.errors && result.data.errors.body && result.data.errors.body[0])
                         || result.data.message
-                        || 'Your message could not be sent.';
+                        || t('couldNotSend', 'Your message could not be sent.');
                     if (result.status === 429) {
-                        text = 'You are sending messages too fast. Please wait a moment.';
+                        text = t('tooFast', 'You are sending messages too fast. Please wait a moment.');
                     }
                     formError.textContent = text;
                     formError.hidden = false;
                 })
                 .catch(function () {
-                    formError.textContent = 'Your message could not be sent. Check your connection.';
+                    formError.textContent = t('checkConnection', 'Your message could not be sent. Check your connection.');
                     formError.hidden = false;
                 });
         });

@@ -42,7 +42,7 @@ class CalendarExportController extends Controller
 
         if ($night->isCancelled() && ! $existing) {
             return redirect()->route('movie-nights.show', $night)
-                ->with('status', 'This movie night was cancelled; there is nothing to add to your calendar.');
+                ->with('status', __('This movie night was cancelled; there is nothing to add to your calendar.'));
         }
 
         $sequence = $this->recordSync($user->id, 'ics', $uid, $night, $existing);

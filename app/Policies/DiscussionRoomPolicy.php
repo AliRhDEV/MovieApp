@@ -35,11 +35,11 @@ class DiscussionRoomPolicy
     public function post(User $user, DiscussionRoom $room): Response
     {
         if (! $this->isMember($user, $room)) {
-            return Response::deny('Join this room to post messages.');
+            return Response::deny(__('Join this room to post messages.'));
         }
 
         if ($room->closed_at !== null) {
-            return Response::deny('This room is closed.');
+            return Response::deny(__('This room is closed.'));
         }
 
         return Response::allow();

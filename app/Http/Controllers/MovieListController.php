@@ -55,7 +55,7 @@ class MovieListController extends Controller
 
         return redirect()
             ->route('lists.show', $list)
-            ->with('status', 'List "'.$list->title.'" created.');
+            ->with('status', __('List ":title" created.', ['title' => $list->title]));
     }
 
     public function show(MovieList $list): View
@@ -84,7 +84,7 @@ class MovieListController extends Controller
 
         return redirect()
             ->route('lists.show', $list)
-            ->with('status', 'List updated.');
+            ->with('status', __('List updated.'));
     }
 
     public function destroy(MovieList $list): RedirectResponse
@@ -97,7 +97,7 @@ class MovieListController extends Controller
 
         return redirect()
             ->route('lists.index')
-            ->with('status', 'List "'.$title.'" deleted.');
+            ->with('status', __('List ":title" deleted.', ['title' => $title]));
     }
 
     /** Same rules for create and edit. */

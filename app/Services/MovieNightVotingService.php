@@ -28,13 +28,13 @@ class MovieNightVotingService
             $this->lockedNight($night);
             $this->assertStatus($night, MovieNightStatus::PLANNING);
             if ($night->candidates()->where('movie_id', $movie->id)->exists()) {
-                throw ValidationException::withMessages(['tmdb_id' => 'This movie is already proposed.']);
+                throw ValidationException::withMessages(['tmdb_id' => __('This movie is already proposed.')]);
             }
             if ($night->candidates()->count() >= 8) {
-                throw ValidationException::withMessages(['tmdb_id' => 'This movie night already has eight candidates.']);
+                throw ValidationException::withMessages(['tmdb_id' => __('This movie night already has eight candidates.')]);
             }
             if ($night->candidates()->where('proposed_by', $user->id)->count() >= 2) {
-                throw ValidationException::withMessages(['tmdb_id' => 'You can propose at most two movies.']);
+                throw ValidationException::withMessages(['tmdb_id' => __('You can propose at most two movies.')]);
             }
 
             return $night->candidates()->create(['movie_id' => $movie->id, 'proposed_by' => $user->id]);
@@ -56,7 +56,7 @@ class MovieNightVotingService
             $this->lockedNight($night);
             $this->assertStatus($night, MovieNightStatus::PLANNING);
             if ($night->candidates()->count() < 2) {
-                throw ValidationException::withMessages(['night' => 'Add at least two movies before opening the vote.']);
+                throw ValidationException::withMessages(['night' => __('Add at least two movies before opening the vote.')]);
             }
             $night->update([
                 'status' => MovieNightStatus::VOTING,
@@ -74,7 +74,7 @@ class MovieNightVotingService
             $this->assertVotingOpen($night);
             $candidate = $night->candidates()->whereKey($candidateId)->first();
             if (! $candidate) {
-                throw ValidationException::withMessages(['candidate_id' => 'Choose a movie from this night.']);
+                throw ValidationException::withMessages(['candidate_id' => __('Choose a movie from this night.')]);
             }
             $participant = $night->participants()->where('user_id', $user->id)
                 ->whereIn('response', ['accepted', 'maybe'])->firstOrFail();
@@ -103,7 +103,7 @@ class MovieNightVotingService
             $this->assertStatus($night, MovieNightStatus::VOTING);
             $candidates = $this->results($night);
             if ($candidates->isEmpty()) {
-                throw ValidationException::withMessages(['night' => 'Add a candidate before closing the vote.']);
+                throw ValidationException::withMessages(['night' => __('Add a candidate before closing the vote.')]);
             }
             $max = $candidates->max('votes_count');
             $tied = $candidates->where('votes_count', $max);
@@ -114,7 +114,7 @@ class MovieNightVotingService
                 $winner = $tied->firstWhere('id', $winnerId);
                 if (! $winner) {
                     throw ValidationException::withMessages([
-                        'winner_candidate_id' => 'Choose one of the tied movies.',
+                        'winner_candidate_id' => __('Choose one of the tied movies.'),
                     ]);
                 }
             }
@@ -141,7 +141,7 @@ class MovieNightVotingService
     private function assertStatus(MovieNight $night, string $expected): void
     {
         if ($night->status !== $expected || $night->hasStarted()) {
-            throw ValidationException::withMessages(['night' => 'This movie night is no longer open for that action.']);
+            throw ValidationException::withMessages(['night' => __('This movie night is no longer open for that action.')]);
         }
     }
 
@@ -149,7 +149,7 @@ class MovieNightVotingService
     {
         $this->assertStatus($night, MovieNightStatus::VOTING);
         if ($night->voting_closes_at?->isPast()) {
-            throw ValidationException::withMessages(['night' => 'Voting is closed.']);
+            throw ValidationException::withMessages(['night' => __('Voting is closed.')]);
         }
     }
 }

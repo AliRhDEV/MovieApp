@@ -7,15 +7,16 @@
                 <span class="stars" aria-hidden="true">{{ str_repeat('★', (int) $review->rating) }}<span class="off">{{ str_repeat('★', max(0, 5 - (int) $review->rating)) }}</span></span>
                 <span>{{ $review->rating }}/5</span>
                 @if(isset(\App\Support\Sentiment::LABELS[$review->sentiment]))
-                    <span class="chip">{{ \App\Support\Sentiment::ICONS[$review->sentiment] }} {{ \App\Support\Sentiment::LABELS[$review->sentiment] }}</span>
+                    {{-- The stored value stays English (S3-31 BR-2); only the label is translated. --}}
+                    <span class="chip">{{ \App\Support\Sentiment::ICONS[$review->sentiment] }} {{ __(\App\Support\Sentiment::LABELS[$review->sentiment]) }}</span>
                 @endif
                 <span class="dot"></span>
-                <time datetime="{{ $review->created_at->toIso8601String() }}">{{ $review->created_at->format('M j, Y') }}</time>
+                <time datetime="{{ $review->created_at->toIso8601String() }}">{{ $review->created_at->translatedFormat('M j, Y') }}</time>
             </p>
         </div>
         <x-review-body :review="$review" body-class="review-body" />
         <div class="helpful-action">
-            <span>{{ $review->likes_count }} helpful</span>
+            <span>{{ __(':count helpful', ['count' => $review->likes_count]) }}</span>
             @if($review->user_id !== auth()->id())
                 <form action="{{ route($review->liked_by_me ? 'reviews.unlike' : 'reviews.like', $review) }}" method="POST">
                     @csrf
@@ -25,7 +26,7 @@
                     <input type="hidden" name="sort" value="{{ $reviewSort }}">
                     <button class="btn btn-sm {{ $review->liked_by_me ? 'btn-secondary' : 'btn-ghost' }}" type="submit">
                         @include('partials.icon', ['name' => 'thumbs-up'])
-                        {{ $review->liked_by_me ? 'Unlike' : 'Mark helpful' }}
+                        {{ $review->liked_by_me ? __('Unlike') : __('Mark helpful') }}
                     </button>
                 </form>
             @endif
@@ -34,7 +35,7 @@
 @empty
     <div class="empty-state">
         <span class="empty-icon">@include('partials.icon', ['name' => 'message'])</span>
-        <p>No reviews yet.</p>
+        <p>{{ __('No reviews yet.') }}</p>
     </div>
 @endforelse
 

@@ -542,3 +542,35 @@ on retry in the PR and fix it within the sprint.
 
 Do not commit database/e2e.sqlite, playwright-report, or test-results.
 The committed .env.e2e contains disposable test settings only.
+
+## Translations: English, Arabic, French (S3-31)
+
+The interface is available in English, العربية (right-to-left) and Français. Members pick a language with the
+switcher (login page, landing page, account menu); it is saved on their account (`users.locale`). Guests get the
+language they picked, or their browser language.
+
+### Adding text to a page
+
+1. Wrap every sentence a member can read in `__()`, written in English:
+   - Blade: `{{ __('Save changes') }}`, attributes too: `placeholder="{{ __('Search lists by title') }}"`
+   - PHP (flash messages, validation messages, policies): `->with('status', __('List updated.'))`
+   - Values: `__('Hosted by :name', ['name' => $night->host->name])` — never glue sentences together.
+   - Counts: `trans_choice(':count movie|:count movies', $count)`
+2. Add the sentence to **`lang/en.json`, `lang/ar.json` and `lang/fr.json`** (same key in all three).
+   Arabic plurals have six forms: `none|one|two|3–10|11–99|100+` (see existing keys for examples).
+3. Stored values stay English keys (statuses, sentiment, notification kinds); translate only when showing them:
+   `{{ __(\App\Support\MovieNightStatus::label($night->status)) }}`.
+4. Dates: `->translatedFormat('j M Y')` instead of `->format(...)`.
+5. Left/right CSS: add a `[dir="rtl"]` rule next to the existing ones at the end of `public/css/app.css`.
+
+### What CI checks
+
+| Test | Fails when |
+|---|---|
+| `tests/Unit/TranslationKeysTest.php` | a key in `en.json` is missing from `ar.json` or `fr.json` |
+| `tests/Unit/TranslationUsageTest.php` | a sentence used in `__('…')` is missing from `en.json` |
+| `tests/Unit/HardcodedTextTest.php` | a view shows English text (or a placeholder/title/alt/aria-label) without `__()`, or a controller flashes an untranslated message — the failure lists file:line |
+| `tests/Feature/LocalizationTest.php`, `TranslatedPagesTest.php` | the language choice, RTL layout, TMDB language, form errors or emails stop working |
+
+Form error messages for Arabic and French are in `lang/ar/validation.php` and `lang/fr/validation.php`
+(field names under `attributes`).

@@ -1,6 +1,7 @@
 {{--
     Vertical bar chart in inline SVG (S3-21), no chart library.
     $title: visible heading · $bars: [label => value] · $unit: word for the screen-reader table.
+    $chartKey: stable id for the heading (S3-31: the title is translated, so it cannot be used to build the id).
     Colours come from the theme through the .chart-* CSS classes.
 --}}
 @php
@@ -8,7 +9,7 @@
     $count = max(1, count($bars));
     $width = 36 * $count;
     $height = 140;
-    $chartId = 'chart-'.\Illuminate\Support\Str::slug($title);
+    $chartId = 'chart-'.($chartKey ?? \Illuminate\Support\Str::slug($title));
 @endphp
 <figure class="chart-card card">
     <figcaption><h2 id="{{ $chartId }}">{{ $title }}</h2></figcaption>
@@ -30,7 +31,7 @@
     {{-- The same numbers for screen readers (UI-2). --}}
     <table class="sr-only">
         <caption>{{ $title }}</caption>
-        <tr><th scope="col">{{ $labelHeading ?? 'Label' }}</th><th scope="col">{{ $unit }}</th></tr>
+        <tr><th scope="col">{{ $labelHeading ?? __('Label') }}</th><th scope="col">{{ $unit }}</th></tr>
         @foreach($bars as $label => $value)
             <tr><td>{{ $label }}</td><td>{{ $value }}</td></tr>
         @endforeach

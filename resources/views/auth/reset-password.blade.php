@@ -1,7 +1,7 @@
 @extends('layouts.auth')
 
-@section('title', 'Reset password')
-@section('lead', 'Choose a new password for your account.')
+@section('title', __('Reset password'))
+@section('lead', __('Choose a new password for your account.'))
 
 @section('content')
     <form method="POST" action="{{ route('password.update') }}">
@@ -10,7 +10,7 @@
         <input type="hidden" name="token" value="{{ $token }}">
 
         <div class="field">
-            <label for="email">Email</label>
+            <label for="email">{{ __('Email') }}</label>
             <input
                 id="email"
                 type="email"
@@ -23,7 +23,7 @@
         </div>
 
         <div class="field">
-            <label for="password">New password</label>
+            <label for="password">{{ __('New password') }}</label>
             <input
                 id="password"
                 type="password"
@@ -35,7 +35,7 @@
         </div>
 
         <div class="field">
-            <label for="password_confirmation">Confirm new password</label>
+            <label for="password_confirmation">{{ __('Confirm new password') }}</label>
             <input
                 id="password_confirmation"
                 type="password"
@@ -46,15 +46,15 @@
             >
         </div>
 
-        <button class="btn btn-primary" type="submit">Reset password</button>
+        <button class="btn btn-primary" type="submit">{{ __('Reset password') }}</button>
     </form>
 
     <div class="auth-links">
         <p>
-            <a href="{{ route('password.request') }}">Request a new reset link</a>
+            <a href="{{ route('password.request') }}">{{ __('Request a new reset link') }}</a>
         </p>
         <p>
-            <a href="{{ route('login') }}">Back to login</a>
+            <a href="{{ route('login') }}">{{ __('Back to login') }}</a>
         </p>
     </div>
 @endsection

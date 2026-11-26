@@ -5,31 +5,31 @@
 @endphp
 
 <section class="panel" id="vote" aria-labelledby="night-candidates">
-    <h2 id="night-candidates">Movie candidates ({{ $candidates->count() }})</h2>
+    <h2 id="night-candidates">{{ __('Movie candidates (:count)', ['count' => $candidates->count()]) }}</h2>
     @error('tmdb_id') <div class="field-error" role="alert">{{ $message }}</div> @enderror
     @error('candidate_id') <div class="field-error" role="alert">{{ $message }}</div> @enderror
     @error('winner_candidate_id') <div class="field-error" role="alert">{{ $message }}</div> @enderror
     @if($night->voting_closes_at && $night->status === \App\Support\MovieNightStatus::VOTING)
-        <p>Voting closes <time datetime="{{ $night->voting_closes_at->toIso8601String() }}">{{ $night->voting_closes_at->timezone(config('app.timezone'))->format('j M Y H:i') }}</time>.</p>
+        <p>{{ __('Voting closes') }} <time datetime="{{ $night->voting_closes_at->toIso8601String() }}">{{ $night->voting_closes_at->timezone(config('app.timezone'))->translatedFormat('j M Y H:i') }}</time>.</p>
     @endif
 
     @include('movie-nights.partials.results')
 
     @can('propose', $night)
         @if($isPlanning)
-            <h3>Find a movie to propose</h3>
+            <h3>{{ __('Find a movie to propose') }}</h3>
             <form method="GET" action="{{ route('movie-nights.show', $night) }}">
-                <label for="movie-q">Search TMDB</label>
+                <label for="movie-q">{{ __('Search TMDB') }}</label>
                 <div class="actions">
                     <input id="movie-q" type="search" maxlength="100" name="movie_q" value="{{ $movieSearch }}">
-                    <button class="btn btn-secondary" type="submit">Search movies</button>
+                    <button class="btn btn-secondary" type="submit">{{ __('Search movies') }}</button>
                 </div>
             </form>
             @if($movieSearchError)
                 <div class="alert alert-error" role="alert">{{ $movieSearchError }}</div>
             @endif
             @if($movieSearch !== '' && ! $movieSearchError && ! $movieResults)
-                <p>No movies found.</p>
+                <p>{{ __('No movies found.') }}</p>
             @endif
             @if($movieResults)
                 <div class="movie-grid">
@@ -39,7 +39,7 @@
                             <form method="POST" action="{{ route('movie-nights.candidates.store', $night) }}">
                                 @csrf
                                 <input type="hidden" name="tmdb_id" value="{{ $movie['id'] }}">
-                                <button class="btn btn-primary btn-sm" type="submit">Propose {{ $movie['title'] }}</button>
+                                <button class="btn btn-primary btn-sm" type="submit">{{ __('Propose :title', ['title' => $movie['title']]) }}</button>
                             </form>
                         </div>
                     @endforeach
@@ -49,7 +49,7 @@
             @if($myVote)
                 <form method="POST" action="{{ route('movie-nights.votes.destroy', $night) }}">
                     @csrf @method('DELETE')
-                    <button class="btn btn-secondary btn-sm" type="submit">Remove my vote</button>
+                    <button class="btn btn-secondary btn-sm" type="submit">{{ __('Remove my vote') }}</button>
                 </form>
             @endif
         @endif
@@ -59,10 +59,10 @@
         @if($isPlanning)
             <form method="POST" action="{{ route('movie-nights.voting.open', $night) }}">
                 @csrf
-                <label for="voting-closes-at">Voting closes (optional)</label>
+                <label for="voting-closes-at">{{ __('Voting closes (optional)') }}</label>
                 <input id="voting-closes-at" type="datetime-local" name="voting_closes_at" value="{{ old('voting_closes_at') }}">
                 @error('voting_closes_at') <div class="field-error">{{ $message }}</div> @enderror
-                <button class="btn btn-primary" type="submit">Open voting</button>
+                <button class="btn btn-primary" type="submit">{{ __('Open voting') }}</button>
             </form>
         @elseif($isVoting)
             @include('movie-nights.partials.tie-break')

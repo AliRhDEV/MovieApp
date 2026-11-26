@@ -26,10 +26,10 @@ class StoreMovieNightRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'starts_at.after' => 'Choose a date and time in the future.',
-            'location.required_without' => 'Add a place or a meeting link.',
-            'meeting_url.required_without' => 'Add a place or a meeting link.',
-            'meeting_url.url' => 'The meeting link must start with http:// or https://.',
+            'starts_at.after' => __('Choose a date and time in the future.'),
+            'location.required_without' => __('Add a place or a meeting link.'),
+            'meeting_url.required_without' => __('Add a place or a meeting link.'),
+            'meeting_url.url' => __('The meeting link must start with http:// or https://.'),
         ];
     }
 }

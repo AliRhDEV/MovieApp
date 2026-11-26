@@ -24,18 +24,18 @@ class ReviewController extends Controller
         $existingMovie = Movie::where('tmdb_id', $id)->first();
         if ($existingMovie && $request->user()->reviews()->where('movie_id', $existingMovie->id)->exists()) {
             return redirect()->route('movies.show', $id)
-                ->withErrors(['review' => 'You have already reviewed this movie.']);
+                ->withErrors(['review' => __('You have already reviewed this movie.')]);
         }
 
         try {
             $movie = $localMovies->findOrCreate($id);
         } catch (TmdbMovieNotFoundException $e) {
-            abort(404, 'This movie could not be found.');
+            abort(404, __('This movie could not be found.'));
         } catch (ConnectionException|RequestException|RuntimeException $e) {
             report($e);
 
             return redirect()->route('movies.show', $id)
-                ->withErrors(['movie' => 'Movie details are temporarily unavailable. Please try again later.'])
+                ->withErrors(['movie' => __('Movie details are temporarily unavailable. Please try again later.')])
                 ->withInput();
         }
 
@@ -51,11 +51,11 @@ class ReviewController extends Controller
 
         if (! $review->wasRecentlyCreated) {
             return redirect()->route('movies.show', $id)
-                ->withErrors(['review' => 'You have already reviewed this movie.']);
+                ->withErrors(['review' => __('You have already reviewed this movie.')]);
         }
 
         return redirect()->route('movies.show', $id)
-            ->with('status', 'Your review was added.');
+            ->with('status', __('Your review was added.'));
     }
 
     public function edit(Review $review): View
@@ -79,7 +79,7 @@ class ReviewController extends Controller
         ]);
 
         return redirect()->route('movies.show', $review->movie->tmdb_id)
-            ->with('status', 'Your review was updated.');
+            ->with('status', __('Your review was updated.'));
     }
 
     public function destroy(Review $review): RedirectResponse
@@ -90,7 +90,7 @@ class ReviewController extends Controller
         $review->delete();
 
         return redirect()->route('movies.show', $tmdbId)
-            ->with('status', 'Your review was deleted.');
+            ->with('status', __('Your review was deleted.'));
     }
 
     private function validatedReview(Request $request): array

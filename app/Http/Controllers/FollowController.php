@@ -26,7 +26,7 @@ class FollowController extends Controller
 
         if ($viewer->is($user)) {
             return $this->backToProfile($user)
-                ->with('error', 'You cannot follow yourself.');
+                ->with('error', __('You cannot follow yourself.'));
         }
 
         // Blocked accounts cannot gain new followers.
@@ -44,7 +44,7 @@ class FollowController extends Controller
         $this->suggestions->forget($viewer->id);
 
         return $this->redirectAfter($request, $user)
-            ->with('status', "You are now following {$user->name}.");
+            ->with('status', __('You are now following :name.', ['name' => $user->name]));
     }
 
     /** Stop following a member. Unfollowing someone you do not follow is harmless. */
@@ -54,7 +54,7 @@ class FollowController extends Controller
         $this->suggestions->forget($request->user()->id);
 
         return $this->redirectAfter($request, $user)
-            ->with('status', "You unfollowed {$user->name}.");
+            ->with('status', __('You unfollowed :name.', ['name' => $user->name]));
     }
 
     /** Back to the feed or the suggestions page when the button says so, otherwise to the profile. */

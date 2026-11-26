@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', $profileUser->name . "'s badges")
+@section('title', __(':name\'s badges', ['name' => $profileUser->name]))
 @section('container', 'container-narrow')
 
 @section('content')
     <header class="page-header">
         <div>
-            <a href="{{ route('users.show', ['user' => $profileUser->id]) }}">← Back to profile</a>
-            <h1>{{ $profileUser->name }}'s badges</h1>
+            <a href="{{ route('users.show', ['user' => $profileUser->id]) }}"><span class="dir-arrow" aria-hidden="true">←</span> {{ __('Back to profile') }}</a>
+            <h1>{{ __(':name\'s badges', ['name' => $profileUser->name]) }}</h1>
         </div>
     </header>
     <div class="grid-cards">
@@ -16,15 +16,16 @@
             <article class="card" @unless($hasBadge) style="opacity:.6;" @endunless>
                 <h2>
                     @include('partials.icon', ['name' => $hasBadge ? $badge->icon : 'lock'])
-                    {{ $badge->name }}
+                    {{-- Badge names and descriptions are stored in English (config/badges.php); each one is a key in lang/*.json. --}}
+                    {{ __($badge->name) }}
                 </h2>
-                <p>{{ $badge->description }}</p>
+                <p>{{ __($badge->description) }}</p>
                 @if($hasBadge)
-                    <p>Earned {{ $earned[$badge->key]->pivot->awarded_at->format('Y-m-d') }}</p>
+                    <p>{{ __('Earned :date', ['date' => $earned[$badge->key]->pivot->awarded_at->format('Y-m-d')]) }}</p>
                 @elseif($isOwner)
-                    <p>Locked · {{ min($progress[$badge->key], config('badges.'.$badge->key.'.target')) }} / {{ config('badges.'.$badge->key.'.target') }}</p>
+                    <p>{{ __('Locked') }} · {{ min($progress[$badge->key], config('badges.'.$badge->key.'.target')) }} / {{ config('badges.'.$badge->key.'.target') }}</p>
                 @else
-                    <p>Locked</p>
+                    <p>{{ __('Locked') }}</p>
                 @endif
             </article>
         @endforeach

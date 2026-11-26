@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}" dir="{{ config('localization.locales.'.app()->getLocale().'.dir', 'ltr') }}">
 <head>
     @include('partials.head')
 
@@ -19,7 +19,7 @@
     <footer class="site-footer">
         <div class="container">
             <span>&copy; {{ date('Y') }} MovieApplication</span>
-            <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+            <span>{{ __('This product uses the TMDB API but is not endorsed or certified by TMDB.') }}</span>
         </div>
     </footer>
 

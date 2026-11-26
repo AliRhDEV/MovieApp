@@ -4,7 +4,7 @@
         @csrf
         @method('DELETE')
         <button class="btn btn-secondary" type="submit">
-            @include('partials.icon', ['name' => 'bookmark']) In your watchlist ✓ · Remove
+            @include('partials.icon', ['name' => 'bookmark']) {{ __('In your watchlist') }} ✓ · {{ __('Remove') }}
         </button>
     </form>
 @else
@@ -12,7 +12,7 @@
         @csrf
         <input type="hidden" name="tmdb_id" value="{{ $movie['id'] }}">
         <button class="btn btn-primary" type="submit">
-            @include('partials.icon', ['name' => 'bookmark']) Add to watchlist
+            @include('partials.icon', ['name' => 'bookmark']) {{ __('Add to watchlist') }}
         </button>
     </form>
 @endif

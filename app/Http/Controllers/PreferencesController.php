@@ -49,7 +49,7 @@ class PreferencesController extends Controller
 
         return redirect()
             ->route('preferences.edit')
-            ->with('status', 'Your preferences were saved.');
+            ->with('status', __('Your preferences were saved.'));
     }
 
     /** Dismiss the "tell us what you like" banner without choosing genres (US-3). */
