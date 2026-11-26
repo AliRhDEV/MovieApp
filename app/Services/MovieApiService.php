@@ -90,7 +90,8 @@ class MovieApiService
     public function getMovieDetails(int $id): array
     {
         return $this->get('movie/'.$id, [
-            'append_to_response' => 'credits,videos,recommendations',
+            // 'watch/providers' adds the where-to-watch data (S3-37) to this same request.
+            'append_to_response' => 'credits,videos,recommendations,watch/providers',
         ]);
     }
 

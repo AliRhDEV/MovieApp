@@ -1279,6 +1279,18 @@ input[type="checkbox"] {
 .review-sort label { margin: 0; color: var(--text-muted); font-weight: 500; }
 .review-sort select { width: auto; padding-block: 8px; }
 
+/* Where to watch: provider chips with logos, country switcher (S3-37). */
+.where-to-watch { display: grid; gap: 14px; margin-bottom: 8px; }
+.where-to-watch-region { display: flex; align-items: center; gap: 10px; }
+.where-to-watch-region label { margin: 0; color: var(--text-muted); font-weight: 500; }
+.where-to-watch-region select { width: auto; padding-block: 8px; }
+.where-to-watch-row { display: flex; align-items: center; gap: 14px; }
+.where-to-watch-label { flex: none; width: 56px; }
+.provider-chip { gap: 8px; color: var(--text); }
+.provider-chip:hover { border-color: var(--border-strong); }
+.provider-logo { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; }
+.where-to-watch .attribution { margin: 0; }
+
 .review-card {
     padding: 18px 20px;
     margin: 0 0 12px;

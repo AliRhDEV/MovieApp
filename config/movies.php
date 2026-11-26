@@ -55,4 +55,15 @@ return [
     // Minimum TMDB rating choices.
     'ratings' => [5, 6, 7, 8, 9],
 
+    // Regions TMDB can return watch-provider data for (S3-37). One source for the
+    // request validation and the "Country" select (BR-2); LB is the default.
+    'regions' => [
+        'LB' => 'Lebanon',
+        'FR' => 'France',
+        'US' => 'United States',
+        'AE' => 'United Arab Emirates',
+        'SA' => 'Saudi Arabia',
+        'GB' => 'United Kingdom',
+    ],
+
 ];
