@@ -1,9 +1,9 @@
 @php
     $groups = [
-        'accepted' => ['label' => 'Going', 'badge' => 'badge-success'],
-        'maybe' => ['label' => 'Maybe', 'badge' => 'badge-accent'],
-        'pending' => ['label' => 'Invited, no answer', 'badge' => 'badge-private'],
-        'declined' => ['label' => "Can't go", 'badge' => 'badge-danger'],
+        'accepted' => ['label' => __('Going'), 'badge' => 'badge-success'],
+        'maybe' => ['label' => __('Maybe'), 'badge' => 'badge-accent'],
+        'pending' => ['label' => __('Invited, no answer'), 'badge' => 'badge-private'],
+        'declined' => ['label' => __("Can't go"), 'badge' => 'badge-danger'],
     ];
     $canRemove = auth()->id() === $night->host_user_id
         && in_array($night->status, \App\Support\MovieNightStatus::EDITABLE, true)
@@ -15,7 +15,7 @@
     <section class="panel" aria-label="{{ $group['label'] }}">
         <h3><span class="badge {{ $group['badge'] }}">{{ $group['label'] }} ({{ $members->count() }})</span></h3>
         @if($members->isEmpty())
-            <p class="meta">No members yet.</p>
+            <p class="meta">{{ __('No members yet.') }}</p>
         @else
             <ul class="participant-list">
                 @foreach($members as $participant)
@@ -28,15 +28,15 @@
                         @if($participant->user)
                             <a href="{{ route('users.show', $participant->user) }}">{{ $participant->user->name }}</a>
                         @else
-                            <span>Former member</span>
+                            <span>{{ __('Former member') }}</span>
                         @endif
                         @if($participant->user_id === $night->host_user_id)
-                            <span class="badge badge-accent">Host</span>
+                            <span class="badge badge-accent">{{ __('Host') }}</span>
                         @elseif($canRemove)
                             <form method="POST" action="{{ route('movie-nights.invitations.destroy', [$night, $participant]) }}">
                                 @csrf
                                 @method('DELETE')
-                                <button class="btn btn-secondary btn-sm" type="submit" aria-label="Remove {{ $participant->user?->name ?? 'member' }}">Remove</button>
+                                <button class="btn btn-secondary btn-sm" type="submit" aria-label="{{ __('Remove :name', ['name' => $participant->user?->name ?? __('member')]) }}">{{ __('Remove') }}</button>
                             </form>
                         @endif
                     </li>

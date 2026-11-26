@@ -17,8 +17,13 @@ class LocaleController extends Controller
 
         $request->session()->put('locale', $validated['locale']);
 
-        // locale is not mass assignable, so a profile form can never change it by accident.
-        $request->user()?->forceFill(['locale' => $validated['locale']])->save();
+        if ($request->user()) {
+            // locale is not mass assignable, so a profile form can never change it by accident.
+            $request->user()->forceFill(['locale' => $validated['locale']])->save();
+        } else {
+            // Picked on the login page: RememberLocaleOnLogin saves it to the account at sign-in.
+            $request->session()->put('locale_picked_as_guest', true);
+        }
 
         return back();
     }

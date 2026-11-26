@@ -1,16 +1,16 @@
 @extends('layouts.app')
 
-@section('title', 'My Lists')
+@section('title', __('My Lists'))
 
 @section('content')
     <header class="page-header">
         <div>
-            <span class="eyebrow">@include('partials.icon', ['name' => 'list']) Collections</span>
-            <h1>My lists</h1>
-            <p class="page-subtitle">Group movies your way, for example "Best of 2010" or "Movies to watch with friends".</p>
+            <span class="eyebrow">@include('partials.icon', ['name' => 'list']) {{ __('Collections') }}</span>
+            <h1>{{ __('My lists') }}</h1>
+            <p class="page-subtitle">{{ __('Group movies your way, for example "Best of 2010" or "Movies to watch with friends".') }}</p>
         </div>
         <a class="btn btn-primary" href="{{ route('lists.create') }}">
-            @include('partials.icon', ['name' => 'plus']) New list
+            @include('partials.icon', ['name' => 'plus']) {{ __('New list') }}
         </a>
     </header>
 
@@ -21,7 +21,7 @@
     @if($lists->isEmpty())
         <div class="empty-state">
             <span class="empty-icon">@include('partials.icon', ['name' => 'list'])</span>
-            <p>You have no lists yet. Create your first one with "New list".</p>
+            <p>{{ __('You have no lists yet. Create your first one with "New list".') }}</p>
         </div>
     @else
         <div class="grid-cards">
@@ -30,9 +30,9 @@
                     <div class="meta">
                         <span class="badge {{ $list->is_public ? 'badge-public' : 'badge-private' }}">
                             @include('partials.icon', ['name' => $list->is_public ? 'globe' : 'lock'])
-                            {{ $list->is_public ? 'Public' : 'Private' }}
+                            {{ $list->is_public ? __('Public') : __('Private') }}
                         </span>
-                        <span>{{ $list->movies_count }} {{ \Illuminate\Support\Str::plural('movie', $list->movies_count) }}</span>
+                        <span>{{ trans_choice(':count movie|:count movies', $list->movies_count) }}</span>
                     </div>
                     <h2 class="card-title"><a href="{{ route('lists.show', $list) }}">{{ $list->title }}</a></h2>
                     @if($list->description)

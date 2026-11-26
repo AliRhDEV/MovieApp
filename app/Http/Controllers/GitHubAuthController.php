@@ -30,7 +30,7 @@ class GitHubAuthController extends Controller
     {
         if ($request->has('error')) {
             return redirect()->route('login')->withErrors([
-                'email' => 'GitHub sign-in was cancelled. Please try again.',
+                'email' => __('GitHub sign-in was cancelled. Please try again.'),
             ]);
         }
 
@@ -38,11 +38,11 @@ class GitHubAuthController extends Controller
             $githubUser = Socialite::driver('github')->user();
         } catch (InvalidStateException $exception) {
             return redirect()->route('login')->withErrors([
-                'email' => 'Your sign-in session expired. Please try again.',
+                'email' => __('Your sign-in session expired. Please try again.'),
             ]);
         } catch (GuzzleException $exception) {
             return redirect()->route('login')->withErrors([
-                'email' => 'GitHub sign-in is unavailable. Please try again.',
+                'email' => __('GitHub sign-in is unavailable. Please try again.'),
             ]);
         }
 
@@ -54,7 +54,7 @@ class GitHubAuthController extends Controller
             || ! $githubUser->token
         ) {
             return redirect()->route('login')->withErrors([
-                'email' => 'GitHub did not return a valid account.',
+                'email' => __('GitHub did not return a valid account.'),
             ]);
         }
 
@@ -71,13 +71,13 @@ class GitHubAuthController extends Controller
                 ]);
         } catch (ConnectionException $exception) {
             return redirect()->route('login')->withErrors([
-                'email' => 'GitHub email verification is unavailable. Please try again.',
+                'email' => __('GitHub email verification is unavailable. Please try again.'),
             ]);
         }
 
         if (! $response->successful() || ! is_array($response->json())) {
             return redirect()->route('login')->withErrors([
-                'email' => 'Your GitHub email could not be verified. Please try again.',
+                'email' => __('Your GitHub email could not be verified. Please try again.'),
             ]);
         }
 
@@ -95,7 +95,7 @@ class GitHubAuthController extends Controller
             || ! filter_var($email, FILTER_VALIDATE_EMAIL)
         ) {
             return redirect()->route('login')->withErrors([
-                'email' => 'Please verify your primary email address on GitHub before signing in.',
+                'email' => __('Please verify your primary email address on GitHub before signing in.'),
             ]);
         }
 
@@ -121,7 +121,7 @@ class GitHubAuthController extends Controller
 
                 if ($user?->is_blocked) {
                     throw ValidationException::withMessages([
-                        'email' => 'Your account has been blocked. Please contact an administrator.',
+                        'email' => __('Your account has been blocked. Please contact an administrator.'),
                     ]);
                 }
 
@@ -153,7 +153,7 @@ class GitHubAuthController extends Controller
 
                     if ($existingGitHubAccount) {
                         throw ValidationException::withMessages([
-                            'email' => 'This account is already linked to a different GitHub account.',
+                            'email' => __('This account is already linked to a different GitHub account.'),
                         ]);
                     }
 
@@ -167,7 +167,7 @@ class GitHubAuthController extends Controller
             });
         } catch (QueryException $exception) {
             return redirect()->route('login')->withErrors([
-                'email' => 'Your account could not be linked. Please try signing in again.',
+                'email' => __('Your account could not be linked. Please try signing in again.'),
             ]);
         }
 

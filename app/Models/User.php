@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -157,5 +158,11 @@ class User extends Authenticatable
     public function calendarSyncEvents(): HasMany
     {
         return $this->hasMany(CalendarSyncEvent::class);
+    }
+
+    /** Emails and notifications (e.g. password reset) are sent in the member's chosen language (S3-31). */
+    public function preferredLocale(): ?string
+    {
+        return $this->locale;
     }
 }

@@ -141,7 +141,7 @@ class MovieNightService
     {
         if (! in_array($night->status, MovieNightStatus::EDITABLE, true) || $night->hasStarted()) {
             throw ValidationException::withMessages([
-                'night' => 'This movie night has started or is no longer open for invitations and replies.',
+                'night' => __('This movie night has started or is no longer open for invitations and replies.'),
             ]);
         }
     }

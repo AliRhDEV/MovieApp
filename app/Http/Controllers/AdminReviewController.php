@@ -57,7 +57,7 @@ class AdminReviewController extends Controller
             $this->recordModeration($request, $review, true);
         }
 
-        return back()->with('status', 'The review has been hidden.');
+        return back()->with('status', __('The review has been hidden.'));
     }
 
     /** Make a hidden review public again. */
@@ -67,7 +67,7 @@ class AdminReviewController extends Controller
             $this->recordModeration($request, $review, false);
         }
 
-        return back()->with('status', 'The review is visible again.');
+        return back()->with('status', __('The review is visible again.'));
     }
 
     private function recordModeration(Request $request, Review $review, bool $hidden): void

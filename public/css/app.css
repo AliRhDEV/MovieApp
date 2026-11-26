@@ -1965,3 +1965,32 @@ html:lang(ar) {
 /* Arrows that point "back" or "forward" flip in right-to-left languages (S3-31 FR-4). */
 .dir-arrow { display: inline-block; }
 [dir="rtl"] .dir-arrow { transform: scaleX(-1); }
+
+/* ---------- Right-to-left (Arabic) overrides (S3-31 FR-4, UI-2) ----------
+   Each rule mirrors a left/right rule above. Kept in one block so the main theme stays readable. */
+[dir="rtl"] .nav-actions { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .count-badge { right: auto; left: 0; }
+[dir="rtl"] .menu-panel { right: auto; left: 0; }
+[dir="rtl"] .menu-panel form button { text-align: right; }
+[dir="rtl"] .menu > summary { padding-right: 0; padding-left: 8px; }
+[dir="rtl"] .section-title h2::before { margin-right: 0; margin-left: 10px; }
+[dir="rtl"] .alert ul { padding-left: 0; padding-right: 18px; }
+[dir="rtl"] input[type="file"]::file-selector-button { margin-right: 0; margin-left: 12px; }
+[dir="rtl"] select { padding-right: 14px; padding-left: 38px; background-position: left 12px center; }
+[dir="rtl"] .search-bar .search-icon { margin-left: 0; margin-right: 10px; }
+[dir="rtl"] .movie-card .rating-pill { left: auto; right: 10px; }
+[dir="rtl"] .movie-card .card-watchlist { right: auto; left: 10px; }
+[dir="rtl"] .new { margin-left: 0; margin-right: 6px; }
+[dir="rtl"] .table td { text-align: right; }
+[dir="rtl"] .privacy-toggle-track::after { left: auto; right: 3px; }
+[dir="rtl"] .privacy-toggle input:checked + .privacy-toggle-track::after { transform: translateX(-16px); }
+[dir="rtl"] .stat-card::after { right: auto; left: -30px; }
+[dir="rtl"] .rank-num { margin-right: 0; margin-left: 8px; }
+[dir="rtl"] .auth-art { border-right: 0; border-left: 1px solid var(--border); }
+[dir="rtl"] .chat-delete { right: auto; left: 2px; }
+[dir="rtl"] .chat-message.is-mine .chat-bubble { border-radius: 14px 14px 14px 4px; }
+[dir="rtl"] .ranked-value { text-align: left; }
+/* Numbers, emails and links stay left-to-right inside Arabic sentences. */
+[dir="rtl"] input[type="email"],
+[dir="rtl"] input[type="url"],
+[dir="rtl"] input[type="number"] { direction: ltr; text-align: right; }

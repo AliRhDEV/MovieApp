@@ -100,27 +100,27 @@ class AdminDiscussionController extends Controller
     {
         $this->moderation->setMessageHidden($message, $request->user(), true);
 
-        return back()->with('status', 'The message has been hidden.');
+        return back()->with('status', __('The message has been hidden.'));
     }
 
     public function restore(Request $request, DiscussionMessage $message): RedirectResponse
     {
         $this->moderation->setMessageHidden($message, $request->user(), false);
 
-        return back()->with('status', 'The message is visible again.');
+        return back()->with('status', __('The message is visible again.'));
     }
 
     public function close(Request $request, DiscussionRoom $room): RedirectResponse
     {
         $this->moderation->setRoomClosed($room, $request->user(), true);
 
-        return back()->with('status', 'The room has been closed.');
+        return back()->with('status', __('The room has been closed.'));
     }
 
     public function reopen(Request $request, DiscussionRoom $room): RedirectResponse
     {
         $this->moderation->setRoomClosed($room, $request->user(), false);
 
-        return back()->with('status', 'The room has been reopened.');
+        return back()->with('status', __('The room has been reopened.'));
     }
 }

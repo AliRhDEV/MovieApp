@@ -23,8 +23,8 @@ class AddRoomMembersRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'user_ids.required' => 'Choose at least one member to add.',
-            'user_ids.max' => 'You can add at most 20 members at a time.',
+            'user_ids.required' => __('Choose at least one member to add.'),
+            'user_ids.max' => __('You can add at most 20 members at a time.'),
         ];
     }
 }

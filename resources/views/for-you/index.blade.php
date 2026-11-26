@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'For you')
+@section('title', __('For you'))
 
 @section('content')
     <div class="results-header">
-        <h1>For you</h1>
+        <h1>{{ __('For you') }}</h1>
         <span class="muted">
-            Based on your favourite genres, people and reviews
-            &middot; <a href="{{ route('preferences.edit') }}">Edit preferences</a>
+            {{ __('Based on your favourite genres, people and reviews') }}
+            &middot; <a href="{{ route('preferences.edit') }}">{{ __('Edit preferences') }}</a>
         </span>
     </div>
 
@@ -21,16 +21,16 @@
 
     @if($hint)
         <div class="alert alert-info" role="status">
-            {{ $hint }} &middot; <a href="{{ route('preferences.edit') }}">Go to preferences</a>
+            {{ $hint }} &middot; <a href="{{ route('preferences.edit') }}">{{ __('Go to preferences') }}</a>
         </div>
     @endif
 
     @if($unavailable)
-        <p class="alert alert-error" role="alert">Suggestions are temporarily unavailable.</p>
+        <p class="alert alert-error" role="alert">{{ __('Suggestions are temporarily unavailable.') }}</p>
     @elseif(count($movies) === 0)
         <div class="empty-state">
             <span class="empty-icon">@include('partials.icon', ['name' => 'star'])</span>
-            <p>No suggestions yet. Favourite some genres and people, or write a review, to get started.</p>
+            <p>{{ __('No suggestions yet. Favourite some genres and people, or write a review, to get started.') }}</p>
         </div>
     @else
         <div class="movie-grid">
@@ -40,19 +40,19 @@
         </div>
 
         @if($totalPages > 1)
-            <nav class="pager" aria-label="Pages">
+            <nav class="pager" aria-label="{{ __('Pages') }}">
                 @if($page > 1)
-                    <a href="{{ route('for-you.index', ['page' => $page - 1]) }}" rel="prev">&larr; Previous</a>
+                    <a href="{{ route('for-you.index', ['page' => $page - 1]) }}" rel="prev"><span class="dir-arrow" aria-hidden="true">&larr;</span> {{ __('Previous') }}</a>
                 @else
-                    <span class="disabled">&larr; Previous</span>
+                    <span class="disabled"><span class="dir-arrow" aria-hidden="true">&larr;</span> {{ __('Previous') }}</span>
                 @endif
 
-                <span class="page-status">Page {{ $page }} of {{ $totalPages }}</span>
+                <span class="page-status">{{ __('Page :current of :last', ['current' => $page, 'last' => $totalPages]) }}</span>
 
                 @if($page < $totalPages)
-                    <a href="{{ route('for-you.index', ['page' => $page + 1]) }}" rel="next">Next &rarr;</a>
+                    <a href="{{ route('for-you.index', ['page' => $page + 1]) }}" rel="next">{{ __('Next') }} <span class="dir-arrow" aria-hidden="true">&rarr;</span></a>
                 @else
-                    <span class="disabled">Next &rarr;</span>
+                    <span class="disabled">{{ __('Next') }} <span class="dir-arrow" aria-hidden="true">&rarr;</span></span>
                 @endif
             </nav>
         @endif

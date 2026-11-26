@@ -174,7 +174,7 @@ class RecommendationService
             }
         }
 
-        return 'Popular right now';
+        return __('Popular right now');
     }
 
     /** One TMDB request per favourite genre, one combined request for favourite people, one per loved review (FR-2). */
@@ -228,7 +228,8 @@ class RecommendationService
         $candidates = [];
         $sources = [];
 
-        $peopleLabel = 'With '.$favoritePeople->take(self::MAX_PEOPLE)->pluck('name')->implode(', ');
+        // Reasons are built in the member's language; the cache key includes the locale (S3-31).
+        $peopleLabel = __('With :names', ['names' => $favoritePeople->take(self::MAX_PEOPLE)->pluck('name')->implode(', ')]);
         $lovedTitlesByTmdbId = $lovedReviews->filter(fn ($review) => $review->movie)
             ->keyBy(fn ($review) => $review->movie->tmdb_id)
             ->map(fn ($review) => $review->movie->title);
@@ -244,10 +245,10 @@ class RecommendationService
             [$type, $ref] = str_contains($key, ':') ? explode(':', $key, 2) : [$key, null];
 
             $label = match ($type) {
-                'genre' => 'Because you like '.($genreNames[(int) $ref] ?? 'this genre'),
+                'genre' => __('Because you like :genre', ['genre' => __($genreNames[(int) $ref] ?? 'this genre')]),
                 'people' => $peopleLabel,
-                'loved' => 'Because you loved '.($lovedTitlesByTmdbId[(int) $ref] ?? 'a movie you loved'),
-                default => 'Popular right now',
+                'loved' => __('Because you loved :title', ['title' => $lovedTitlesByTmdbId[(int) $ref] ?? __('a movie you loved')]),
+                default => __('Popular right now'),
             };
 
             foreach ($data['results'] ?? [] as $movie) {
@@ -294,13 +295,13 @@ class RecommendationService
             ->all();
 
         foreach ($movies as &$movie) {
-            $movie['reason'] = 'Popular right now';
+            $movie['reason'] = __('Popular right now');
         }
 
         return [
             'movies' => $movies,
             'unavailable' => false,
-            'hint' => 'Choose your favourite genres to get better suggestions',
+            'hint' => __('Choose your favourite genres to get better suggestions'),
         ];
     }
 }

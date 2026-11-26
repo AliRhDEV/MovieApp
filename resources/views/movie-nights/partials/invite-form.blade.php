@@ -1,10 +1,10 @@
 <section class="panel" aria-labelledby="invite-members">
-    <h2 id="invite-members">Invite members</h2>
+    <h2 id="invite-members">{{ __('Invite members') }}</h2>
     <form method="GET" action="{{ route('movie-nights.show', $night) }}">
-        <label for="invite-q">Search people you follow or who follow you</label>
+        <label for="invite-q">{{ __('Search people you follow or who follow you') }}</label>
         <div class="actions">
             <input id="invite-q" type="search" name="invite_q" maxlength="50" value="{{ $search }}">
-            <button class="btn btn-secondary" type="submit">Search</button>
+            <button class="btn btn-secondary" type="submit">{{ __('Search') }}</button>
         </div>
     </form>
     @error('invite_q') <div class="field-error">{{ $message }}</div> @enderror
@@ -12,7 +12,7 @@
         @csrf
         @error('user_ids') <div class="field-error" role="alert">{{ $message }}</div> @enderror
         @if($invitees->isEmpty())
-            <p class="meta">No eligible members found.</p>
+            <p class="meta">{{ __('No eligible members found.') }}</p>
         @else
             <ul class="participant-list">
                 @foreach($invitees as $member)
@@ -29,7 +29,7 @@
                     </li>
                 @endforeach
             </ul>
-            <button class="btn btn-primary" type="submit">Invite selected</button>
+            <button class="btn btn-primary" type="submit">{{ __('Invite selected') }}</button>
         @endif
     </form>
 </section>

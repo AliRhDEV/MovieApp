@@ -35,7 +35,7 @@ class InviteMembersRequest extends FormRequest
                 ->count();
 
             if ($eligibleCount !== count($ids)) {
-                $validator->errors()->add('user_ids', 'You can only invite people you follow or who follow you.');
+                $validator->errors()->add('user_ids', __('You can only invite people you follow or who follow you.'));
             }
         });
     }
