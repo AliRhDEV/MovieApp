@@ -28,7 +28,7 @@ class GoogleAuthController extends Controller
     {
         if ($request->has('error')) {
             return redirect()->route('login')->withErrors([
-                'email' => 'Google sign-in was cancelled. Please try again.',
+                'email' => __('Google sign-in was cancelled. Please try again.'),
             ]);
         }
 
@@ -36,11 +36,11 @@ class GoogleAuthController extends Controller
             $googleUser = Socialite::driver('google')->user();
         } catch (InvalidStateException $exception) {
             return redirect()->route('login')->withErrors([
-                'email' => 'Your sign-in session expired. Please try again.',
+                'email' => __('Your sign-in session expired. Please try again.'),
             ]);
         } catch (GuzzleException $exception) {
             return redirect()->route('login')->withErrors([
-                'email' => 'Google sign-in is unavailable. Please try again.',
+                'email' => __('Google sign-in is unavailable. Please try again.'),
             ]);
         }
 
@@ -62,7 +62,7 @@ class GoogleAuthController extends Controller
             || ! $emailVerified
         ) {
             return redirect()->route('login')->withErrors([
-                'email' => 'Google must provide a valid, verified email address.',
+                'email' => __('Google must provide a valid, verified email address.'),
             ]);
         }
 
@@ -88,7 +88,7 @@ class GoogleAuthController extends Controller
 
                 if ($user?->is_blocked) {
                     throw ValidationException::withMessages([
-                        'email' => 'Your account has been blocked. Please contact an administrator.',
+                        'email' => __('Your account has been blocked. Please contact an administrator.'),
                     ]);
                 }
 
@@ -118,7 +118,7 @@ class GoogleAuthController extends Controller
 
                     if ($existingGoogleAccount) {
                         throw ValidationException::withMessages([
-                            'email' => 'This account is already linked to a different Google account.',
+                            'email' => __('This account is already linked to a different Google account.'),
                         ]);
                     }
 
@@ -132,7 +132,7 @@ class GoogleAuthController extends Controller
             });
         } catch (QueryException $exception) {
             return redirect()->route('login')->withErrors([
-                'email' => 'Your account could not be linked. Please try signing in again.',
+                'email' => __('Your account could not be linked. Please try signing in again.'),
             ]);
         }
 

@@ -21,6 +21,6 @@ class DeleteAccountRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['confirm_text.in' => 'Type DELETE to confirm account deletion.'];
+        return ['confirm_text.in' => __('Type DELETE to confirm account deletion.')];
     }
 }

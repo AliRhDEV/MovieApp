@@ -31,15 +31,18 @@ class RecommendationService
 
     public function __construct(private MovieApiService $movieApi) {}
 
-    public static function cacheKey(User $user): string
+    public static function cacheKey(User $user, ?string $locale = null): string
     {
-        return "for-you:{$user->id}";
+        // Titles come from TMDB in the member's language (S3-31), so each language is cached separately.
+        return "for-you:{$user->id}:".($locale ?? app()->getLocale());
     }
 
     /** Drop the cached suggestions for this member (FR-7): preferences changed, a review was posted, or a movie was marked watched. */
     public static function forgetFor(User $user): void
     {
-        Cache::forget(self::cacheKey($user));
+        foreach (array_keys(config('localization.locales')) as $locale) {
+            Cache::forget(self::cacheKey($user, $locale));
+        }
     }
 
     /**
@@ -171,7 +174,7 @@ class RecommendationService
             }
         }
 
-        return 'Popular right now';
+        return __('Popular right now');
     }
 
     /** One TMDB request per favourite genre, one combined request for favourite people, one per loved review (FR-2). */
@@ -225,7 +228,8 @@ class RecommendationService
         $candidates = [];
         $sources = [];
 
-        $peopleLabel = 'With '.$favoritePeople->take(self::MAX_PEOPLE)->pluck('name')->implode(', ');
+        // Reasons are built in the member's language; the cache key includes the locale (S3-31).
+        $peopleLabel = __('With :names', ['names' => $favoritePeople->take(self::MAX_PEOPLE)->pluck('name')->implode(', ')]);
         $lovedTitlesByTmdbId = $lovedReviews->filter(fn ($review) => $review->movie)
             ->keyBy(fn ($review) => $review->movie->tmdb_id)
             ->map(fn ($review) => $review->movie->title);
@@ -241,10 +245,10 @@ class RecommendationService
             [$type, $ref] = str_contains($key, ':') ? explode(':', $key, 2) : [$key, null];
 
             $label = match ($type) {
-                'genre' => 'Because you like '.($genreNames[(int) $ref] ?? 'this genre'),
+                'genre' => __('Because you like :genre', ['genre' => __($genreNames[(int) $ref] ?? 'this genre')]),
                 'people' => $peopleLabel,
-                'loved' => 'Because you loved '.($lovedTitlesByTmdbId[(int) $ref] ?? 'a movie you loved'),
-                default => 'Popular right now',
+                'loved' => __('Because you loved :title', ['title' => $lovedTitlesByTmdbId[(int) $ref] ?? __('a movie you loved')]),
+                default => __('Popular right now'),
             };
 
             foreach ($data['results'] ?? [] as $movie) {
@@ -291,13 +295,13 @@ class RecommendationService
             ->all();
 
         foreach ($movies as &$movie) {
-            $movie['reason'] = 'Popular right now';
+            $movie['reason'] = __('Popular right now');
         }
 
         return [
             'movies' => $movies,
             'unavailable' => false,
-            'hint' => 'Choose your favourite genres to get better suggestions',
+            'hint' => __('Choose your favourite genres to get better suggestions'),
         ];
     }
 }

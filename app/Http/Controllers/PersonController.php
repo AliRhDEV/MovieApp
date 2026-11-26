@@ -23,15 +23,15 @@ class PersonController extends Controller
             return response()->view('people.show', [
                 'person' => null,
                 'error' => $notFound
-                    ? 'This person could not be found.'
-                    : 'This page is temporarily unavailable. Please try again later.',
+                    ? __('This person could not be found.')
+                    : __('This page is temporarily unavailable. Please try again later.'),
             ], $notFound ? 404 : 503);
         } catch (ConnectionException|RuntimeException $e) {
             report($e);
 
             return response()->view('people.show', [
                 'person' => null,
-                'error' => 'This page is temporarily unavailable. Please try again later.',
+                'error' => __('This page is temporarily unavailable. Please try again later.'),
             ], 503);
         }
 
@@ -66,7 +66,9 @@ class PersonController extends Controller
             ->take(18)
             ->map(fn (array $movie) => $movie + [
                 // Shown under the title on the card: "as Cobb" for actors, "Director" for crew.
-                'role' => ! empty($movie['character']) ? 'as '.$movie['character'] : ($movie['job'] ?? null),
+                'role' => ! empty($movie['character'])
+                    ? __('as :character', ['character' => $movie['character']])
+                    : ($movie['job'] ?? null),
             ])
             ->values()
             ->all();
@@ -85,14 +87,15 @@ class PersonController extends Controller
             return null;
         }
 
-        $text = $birthday->format('j M Y');
+        // Month names follow the interface language (S3-31 FR-6).
+        $text = $birthday->translatedFormat('j M Y');
 
         if (! empty($person['place_of_birth'])) {
-            $text .= ' in '.$person['place_of_birth'];
+            $text = __(':date in :place', ['date' => $text, 'place' => $person['place_of_birth']]);
         }
 
         if (empty($person['deathday'])) {
-            $text .= ' (age '.$birthday->age.')';
+            $text = __(':text (age :age)', ['text' => $text, 'age' => $birthday->age]);
         }
 
         return $text;

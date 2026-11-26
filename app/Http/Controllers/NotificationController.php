@@ -32,7 +32,7 @@ class NotificationController extends Controller
 
         return redirect()
             ->route('notifications.index')
-            ->with('status', 'All notifications marked as read.');
+            ->with('status', __('All notifications marked as read.'));
     }
 
     /** Mark one notification read and send the member to what it is about (S3-18 FR-9). */

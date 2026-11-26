@@ -66,7 +66,7 @@ class AdminMovieController extends Controller
 
         return redirect()
             ->route('admin.movies.index')
-            ->with('status', "\"{$movie->title}\" was updated.");
+            ->with('status', __('":title" was updated.', ['title' => $movie->title]));
     }
 
     public function destroy(Request $request, Movie $movie): RedirectResponse
@@ -83,6 +83,6 @@ class AdminMovieController extends Controller
 
         return redirect()
             ->route('admin.movies.index')
-            ->with('status', "\"{$title}\" and its related records were deleted.");
+            ->with('status', __('":title" and its related records were deleted.', ['title' => $title]));
     }
 }

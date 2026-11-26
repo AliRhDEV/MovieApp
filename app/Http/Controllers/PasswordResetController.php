@@ -33,7 +33,7 @@ class PasswordResetController extends Controller
             ->route('password.request')
             ->with(
                 'status',
-                'If an eligible account exists for that email, a password reset link has been sent.'
+                __('If an eligible account exists for that email, a password reset link has been sent.')
             );
     }
 
@@ -81,19 +81,23 @@ class PasswordResetController extends Controller
             return redirect()
                 ->back()
                 ->withErrors([
-                    'email' => 'This reset link is invalid or has expired. Please request a new one.',
+                    'email' => __('This reset link is invalid or has expired. Please request a new one.'),
                 ])
                 ->withInput($request->only('email'));
         }
 
+        // Keep the language this device was using (S3-31).
+        $locale = app()->getLocale();
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        $request->session()->put('locale', $locale);
 
         return redirect()
             ->route('login')
             ->with(
                 'status',
-                'Your password has been reset. You can now log in with your new password.'
+                __('Your password has been reset. You can now log in with your new password.')
             );
     }
 }

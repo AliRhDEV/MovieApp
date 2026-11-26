@@ -81,7 +81,7 @@ class MovieController extends Controller
             $totalResults = (int) ($data['total_results'] ?? count($movies));
         } catch (ConnectionException|RequestException|RuntimeException $e) {
             report($e);
-            $error = 'Movies are temporarily unavailable. Please try again later.';
+            $error = __('Movies are temporarily unavailable. Please try again later.');
         }
         // Which of these cards are already in the watchlist: one query for the whole page (S3-01).
         $watchlistTmdbIds = $movies === []
@@ -172,7 +172,7 @@ class MovieController extends Controller
             $totalPages = max(1, min((int) ($data['total_pages'] ?? 1), self::MAX_TMDB_PAGE));
         } catch (ConnectionException|RequestException|RuntimeException $e) {
             report($e);
-            $error = 'Upcoming movies are temporarily unavailable. Please try again later.';
+            $error = __('Upcoming movies are temporarily unavailable. Please try again later.');
         }
 
         return view('movies.upcoming', compact('movies', 'page', 'totalPages', 'error'));
@@ -272,15 +272,15 @@ class MovieController extends Controller
             return response()->view('movies.show', [
                 'movie' => null,
                 'error' => $notFound
-                    ? 'This movie could not be found.'
-                    : 'Movie details are temporarily unavailable. Please try again later.',
+                    ? __('This movie could not be found.')
+                    : __('Movie details are temporarily unavailable. Please try again later.'),
             ], $notFound ? 404 : 503);
         } catch (ConnectionException|RuntimeException $e) {
             report($e);
 
             return response()->view('movies.show', [
                 'movie' => null,
-                'error' => 'Movie details are temporarily unavailable. Please try again later.',
+                'error' => __('Movie details are temporarily unavailable. Please try again later.'),
             ], 503);
         }
     }
@@ -367,10 +367,13 @@ class MovieController extends Controller
         $hours = intdiv($minutes, 60);
         $rest = $minutes % 60;
 
+        // Units follow the interface language (S3-31 FR-6); English stays "2h 28m".
         if ($hours === 0) {
-            return "{$rest}m";
+            return __(':minutesm', ['minutes' => $rest]);
         }
 
-        return $rest === 0 ? "{$hours}h" : "{$hours}h {$rest}m";
+        return $rest === 0
+            ? __(':hoursh', ['hours' => $hours])
+            : __(':hoursh :minutesm', ['hours' => $hours, 'minutes' => $rest]);
     }
 }

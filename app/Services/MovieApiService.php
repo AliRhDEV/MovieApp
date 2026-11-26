@@ -12,6 +12,21 @@ class MovieApiService
     /** Minimum TMDB votes a movie needs to appear in the "Highest rated" sort. */
     public const MIN_VOTES_FOR_RATING_SORT = 200;
 
+    /** App locale TMDB should answer in; null means the current interface language (S3-31). */
+    private ?string $locale = null;
+
+    /**
+     * The same service, answering in a fixed language instead of the interface language.
+     * Movies and people saved in our database always use English (inLocale('en')).
+     */
+    public function inLocale(string $locale): static
+    {
+        $copy = clone $this;
+        $copy->locale = $locale;
+
+        return $copy;
+    }
+
     /**
      * Search movie titles. TMDB's search endpoint only supports the title and the
      * release year; other filters are applied by MovieController to the results.
@@ -89,10 +104,21 @@ class MovieApiService
     /** Fetch details, cast, videos (trailers) and recommendations in a single TMDB request. */
     public function getMovieDetails(int $id): array
     {
-        return $this->get('movie/'.$id, [
+        $language = $this->tmdbLanguage();
+
+        $movie = $this->get('movie/'.$id, [
             // 'watch/providers' adds the where-to-watch data (S3-37) to this same request.
             'append_to_response' => 'credits,videos,recommendations,watch/providers',
+            // Trailers are usually only published in English, so keep those too (S3-31).
+            'include_video_language' => substr($language, 0, 2).',en,null',
         ]);
+
+        // TMDB often has no Arabic or French overview: show the English one instead (S3-31 FR-5).
+        if (empty($movie['overview']) && $language !== 'en-US') {
+            $movie['overview'] = $this->get('movie/'.$id, ['language' => 'en-US'])['overview'] ?? '';
+        }
+
+        return $movie;
     }
 
     /** Fetch a person (actor, director) and their movie credits in a single TMDB request. */
@@ -152,7 +178,7 @@ class MovieApiService
                     ->withToken($token)
                     ->acceptJson()
                     ->timeout(10)
-                    ->get($baseUrl.'/'.ltrim($request['path'], '/'), $request['parameters'] ?? []);
+                    ->get($baseUrl.'/'.ltrim($request['path'], '/'), ($request['parameters'] ?? []) + ['language' => $this->tmdbLanguage()]);
             }
         });
 
@@ -191,7 +217,7 @@ class MovieApiService
         $response = Http::withToken($token)
             ->acceptJson()
             ->timeout(10)
-            ->get($baseUrl.'/'.ltrim($path, '/'), $parameters);
+            ->get($baseUrl.'/'.ltrim($path, '/'), $parameters + ['language' => $this->tmdbLanguage()]);
 
         $response->throw();
 
@@ -202,5 +228,13 @@ class MovieApiService
         }
 
         return $data;
+    }
+
+    /** TMDB language code for the chosen locale: en-US, ar-LB or fr-FR (S3-31 FR-5). */
+    private function tmdbLanguage(): string
+    {
+        $locale = $this->locale ?? app()->getLocale();
+
+        return config("localization.locales.{$locale}.tmdb", 'en-US');
     }
 }

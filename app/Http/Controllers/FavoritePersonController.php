@@ -25,20 +25,20 @@ class FavoritePersonController extends Controller
             // Saves the person locally the first time; reuses the saved row afterwards (BR-3).
             $person = $localPeople->findOrCreate($tmdbId);
         } catch (TmdbPersonNotFoundException) {
-            abort(404, 'This person could not be found.');
+            abort(404, __('This person could not be found.'));
         } catch (ConnectionException|RequestException|RuntimeException $e) {
             report($e);
 
-            return back()->with('favorite_error', 'This person could not be added right now. Please try again later.');
+            return back()->with('favorite_error', __('This person could not be added right now. Please try again later.'));
         }
 
         // Written through the user relation, never from a request-supplied user id (BR-2).
         if ($user->favoritePeople()->where('people.id', $person->id)->exists()) {
-            return back()->with('favorite_status', "{$person->name} is already in your favourites.");
+            return back()->with('favorite_status', __(':name is already in your favourites.', ['name' => $person->name]));
         }
 
         if ($user->favoritePeople()->count() >= self::MAX_FAVORITE_PEOPLE) {
-            return back()->with('favorite_error', 'You can only have 20 favourite people. Remove one before adding another.');
+            return back()->with('favorite_error', __('You can only have 20 favourite people. Remove one before adding another.'));
         }
 
         $user->favoritePeople()->syncWithoutDetaching([$person->id]);
@@ -46,7 +46,7 @@ class FavoritePersonController extends Controller
         // Favourite people feed "For you" (S3-17, FR-7).
         RecommendationService::forgetFor($user);
 
-        return back()->with('favorite_status', "{$person->name} added to your favourites.");
+        return back()->with('favorite_status', __(':name added to your favourites.', ['name' => $person->name]));
     }
 
     public function destroy(Request $request, int $tmdbId): RedirectResponse
@@ -56,13 +56,13 @@ class FavoritePersonController extends Controller
         $person = $user->favoritePeople()->where('tmdb_id', $tmdbId)->first();
 
         if (! $person) {
-            return back()->with('favorite_status', 'This person was not in your favourites.');
+            return back()->with('favorite_status', __('This person was not in your favourites.'));
         }
 
         $user->favoritePeople()->detach($person->id);
 
         RecommendationService::forgetFor($user);
 
-        return back()->with('favorite_status', "{$person->name} removed from your favourites.");
+        return back()->with('favorite_status', __(':name removed from your favourites.', ['name' => $person->name]));
     }
 }

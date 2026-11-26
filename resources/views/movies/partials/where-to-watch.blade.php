@@ -5,26 +5,26 @@
     $hasAnyProvider = !empty($whereToWatch['stream']) || !empty($whereToWatch['rent']) || !empty($whereToWatch['buy']);
 @endphp
 
-<div class="section-title"><h2 id="where-to-watch">Where to watch</h2></div>
+<div class="section-title"><h2 id="where-to-watch">{{ __('Where to watch') }}</h2></div>
 
 <div class="where-to-watch">
     <form class="where-to-watch-region" method="GET" action="{{ route('movies.show', ['id' => $movie['id']]) }}">
-        <label for="where-to-watch-region-select">Country</label>
+        <label for="where-to-watch-region-select">{{ __('Country') }}</label>
         <select id="where-to-watch-region-select" name="region">
             @foreach($regions as $code => $name)
                 <option value="{{ $code }}" @selected($code === $region)>{{ $name }}</option>
             @endforeach
         </select>
-        <button class="btn btn-secondary btn-sm" type="submit">Switch</button>
+        <button class="btn btn-secondary btn-sm" type="submit">{{ __('Switch') }}</button>
     </form>
 
     @if(!$hasAnyProvider)
         <p class="muted">
-            Not available to stream in {{ $regionName }} yet.
-            <a href="#where-to-watch-region-select">Choose another country</a>.
+            {{ __('Not available to stream in :region yet.', ['region' => $regionName]) }}
+            <a href="#where-to-watch-region-select">{{ __('Choose another country') }}</a>.
         </p>
     @else
-        @foreach(['stream' => 'Stream', 'rent' => 'Rent', 'buy' => 'Buy'] as $group => $label)
+        @foreach(['stream' => __('Stream'), 'rent' => __('Rent'), 'buy' => __('Buy')] as $group => $label)
             @if(!empty($whereToWatch[$group]))
                 <div class="where-to-watch-row">
                     <span class="where-to-watch-label muted text-sm">{{ $label }}</span>
@@ -48,6 +48,6 @@
     @endif
 
     <p class="attribution muted text-sm">
-        Streaming data by <a href="https://www.justwatch.com/" target="_blank" rel="noopener">JustWatch</a>.
+        {{ __('Streaming data by') }} <a href="https://www.justwatch.com/" target="_blank" rel="noopener">JustWatch</a>.
     </p>
 </div>

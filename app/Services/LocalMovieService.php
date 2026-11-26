@@ -31,7 +31,7 @@ class LocalMovieService
 
         // 2. Not saved yet: fetch it from TMDB.
         try {
-            $data = $this->movieApi->getMovieDetails($tmdbId);
+            $data = $this->movieApi->inLocale('en')->getMovieDetails($tmdbId);
         } catch (RequestException $e) {
             if ($e->response->status() === 404) {
                 throw TmdbMovieNotFoundException::forId($tmdbId);
