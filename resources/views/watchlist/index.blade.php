@@ -10,9 +10,16 @@
             <h1>My Watchlist</h1>
             <p class="page-subtitle">Movies you want to watch. Mark one as watched to move it to your history.</p>
         </div>
-        <a class="btn btn-secondary" href="{{ route('history.index') }}">
-            @include('partials.icon', ['name' => 'history']) Watch history
-        </a>
+        <div class="btn-group">
+            @if($items->isNotEmpty())
+                <a class="btn btn-primary" href="{{ route('pick.show', ['source' => 'watchlist']) }}">
+                    @include('partials.icon', ['name' => 'film']) Pick for me
+                </a>
+            @endif
+            <a class="btn btn-secondary" href="{{ route('history.index') }}">
+                @include('partials.icon', ['name' => 'history']) Watch history
+            </a>
+        </div>
     </header>
 
     @if(session('status'))
