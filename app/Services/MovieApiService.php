@@ -107,7 +107,8 @@ class MovieApiService
         $language = $this->tmdbLanguage();
 
         $movie = $this->get('movie/'.$id, [
-            'append_to_response' => 'credits,videos,recommendations',
+            // 'watch/providers' adds the where-to-watch data (S3-37) to this same request.
+            'append_to_response' => 'credits,videos,recommendations,watch/providers',
             // Trailers are usually only published in English, so keep those too (S3-31).
             'include_video_language' => substr($language, 0, 2).',en,null',
         ]);

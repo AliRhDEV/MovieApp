@@ -99,6 +99,8 @@
             </div>
         </section>
 
+        @include('movies.partials.where-to-watch')
+
         @if(!empty($trailerKey))
             <div class="section-title"><h2 id="trailer">{{ __('Trailer') }}</h2></div>
             <div class="trailer-frame">

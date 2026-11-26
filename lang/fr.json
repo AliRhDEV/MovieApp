@@ -870,5 +870,14 @@
     "Whoops!": "Oups !",
     "Regards,": "Cordialement,",
     "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:": "Si vous ne parvenez pas à cliquer sur le bouton « :actionText », copiez et collez l’URL ci-dessous dans votre navigateur :",
-    "All rights reserved.": "Tous droits réservés."
+    "All rights reserved.": "Tous droits réservés.",
+    "Where to watch": "Où regarder",
+    "Country": "Pays",
+    "Switch": "Changer",
+    "Not available to stream in :region yet.": "Pas encore disponible en streaming en :region.",
+    "Choose another country": "Choisir un autre pays",
+    "Streaming data by": "Données de streaming par",
+    "Stream": "Streaming",
+    "Rent": "Location",
+    "Buy": "Achat"
 }

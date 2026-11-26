@@ -870,5 +870,14 @@
     "Whoops!": "Whoops!",
     "Regards,": "Regards,",
     "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:": "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:",
-    "All rights reserved.": "All rights reserved."
+    "All rights reserved.": "All rights reserved.",
+    "Where to watch": "Where to watch",
+    "Country": "Country",
+    "Switch": "Switch",
+    "Not available to stream in :region yet.": "Not available to stream in :region yet.",
+    "Choose another country": "Choose another country",
+    "Streaming data by": "Streaming data by",
+    "Stream": "Stream",
+    "Rent": "Rent",
+    "Buy": "Buy"
 }

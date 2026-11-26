@@ -23,6 +23,7 @@ class HardcodedTextTest extends TestCase
         'App',
         'TMDB',
         'Google Calendar',
+        'JustWatch',
         'you@example.com',
     ];
 
