@@ -27,7 +27,7 @@ class MovieListItemController extends Controller
 
         $list = MovieList::findOrFail($validated['list_id']);
 
-        // Only the owner can add movies (403 for anyone else).
+        // Owner or editor can add movies (403 for anyone else, S3-36 FR-3).
         Gate::authorize('update', $list);
 
         try {
@@ -47,7 +47,8 @@ class MovieListItemController extends Controller
         }
 
         try {
-            $list->movies()->attach($movie->id);
+            // Who added it (S3-36 FR-4): the owner or the editor who just did this.
+            $list->movies()->attach($movie->id, ['added_by' => $request->user()->id]);
         } catch (UniqueConstraintViolationException $e) {
             // Two clicks at the same moment: the database unique key stopped the duplicate.
             return back()->with('list_status', __('":movie" is already in ":list".', ['movie' => $movie->title, 'list' => $list->title]));

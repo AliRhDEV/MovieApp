@@ -17,6 +17,7 @@ use App\Http\Controllers\ForYouController;
 use App\Http\Controllers\GitHubAuthController; // ADDED
 use App\Http\Controllers\GoogleAuthController; // ADDED
 use App\Http\Controllers\LeaderboardController;
+use App\Http\Controllers\ListCollaboratorController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MovieController;
 use App\Http\Controllers\MovieListController;
@@ -319,6 +320,19 @@ Route::middleware('auth')->group(function () {
     Route::delete('/lists/{list}/movies/{movie}', [MovieListItemController::class, 'destroy'])
         ->whereNumber(['list', 'movie'])
         ->name('lists.movies.destroy');
+
+    // Sharing a list with editors (S3-36).
+    Route::post('/lists/{list}/collaborators', [ListCollaboratorController::class, 'store'])
+        ->whereNumber('list')
+        ->name('lists.collaborators.store');
+
+    Route::delete('/lists/{list}/collaborators/{user}', [ListCollaboratorController::class, 'destroy'])
+        ->whereNumber(['list', 'user'])
+        ->name('lists.collaborators.destroy');
+
+    Route::delete('/lists/{list}/leave', [ListCollaboratorController::class, 'leave'])
+        ->whereNumber('list')
+        ->name('lists.leave');
 
     // In-app notifications (S2-38).
     Route::get('/notifications', [NotificationController::class, 'index'])

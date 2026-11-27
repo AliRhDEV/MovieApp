@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Movie;
+use App\Models\MovieList;
 use App\Services\DiscussionService;
 use App\Services\MovieApiService;
 use Illuminate\Http\Client\ConnectionException;
@@ -292,9 +293,14 @@ class MovieController extends Controller
     private function listsForAddMenu(Request $request, int $tmdbId)
     {
         $localMovieId = Movie::where('tmdb_id', $tmdbId)->value('id');
+        $userId = $request->user()->id;
 
-        return $request->user()
-            ->movieLists()
+        // Lists I own, and lists shared with me as an editor (S3-36 FR-5).
+        return MovieList::query()
+            ->where(function ($query) use ($userId) {
+                $query->where('user_id', $userId)
+                    ->orWhereHas('collaborators', fn ($query) => $query->whereKey($userId));
+            })
             ->withExists(['movies as has_movie' => fn ($query) => $query->where('movies.id', $localMovieId ?? 0)])
             ->orderBy('title')
             ->get(['id', 'title', 'is_public']);

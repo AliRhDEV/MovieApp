@@ -23,21 +23,33 @@
             <p class="meta" style="margin-top:10px;">
                 <span>{{ __('By') }} <a href="{{ route('users.show', $list->user) }}">{{ $list->user->name }}</a></span>
                 <span class="dot"></span>
-                <span>{{ trans_choice(':count movie|:count movies', $movies->total()) }}</span>
+                <span>{{ trans_choice(':count movie|:count movies', $items->total()) }}</span>
             </p>
             @if($list->description)
                 <p class="page-subtitle">{{ $list->description }}</p>
             @endif
+            @if($collaborators->isNotEmpty())
+                {{-- Editor avatars under the title (S3-36 UI-1). --}}
+                <div class="avatar-stack" aria-label="{{ __('Editors') }}">
+                    @foreach($collaborators as $editor)
+                        @if($editor->avatar_path)
+                            <img class="avatar avatar-sm" src="{{ asset('storage/'.$editor->avatar_path) }}" alt="{{ $editor->name }}" title="{{ $editor->name }}">
+                        @else
+                            <span class="avatar avatar-sm" aria-hidden="true" title="{{ $editor->name }}">{{ mb_strtoupper(mb_substr($editor->name, 0, 1)) }}</span>
+                        @endif
+                    @endforeach
+                </div>
+            @endif
         </div>
 
         <div class="btn-group">
-            @if($movies->isNotEmpty())
+            @if($items->isNotEmpty())
                 <a class="btn btn-primary" href="{{ route('pick.show', ['source' => 'list', 'list_id' => $list->id]) }}">
                     @include('partials.icon', ['name' => 'film']) {{ __('Pick for me') }}
                 </a>
             @endif
 
-            @can('update', $list)
+            @can('manage', $list)
                 <a class="btn btn-secondary" href="{{ route('lists.edit', $list) }}">
                     @include('partials.icon', ['name' => 'edit']) {{ __('Edit') }}
                 </a>
@@ -49,11 +61,24 @@
                         @include('partials.icon', ['name' => 'trash']) {{ __('Delete') }}
                     </button>
                 </form>
+            @elsecan('leave', $list)
+                <form method="POST" action="{{ route('lists.leave', $list) }}"
+                      onsubmit="return confirm(@js(__('Leave this list? You will lose editor access.')));">
+                    @csrf
+                    @method('DELETE')
+                    <button class="btn btn-secondary" type="submit">
+                        @include('partials.icon', ['name' => 'logout']) {{ __('Leave') }}
+                    </button>
+                </form>
             @endcan
         </div>
     </header>
 
-    @if($movies->isEmpty())
+    @can('manage', $list)
+        @include('lists.partials.share-panel')
+    @endcan
+
+    @if($items->isEmpty())
         <div class="empty-state">
             <span class="empty-icon">@include('partials.icon', ['name' => 'film'])</span>
             <p>
@@ -65,7 +90,8 @@
         </div>
     @else
         <div class="stack">
-            @foreach($movies as $movie)
+            @foreach($items as $item)
+                @php $movie = $item->movie; @endphp
                 <article class="media-row">
                     <div class="thumb">
                         @if($movie->poster_path)
@@ -79,6 +105,10 @@
                     <div class="body">
                         <h3><a href="{{ route('movies.show', ['id' => $movie->tmdb_id]) }}">{{ $movie->title }}</a></h3>
                         <p class="meta">{{ $movie->release_date ? \Illuminate\Support\Carbon::parse($movie->release_date)->format('Y') : __('Year not available') }}</p>
+                        {{-- Who added this movie (S3-36 FR-4); "a former member" once that account is gone (BR-3):
+                             added_by is always set when an item is created, and only ever turns null again via the
+                             column's nullOnDelete, so a null here always means the adder's account is gone. --}}
+                        <p class="meta text-sm">{{ $item->adder ? __('Added by :name', ['name' => $item->adder->name]) : __('Added by a former member') }}</p>
                     </div>
                     @can('update', $list)
                         <div class="row-actions">
@@ -96,6 +126,6 @@
             @endforeach
         </div>
 
-        {{ $movies->links('partials.simple-pager') }}
+        {{ $items->links('partials.simple-pager') }}
     @endif
 @endsection

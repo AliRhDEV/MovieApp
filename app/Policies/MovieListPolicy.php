@@ -11,14 +11,20 @@ use App\Models\User;
  */
 class MovieListPolicy
 {
-    /** Anyone signed in can see a public list; a private list only by its owner. */
+    /** Anyone signed in can see a public list; a private list only by its owner or an editor (S3-36 BR-2). */
     public function view(?User $user, MovieList $list): bool
     {
-        return $list->is_public || $this->owns($user, $list);
+        return $list->is_public || $list->isEditableBy($user);
     }
 
-    /** Only the owner can change the list. */
+    /** Owner or editor can add/remove movies (S3-36 FR-3). */
     public function update(User $user, MovieList $list): bool
+    {
+        return $list->isEditableBy($user);
+    }
+
+    /** Rename, change visibility, delete, or manage editors: owner only (S3-36 FR-3). */
+    public function manage(User $user, MovieList $list): bool
     {
         return $this->owns($user, $list);
     }
@@ -27,6 +33,12 @@ class MovieListPolicy
     public function delete(User $user, MovieList $list): bool
     {
         return $this->owns($user, $list);
+    }
+
+    /** An editor may remove themselves (S3-36 FR-2). */
+    public function leave(User $user, MovieList $list): bool
+    {
+        return $list->collaborators()->whereKey($user->id)->exists();
     }
 
     private function owns(?User $user, MovieList $list): bool
