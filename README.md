@@ -603,7 +603,9 @@ database configured in your `.env`.
    system, for example `~/MovieApplication`. Avoid `/mnt/c` and `/mnt/d`:
    file access there is much slower.
 4. Copy `.env.example` to `.env`. Add the Supabase `DB_*` settings, then
-   uncomment the mail settings in the Docker block of `.env.example`.
+   uncomment the settings in the Docker block (`APP_PORT=8000` and the mail
+   settings). Without `APP_PORT`, Sail serves the app on port 80 and links
+   built from `APP_URL` break.
 5. Install PHP dependencies without a local PHP:
 
         docker run --rm -u "$(id -u):$(id -g)" \
@@ -619,8 +621,8 @@ database configured in your `.env`.
 On macOS or Linux, skip steps 1 and 2 and install Docker Desktop or Docker
 Engine instead.
 
-The first start builds the image and takes a few minutes. Later starts take
-a few seconds.
+The first start builds the image and downloads about 1–2 GB, so it can take
+10–25 minutes. Later starts take a few seconds.
 
 ### Daily use
 
@@ -662,3 +664,15 @@ All ports listen on 127.0.0.1 only. A shorter command is available with
   most one digest every 6 days, so several running schedulers do not send
   duplicates. Stop it with `./vendor/bin/sail stop scheduler` if you do not
   want it running.
+
+### Troubleshooting
+
+- **The build stops with `403 Forbidden` from `archive.ubuntu.com`.** Some
+  networks and antivirus web filters block Ubuntu's package installer inside
+  containers. Build once on another network (for example a phone hotspot);
+  the image is then cached and daily use needs no downloads.
+- **`could not translate host name ...supabase.com` in the queue or scheduler
+  logs.** The network dropped for a moment. Both containers restart on their
+  own; check with `./vendor/bin/sail ps`.
+- **Port 8000 is already in use.** Stop `php artisan serve` first, or run
+  `./vendor/bin/sail stop` before going back to `php artisan serve`.
