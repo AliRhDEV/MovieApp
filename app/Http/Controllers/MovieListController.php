@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\MovieList;
+use App\Services\ListCollaborationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -10,16 +11,25 @@ use Illuminate\View\View;
 
 class MovieListController extends Controller
 {
-    /** The signed-in user's own lists. */
+    public function __construct(private ListCollaborationService $collaboration) {}
+
+    /** Lists I own, and lists shared with me as an editor (S3-36 FR-5). */
     public function index(Request $request): View
     {
         $lists = $request->user()
             ->movieLists()
             ->withCount('movies')
             ->latest()
-            ->paginate(12);
+            ->paginate(12, ['*'], 'owned_page');
 
-        return view('lists.index', compact('lists'));
+        $sharedLists = $request->user()
+            ->editableMovieLists()
+            ->withCount('movies')
+            ->with('user:id,name')
+            ->latest('movie_list_collaborators.created_at')
+            ->paginate(12, ['*'], 'shared_page');
+
+        return view('lists.index', compact('lists', 'sharedLists'));
     }
 
     /** Every member's public lists (S2-22). */
@@ -58,27 +68,39 @@ class MovieListController extends Controller
             ->with('status', __('List ":title" created.', ['title' => $list->title]));
     }
 
-    public function show(MovieList $list): View
+    public function show(Request $request, MovieList $list): View
     {
-        // 403 if the list is private and not yours.
+        // 403 if the list is private and not shared with you (S3-36 BR-2).
         Gate::authorize('view', $list);
 
         $list->load('user');
-        $movies = $list->movies()->orderByPivot('created_at', 'desc')->paginate(20);
+        $items = $list->items()->with(['movie', 'adder'])->latest()->paginate(20);
+        $collaborators = $list->collaborators()->get(['users.id', 'users.name', 'users.avatar_path']);
 
-        return view('lists.show', compact('list', 'movies'));
+        $canManage = Gate::allows('manage', $list);
+        $collabSearch = '';
+        $eligibleEditors = collect();
+
+        if ($canManage) {
+            // Editor picker on the "Share" panel (UI-1), same inline-search pattern as S3-07's invite form.
+            $validated = $request->validate(['collab_q' => ['nullable', 'string', 'max:50']]);
+            $collabSearch = trim((string) ($validated['collab_q'] ?? ''));
+            $eligibleEditors = $this->collaboration->eligibleEditors($list, $collabSearch);
+        }
+
+        return view('lists.show', compact('list', 'items', 'collaborators', 'collabSearch', 'eligibleEditors'));
     }
 
     public function edit(MovieList $list): View
     {
-        Gate::authorize('update', $list);
+        Gate::authorize('manage', $list);
 
         return view('lists.edit', compact('list'));
     }
 
     public function update(Request $request, MovieList $list): RedirectResponse
     {
-        Gate::authorize('update', $list);
+        Gate::authorize('manage', $list);
 
         $list->update($this->validated($request));
 
@@ -89,7 +111,7 @@ class MovieListController extends Controller
 
     public function destroy(MovieList $list): RedirectResponse
     {
-        Gate::authorize('delete', $list);
+        Gate::authorize('manage', $list);
 
         $title = $list->title;
         // The movies in the list are removed too (cascade on movie_list_items).

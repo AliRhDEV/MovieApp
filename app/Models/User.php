@@ -128,6 +128,12 @@ class User extends Authenticatable implements HasLocalePreference
         return $this->hasMany(MovieList::class);
     }
 
+    /** Lists shared with me as an editor (S3-36). */
+    public function editableMovieLists(): BelongsToMany
+    {
+        return $this->belongsToMany(MovieList::class, 'movie_list_collaborators')->withTimestamps();
+    }
+
     public function following(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'user_follows', 'follower_id', 'following_id')->withTimestamps();
