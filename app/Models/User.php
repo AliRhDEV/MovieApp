@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Translation\HasLocalePreference;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -43,7 +44,19 @@ class User extends Authenticatable implements HasLocalePreference
             'show_activity' => 'boolean',
             'is_blocked' => 'boolean',
             'preferences_completed_at' => 'datetime',
+            'weekly_digest' => 'boolean',
+            'digest_sent_at' => 'datetime',
         ];
+    }
+
+    /** Opted in, not blocked, verified email and no digest in the last 6 days (S3-39 FR-2). */
+    public function scopeDueForDigest(Builder $query): Builder
+    {
+        return $query->where('weekly_digest', true)
+            ->where('is_blocked', false)
+            ->whereNotNull('email_verified_at')
+            ->where(fn (Builder $query) => $query->whereNull('digest_sent_at')
+                ->orWhere('digest_sent_at', '<', now()->subDays(6)));
     }
 
     public function isAdmin(): bool

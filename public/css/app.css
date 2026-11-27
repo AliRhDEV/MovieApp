@@ -278,6 +278,8 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
 }
 
 .menu > summary::-webkit-details-marker { display: none; }
+/* A long name is cut off so it cannot push the bell over the last nav link. */
+.menu > summary .menu-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu > summary:hover { border-color: var(--border-strong); }
 
 .menu > summary .chevron { width: 14px; height: 14px; color: var(--text-muted); transition: transform .2s ease; }

@@ -101,6 +101,18 @@ class MovieApiService
         ]);
     }
 
+    /** Movies of one genre releasing from tomorrow up to $days days ahead, most popular first (S3-39). */
+    public function upcomingMoviesInGenre(int $genreId, int $days): array
+    {
+        return $this->get('discover/movie', [
+            'with_genres' => $genreId,
+            'primary_release_date.gte' => now()->addDay()->toDateString(),
+            'primary_release_date.lte' => now()->addDays($days)->toDateString(),
+            'sort_by' => 'popularity.desc',
+            'include_adult' => 'false',
+        ]);
+    }
+
     /** Fetch details, cast, videos (trailers) and recommendations in a single TMDB request. */
     public function getMovieDetails(int $id): array
     {
