@@ -70,4 +70,15 @@ return [
     // normal cache entry expires, so a TMDB outage can still show old data (S3-40, FR-4).
     'stale_ttl_days' => 7,
 
+    // Regions TMDB can return watch-provider data for (S3-37). One source for the
+    // request validation and the "Country" select (BR-2); LB is the default.
+    'regions' => [
+        'LB' => 'Lebanon',
+        'FR' => 'France',
+        'US' => 'United States',
+        'AE' => 'United Arab Emirates',
+        'SA' => 'Saudi Arabia',
+        'GB' => 'United Kingdom',
+    ],
+
 ];

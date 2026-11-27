@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $person['name'] ?? 'Person')
+@section('title', $person['name'] ?? __('Person'))
 
 @push('styles')
     <style>
@@ -11,7 +11,7 @@
 
 @section('content')
     <a class="back-link" href="{{ route('movies.index') }}">
-        @include('partials.icon', ['name' => 'arrow-left']) Back to movies
+        <span class="dir-arrow">@include('partials.icon', ['name' => 'arrow-left'])</span> {{ __('Back to movies') }}
     </a>
 
     @include('people.partials.favorite-flash')
@@ -29,40 +29,40 @@
             <div class="hero-inner">
                 <div class="hero-poster">
                     @if($photoUrl)
-                        <img src="{{ $photoUrl }}" alt="Photo of {{ $person['name'] ?? 'this person' }}">
+                        <img src="{{ $photoUrl }}" alt="{{ __('Photo of :name', ['name' => $person['name'] ?? __('this person')]) }}">
                     @else
                         <div class="poster-fallback">
                             @include('partials.icon', ['name' => 'user'])
-                            No photo available
+                            {{ __('No photo available') }}
                         </div>
                     @endif
                 </div>
 
                 <div class="information">
-                    <h1>{{ $person['name'] ?? 'Unknown' }}</h1>
+                    <h1>{{ $person['name'] ?? __('Unknown') }}</h1>
 
                     <div class="person-favorite-action">
                         @include('people.partials.favorite-button', ['person' => $person, 'isFavorite' => $isFavorite])
                     </div>
 
                     <div class="fact-grid facts">
-                        <p class="fact"><strong>Known for:</strong> {{ ($person['known_for_department'] ?? '') ?: 'Not available' }}</p>
-                        <p class="fact"><strong>Born:</strong> {{ $born ?? 'Not available' }}</p>
+                        <p class="fact"><strong>{{ __('Known for:') }}</strong> {{ ($person['known_for_department'] ?? '') ?: __('Not available') }}</p>
+                        <p class="fact"><strong>{{ __('Born:') }}</strong> {{ $born ?? __('Not available') }}</p>
                         @if(!empty($person['deathday']))
-                            <p class="fact"><strong>Died:</strong> {{ \Illuminate\Support\Carbon::parse($person['deathday'])->format('j M Y') }}</p>
+                            <p class="fact"><strong>{{ __('Died:') }}</strong> {{ \Illuminate\Support\Carbon::parse($person['deathday'])->translatedFormat('j M Y') }}</p>
                         @endif
                     </div>
 
                     <div class="overview">
-                        <h2>Biography</h2>
+                        <h2>{{ __('Biography') }}</h2>
                         @if($bio === '')
-                            <p>Not available</p>
+                            <p>{{ __('Not available') }}</p>
                         @elseif($bioShort === $bio)
                             <p class="person-bio">{{ $bio }}</p>
                         @else
                             <p class="person-bio">{{ $bioShort }}</p>
                             <details class="person-bio-more">
-                                <summary>Read full biography</summary>
+                                <summary>{{ __('Read full biography') }}</summary>
                                 <p class="person-bio">{{ $bio }}</p>
                             </details>
                         @endif
@@ -71,7 +71,7 @@
             </div>
         </section>
 
-        <div class="section-title"><h2>Known for</h2></div>
+        <div class="section-title"><h2>{{ __('Known for') }}</h2></div>
         @if(count($knownFor))
             <div class="movie-grid">
                 @foreach($knownFor as $movie)
@@ -82,7 +82,7 @@
                 @endforeach
             </div>
         @else
-            <p class="empty-state">Not available</p>
+            <p class="empty-state">{{ __('Not available') }}</p>
         @endif
     @endif
 @endsection

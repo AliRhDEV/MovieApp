@@ -66,7 +66,7 @@ class AuthController extends Controller
 
         if (! Auth::attempt($credentials)) {
             throw ValidationException::withMessages([
-                'email' => 'These credentials do not match our records.',
+                'email' => __('These credentials do not match our records.'),
             ]);
         }
 
@@ -77,7 +77,7 @@ class AuthController extends Controller
             $request->session()->regenerateToken();
 
             throw ValidationException::withMessages([
-                'email' => 'Your account has been blocked. Please contact an administrator.',
+                'email' => __('Your account has been blocked. Please contact an administrator.'),
             ]);
         }
 
@@ -93,13 +93,17 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
+        // Keep the language this device was using, so the login page stays in it (S3-31).
+        $locale = app()->getLocale();
+
         Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        $request->session()->put('locale', $locale);
 
         return redirect()
             ->route('login')
-            ->with('status', 'You have been logged out.');
+            ->with('status', __('You have been logged out.'));
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Movie;
+use App\Models\MovieList;
 use App\Services\DiscussionService;
 use App\Services\MovieApiService;
 use Illuminate\Http\Client\ConnectionException;
@@ -81,7 +82,7 @@ class MovieController extends Controller
             $totalResults = (int) ($data['total_results'] ?? count($movies));
         } catch (ConnectionException|RequestException|RuntimeException $e) {
             report($e);
-            $error = 'Movies are temporarily unavailable. Please try again later.';
+            $error = __('Movies are temporarily unavailable. Please try again later.');
         }
         // Which of these cards are already in the watchlist: one query for the whole page (S3-01).
         $watchlistTmdbIds = $movies === []
@@ -172,7 +173,7 @@ class MovieController extends Controller
             $totalPages = max(1, min((int) ($data['total_pages'] ?? 1), self::MAX_TMDB_PAGE));
         } catch (ConnectionException|RequestException|RuntimeException $e) {
             report($e);
-            $error = 'Upcoming movies are temporarily unavailable. Please try again later.';
+            $error = __('Upcoming movies are temporarily unavailable. Please try again later.');
         }
 
         return view('movies.upcoming', compact('movies', 'page', 'totalPages', 'error'));
@@ -183,9 +184,15 @@ class MovieController extends Controller
         $options = $request->validate([
             'sort' => ['nullable', 'in:newest,helpful'],
             'sentiment' => ['nullable', 'in:positive,neutral,negative'],
+            'region' => ['nullable', Rule::in(array_keys(config('movies.regions')))],
         ]);
         $reviewSort = $options['sort'] ?? 'newest';
         $sentiment = $options['sentiment'] ?? null;
+        // Where to watch (S3-37): region from the query string, else the session, else LB (FR-3).
+        if (isset($options['region'])) {
+            $request->session()->put('where_to_watch_region', $options['region']);
+        }
+        $region = $options['region'] ?? $request->session()->get('where_to_watch_region', 'LB');
 
         try {
             $movie = $movieApiService->getMovieDetails($id);
@@ -252,6 +259,10 @@ class MovieController extends Controller
                 // Discussions section (S3-11).
                 'discussionRooms' => $discussionRooms,
                 'discussionCount' => $discussionCount,
+                // Where to watch (S3-37).
+                'region' => $region,
+                'regions' => config('movies.regions'),
+                'whereToWatch' => $this->whereToWatch($movie, $region),
                 'error' => null,
             ]);
         } catch (RequestException $e) {
@@ -262,15 +273,15 @@ class MovieController extends Controller
             return response()->view('movies.show', [
                 'movie' => null,
                 'error' => $notFound
-                    ? 'This movie could not be found.'
-                    : 'Movie details are temporarily unavailable. Please try again later.',
+                    ? __('This movie could not be found.')
+                    : __('Movie details are temporarily unavailable. Please try again later.'),
             ], $notFound ? 404 : 503);
         } catch (ConnectionException|RuntimeException $e) {
             report($e);
 
             return response()->view('movies.show', [
                 'movie' => null,
-                'error' => 'Movie details are temporarily unavailable. Please try again later.',
+                'error' => __('Movie details are temporarily unavailable. Please try again later.'),
             ], 503);
         }
     }
@@ -282,9 +293,14 @@ class MovieController extends Controller
     private function listsForAddMenu(Request $request, int $tmdbId)
     {
         $localMovieId = Movie::where('tmdb_id', $tmdbId)->value('id');
+        $userId = $request->user()->id;
 
-        return $request->user()
-            ->movieLists()
+        // Lists I own, and lists shared with me as an editor (S3-36 FR-5).
+        return MovieList::query()
+            ->where(function ($query) use ($userId) {
+                $query->where('user_id', $userId)
+                    ->orWhereHas('collaborators', fn ($query) => $query->whereKey($userId));
+            })
             ->withExists(['movies as has_movie' => fn ($query) => $query->where('movies.id', $localMovieId ?? 0)])
             ->orderBy('title')
             ->get(['id', 'title', 'is_public']);
@@ -308,6 +324,28 @@ class MovieController extends Controller
             ->first();
 
         return $video['key'] ?? null;
+    }
+
+    /**
+     * Stream/rent/buy providers for this movie in the given region (S3-37), each group
+     * sorted by TMDB's own display_priority (FR-2). Empty groups when TMDB has no data
+     * for the region (FR-4).
+     */
+    private function whereToWatch(array $movie, string $region): array
+    {
+        $data = $movie['watch/providers']['results'][$region] ?? null;
+
+        $sorted = fn (array $providers): array => collect($providers)
+            ->sortBy('display_priority')
+            ->values()
+            ->all();
+
+        return [
+            'link' => $data['link'] ?? null,
+            'stream' => $sorted($data['flatrate'] ?? []),
+            'rent' => $sorted($data['rent'] ?? []),
+            'buy' => $sorted($data['buy'] ?? []),
+        ];
     }
 
     /** Names of the director(s) from the TMDB crew list, or null if none. */
@@ -335,10 +373,13 @@ class MovieController extends Controller
         $hours = intdiv($minutes, 60);
         $rest = $minutes % 60;
 
+        // Units follow the interface language (S3-31 FR-6); English stays "2h 28m".
         if ($hours === 0) {
-            return "{$rest}m";
+            return __(':minutesm', ['minutes' => $rest]);
         }
 
-        return $rest === 0 ? "{$hours}h" : "{$hours}h {$rest}m";
+        return $rest === 0
+            ? __(':hoursh', ['hours' => $hours])
+            : __(':hoursh :minutesm', ['hours' => $hours, 'minutes' => $rest]);
     }
 }

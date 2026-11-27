@@ -22,6 +22,21 @@ class MovieApiService
     /** Where the list of cached keys lives when the cache store cannot tag entries (S3-40, FR-5). */
     private const CACHE_REGISTRY_KEY = 'tmdb:_registry';
 
+    /** App locale TMDB should answer in; null means the current interface language (S3-31). */
+    private ?string $locale = null;
+
+    /**
+     * The same service, answering in a fixed language instead of the interface language.
+     * Movies and people saved in our database always use English (inLocale('en')).
+     */
+    public function inLocale(string $locale): static
+    {
+        $copy = clone $this;
+        $copy->locale = $locale;
+
+        return $copy;
+    }
+
     /**
      * Search movie titles. TMDB's search endpoint only supports the title and the
      * release year; other filters are applied by MovieController to the results.
@@ -99,12 +114,36 @@ class MovieApiService
         ], ttlKey: 'upcoming');
     }
 
+    /** Movies of one genre releasing from tomorrow up to $days days ahead, most popular first (S3-39). */
+    public function upcomingMoviesInGenre(int $genreId, int $days): array
+    {
+        return $this->get('discover/movie', [
+            'with_genres' => $genreId,
+            'primary_release_date.gte' => now()->addDay()->toDateString(),
+            'primary_release_date.lte' => now()->addDays($days)->toDateString(),
+            'sort_by' => 'popularity.desc',
+            'include_adult' => 'false',
+        ]);
+    }
+
     /** Fetch details, cast, videos (trailers) and recommendations in a single TMDB request. */
     public function getMovieDetails(int $id): array
     {
-        return $this->get('movie/'.$id, [
-            'append_to_response' => 'credits,videos,recommendations',
+        $language = $this->tmdbLanguage();
+
+        $movie = $this->get('movie/'.$id, [
+            // 'watch/providers' adds the where-to-watch data (S3-37) to this same request.
+            'append_to_response' => 'credits,videos,recommendations,watch/providers',
+            // Trailers are usually only published in English, so keep those too (S3-31).
+            'include_video_language' => substr($language, 0, 2).',en,null',
         ]);
+
+        // TMDB often has no Arabic or French overview: show the English one instead (S3-31 FR-5).
+        if (empty($movie['overview']) && $language !== 'en-US') {
+            $movie['overview'] = $this->get('movie/'.$id, ['language' => 'en-US'])['overview'] ?? '';
+        }
+
+        return $movie;
     }
 
     /** Fetch a person (actor, director) and their movie credits in a single TMDB request. */
@@ -167,7 +206,7 @@ class MovieApiService
                     ->withToken($token)
                     ->acceptJson()
                     ->timeout(10)
-                    ->get($baseUrl.'/'.ltrim($request['path'], '/'), $request['parameters'] ?? []);
+                    ->get($baseUrl.'/'.ltrim($request['path'], '/'), ($request['parameters'] ?? []) + ['language' => $this->tmdbLanguage()]);
             }
         });
 
@@ -245,7 +284,7 @@ class MovieApiService
         $response = Http::withToken($token)
             ->acceptJson()
             ->timeout(10)
-            ->get($baseUrl.'/'.ltrim($path, '/'), $parameters);
+            ->get($baseUrl.'/'.ltrim($path, '/'), $parameters + ['language' => $this->tmdbLanguage()]);
 
         $response->throw();
 
@@ -275,10 +314,11 @@ class MovieApiService
         throw $e;
     }
 
-    /** FR-1: path + sorted parameters (+ the app's language), so identical requests share a key. */
+    /** FR-1: path + sorted parameters (+ the TMDB language), so identical requests share a key. */
     private function cacheKey(string $path, array $parameters): string
     {
-        $parameters['language'] = app()->getLocale();
+        // The language actually sent: inLocale() or an explicit one can differ from the interface.
+        $parameters += ['language' => $this->tmdbLanguage()];
         ksort($parameters);
 
         return sha1($path.'?'.http_build_query($parameters));
@@ -328,5 +368,13 @@ class MovieApiService
     public static function registryKey(): string
     {
         return self::CACHE_REGISTRY_KEY;
+    }
+
+    /** TMDB language code for the chosen locale: en-US, ar-LB or fr-FR (S3-31 FR-5). */
+    private function tmdbLanguage(): string
+    {
+        $locale = $this->locale ?? app()->getLocale();
+
+        return config("localization.locales.{$locale}.tmdb", 'en-US');
     }
 }

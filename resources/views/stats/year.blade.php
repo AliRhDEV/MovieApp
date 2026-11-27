@@ -1,18 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'My '.$year.' in movies')
+@section('title', __('My :year in movies', ['year' => $year]))
 
 @section('content')
     <header class="page-header">
         <div>
-            <span class="eyebrow">@include('partials.icon', ['name' => 'activity']) My year in movies</span>
-            <h1>My {{ $year }} in movies</h1>
-            <p class="page-subtitle">Built from your watch history and your reviews. Only you can see this page.</p>
+            <span class="eyebrow">@include('partials.icon', ['name' => 'activity']) {{ __('My year in movies') }}</span>
+            <h1>{{ __('My :year in movies', ['year' => $year]) }}</h1>
+            <p class="page-subtitle">{{ __('Built from your watch history and your reviews. Only you can see this page.') }}</p>
         </div>
     </header>
 
     {{-- Year switcher (FR-8). --}}
-    <nav class="tabs" aria-label="Choose a year">
+    <nav class="tabs" aria-label="{{ __('Choose a year') }}">
         @foreach($stats['years'] as $option)
             <a href="{{ route('stats.year', ['year' => $option]) }}"
                @if($option === $year) aria-current="page" @endif>{{ $option }}</a>
@@ -22,59 +22,61 @@
     @if($stats['watches'] === 0 && $stats['reviewCount'] === 0)
         <div class="empty-state">
             <span class="empty-icon">@include('partials.icon', ['name' => 'film'])</span>
-            <p>Nothing logged in {{ $year }} yet. <a href="{{ route('movies.index') }}">Find a movie to watch</a> and mark it as watched.</p>
+            <p>{{ __('Nothing logged in :year yet.', ['year' => $year]) }} <a href="{{ route('movies.index') }}">{{ __('Find a movie to watch') }}</a> {{ __('and mark it as watched.') }}</p>
         </div>
     @else
         {{-- Big number tiles (UI-1). --}}
-        <section class="stat-tiles" aria-label="Totals">
+        <section class="stat-tiles" aria-label="{{ __('Totals') }}">
             <div class="stat-tile card">
                 <span class="stat-value">{{ $stats['movies'] }}</span>
-                <span class="stat-label">{{ \Illuminate\Support\Str::plural('movie', $stats['movies']) }}</span>
+                <span class="stat-label">{{ trans_choice('movie|movies', $stats['movies']) }}</span>
                 @if($stats['watches'] > $stats['movies'])
-                    <span class="stat-note">{{ $stats['watches'] }} watches with rewatches</span>
+                    <span class="stat-note">{{ trans_choice(':count watch with rewatches|:count watches with rewatches', $stats['watches']) }}</span>
                 @endif
             </div>
             <div class="stat-tile card">
                 <span class="stat-value">{{ rtrim(rtrim(number_format($stats['hours'], 1), '0'), '.') }}</span>
-                <span class="stat-label">hours</span>
+                <span class="stat-label">{{ __('hours') }}</span>
                 @if($stats['unknownRuntime'] > 0)
-                    <span class="stat-note">{{ $stats['unknownRuntime'] }} {{ \Illuminate\Support\Str::plural('watch', $stats['unknownRuntime']) }} with unknown runtime counted as 0 h</span>
+                    <span class="stat-note">{{ trans_choice(':count watch with unknown runtime counted as 0 h|:count watches with unknown runtime counted as 0 h', $stats['unknownRuntime']) }}</span>
                 @endif
             </div>
             <div class="stat-tile card">
                 <span class="stat-value">{{ $stats['averageRating'] !== null ? number_format($stats['averageRating'], 1).'★' : '–' }}</span>
-                <span class="stat-label">average rating</span>
-                <span class="stat-note">{{ $stats['reviewCount'] }} {{ \Illuminate\Support\Str::plural('review', $stats['reviewCount']) }}</span>
+                <span class="stat-label">{{ __('average rating') }}</span>
+                <span class="stat-note">{{ trans_choice(':count review|:count reviews', $stats['reviewCount']) }}</span>
             </div>
             <div class="stat-tile card">
                 <span class="stat-value">{{ $stats['streak']['days'] }}</span>
-                <span class="stat-label">{{ $stats['streak']['days'] === 1 ? 'day' : 'days' }} in a row</span>
+                <span class="stat-label">{{ trans_choice('day in a row|days in a row', $stats['streak']['days']) }}</span>
                 @if($stats['streak']['days'] > 1)
                     <span class="stat-note">
-                        {{ \Carbon\Carbon::parse($stats['streak']['from'])->format('j M') }} – {{ \Carbon\Carbon::parse($stats['streak']['to'])->format('j M') }}
+                        {{ \Carbon\Carbon::parse($stats['streak']['from'])->translatedFormat('j M') }} – {{ \Carbon\Carbon::parse($stats['streak']['to'])->translatedFormat('j M') }}
                     </span>
                 @endif
             </div>
         </section>
 
         @include('stats.partials.bar-chart', [
-            'title' => 'Watches per month',
-            'bars' => collect($stats['months'])->mapWithKeys(fn ($total, $month) => [\Carbon\Carbon::create(null, $month, 1)->format('M') => $total])->all(),
-            'labelHeading' => 'Month',
-            'unit' => 'Watches',
+            'chartKey' => 'watches-per-month',
+            'title' => __('Watches per month'),
+            'bars' => collect($stats['months'])->mapWithKeys(fn ($total, $month) => [\Carbon\Carbon::create(null, $month, 1)->translatedFormat('M') => $total])->all(),
+            'labelHeading' => __('Month'),
+            'unit' => __('Watches'),
         ])
 
         <div class="stats-columns">
             <section class="card">
-                <h2>Top genres</h2>
+                <h2>{{ __('Top genres') }}</h2>
                 @if($stats['genres'] === [])
-                    <p class="muted">No genre data for these movies.</p>
+                    <p class="muted">{{ __('No genre data for these movies.') }}</p>
                 @else
                     @php $topGenre = max($stats['genres']); @endphp
                     <ol class="ranked-bars">
                         @foreach($stats['genres'] as $genre => $total)
                             <li>
-                                <span class="ranked-label">{{ $genre }}</span>
+                                {{-- Genre names are stored in English; each one is a key in lang/*.json. --}}
+                                <span class="ranked-label">{{ __($genre) }}</span>
                                 <span class="ranked-track"><span class="ranked-fill" style="width: {{ round($total / $topGenre * 100) }}%"></span></span>
                                 <span class="ranked-value">{{ $total }}</span>
                             </li>
@@ -84,19 +86,20 @@
             </section>
 
             @include('stats.partials.bar-chart', [
-                'title' => 'Ratings you gave',
+                'chartKey' => 'ratings-you-gave',
+                'title' => __('Ratings you gave'),
                 'bars' => collect($stats['ratingDistribution'])->mapWithKeys(fn ($total, $stars) => [$stars.'★' => $total])->all(),
-                'labelHeading' => 'Stars',
-                'unit' => 'Reviews',
+                'labelHeading' => __('Stars'),
+                'unit' => __('Reviews'),
             ])
         </div>
 
         {{-- People only when credit data exists (FR-6). --}}
         @if($stats['topActor'] || $stats['topDirector'])
             <section class="card people-card">
-                <h2>Your people</h2>
+                <h2>{{ __('Your people') }}</h2>
                 <div class="fact-grid facts">
-                    @foreach(['topActor' => 'Most-watched actor', 'topDirector' => 'Most-watched director'] as $key => $label)
+                    @foreach(['topActor' => __('Most-watched actor'), 'topDirector' => __('Most-watched director')] as $key => $label)
                         @if($stats[$key])
                             <p class="fact"><strong>{{ $label }}:</strong>
                                 {{-- The person page takes a TMDB id; without one the name is shown without a link. --}}
@@ -114,14 +117,14 @@
 
         @if($stats['first'])
             <section class="card">
-                <h2>First and last</h2>
+                <h2>{{ __('First and last') }}</h2>
                 <div class="fact-grid facts">
-                    <p class="fact"><strong>First movie:</strong>
+                    <p class="fact"><strong>{{ __('First movie:') }}</strong>
                         <a href="{{ route('movies.show', $stats['first']['tmdb_id']) }}">{{ $stats['first']['title'] }}</a>
-                        ({{ \Carbon\Carbon::parse($stats['first']['date'])->format('j M') }})</p>
-                    <p class="fact"><strong>Latest movie:</strong>
+                        ({{ \Carbon\Carbon::parse($stats['first']['date'])->translatedFormat('j M') }})</p>
+                    <p class="fact"><strong>{{ __('Latest movie:') }}</strong>
                         <a href="{{ route('movies.show', $stats['last']['tmdb_id']) }}">{{ $stats['last']['title'] }}</a>
-                        ({{ \Carbon\Carbon::parse($stats['last']['date'])->format('j M') }})</p>
+                        ({{ \Carbon\Carbon::parse($stats['last']['date'])->translatedFormat('j M') }})</p>
                 </div>
             </section>
         @endif

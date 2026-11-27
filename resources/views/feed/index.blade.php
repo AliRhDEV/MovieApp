@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Feed')
+@section('title', __('Feed'))
 @section('container', 'container-narrow')
 
 @section('content')
     <header class="page-header">
         <div>
-            <span class="eyebrow">@include('partials.icon', ['name' => 'activity']) Activity</span>
-            <h1>Feed</h1>
-            <p class="page-subtitle">Recent reviews and public lists from the members you follow.</p>
+            <span class="eyebrow">@include('partials.icon', ['name' => 'activity']) {{ __('Activity') }}</span>
+            <h1>{{ __('Feed') }}</h1>
+            <p class="page-subtitle">{{ __('Recent reviews and public lists from the members you follow.') }}</p>
         </div>
     </header>
 
@@ -23,12 +23,12 @@
             <span class="empty-icon">@include('partials.icon', ['name' => 'users'])</span>
             @if($followingCount === 0)
                 <p>
-                    You are not following anyone yet. Open a member's profile and press Follow, for example from the
-                    <a href="{{ route('lists.public') }}">public lists</a> page, and their activity will appear here.
+                    {{ __('You are not following anyone yet. Open a member\'s profile and press Follow, for example from the') }}
+                    <a href="{{ route('lists.public') }}">{{ __('public lists') }}</a> {{ __('page, and their activity will appear here.') }}
                 </p>
             @else
                 <p>
-                    Nothing to show yet. The members you follow have not shared any public reviews or lists.
+                    {{ __('Nothing to show yet. The members you follow have not shared any public reviews or lists.') }}
                 </p>
             @endif
         </div>
@@ -42,7 +42,7 @@
                         <div class="activity-body">
                             <p class="meta">
                                 <a href="{{ route('users.show', ['user' => $item->user->id]) }}">{{ $item->user->name }}</a>
-                                reviewed &middot; {{ $activity['at']->diffForHumans() }}
+                                {{ __('reviewed') }} &middot; {{ $activity['at']->diffForHumans() }}
                             </p>
                             <h2>
                                 <a href="{{ route('movies.show', ['id' => $item->movie->tmdb_id]) }}">{{ $item->movie->title }}</a>
@@ -55,10 +55,10 @@
                         <div class="activity-body">
                             <p class="meta">
                                 <a href="{{ route('users.show', ['user' => $item->user->id]) }}">{{ $item->user->name }}</a>
-                                created a public list &middot; {{ $activity['at']->diffForHumans() }}
+                                {{ __('created a public list') }} &middot; {{ $activity['at']->diffForHumans() }}
                             </p>
                             <h2><a href="{{ route('lists.show', ['list' => $item->id]) }}">{{ $item->title }}</a></h2>
-                            <p class="meta">{{ $item->movies_count }} {{ \Illuminate\Support\Str::plural('movie', $item->movies_count) }}</p>
+                            <p class="meta">{{ trans_choice(':count movie|:count movies', $item->movies_count) }}</p>
                             @if($item->description)
                                 <p class="text">{{ \Illuminate\Support\Str::limit($item->description, 300) }}</p>
                             @endif

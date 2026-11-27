@@ -1,18 +1,25 @@
 @extends('layouts.app')
 
-@section('title', 'My Watchlist')
+@section('title', __('My Watchlist'))
 @section('container', 'container-narrow')
 
 @section('content')
     <header class="page-header">
         <div>
-            <span class="eyebrow">@include('partials.icon', ['name' => 'bookmark']) Watchlist</span>
-            <h1>My Watchlist</h1>
-            <p class="page-subtitle">Movies you want to watch. Mark one as watched to move it to your history.</p>
+            <span class="eyebrow">@include('partials.icon', ['name' => 'bookmark']) {{ __('Watchlist') }}</span>
+            <h1>{{ __('My Watchlist') }}</h1>
+            <p class="page-subtitle">{{ __('Movies you want to watch. Mark one as watched to move it to your history.') }}</p>
         </div>
-        <a class="btn btn-secondary" href="{{ route('history.index') }}">
-            @include('partials.icon', ['name' => 'history']) Watch history
-        </a>
+        <div class="btn-group">
+            @if($items->isNotEmpty())
+                <a class="btn btn-primary" href="{{ route('pick.show', ['source' => 'watchlist']) }}">
+                    @include('partials.icon', ['name' => 'film']) {{ __('Pick for me') }}
+                </a>
+            @endif
+            <a class="btn btn-secondary" href="{{ route('history.index') }}">
+                @include('partials.icon', ['name' => 'history']) {{ __('Watch history') }}
+            </a>
+        </div>
     </header>
 
     @if(session('status'))
@@ -23,8 +30,8 @@
         <div class="empty-state">
             <span class="empty-icon">@include('partials.icon', ['name' => 'bookmark'])</span>
             <p>
-                Your watchlist is empty. <a href="{{ route('movies.index') }}">Browse movies</a>
-                to find something to watch.
+                {{ __('Your watchlist is empty.') }} <a href="{{ route('movies.index') }}">{{ __('Browse movies') }}</a>
+                {{ __('to find something to watch.') }}
             </p>
         </div>
     @else
@@ -36,34 +43,34 @@
                         @if($movie->poster_path)
                             <img loading="lazy"
                                  src="https://image.tmdb.org/t/p/w185{{ $movie->poster_path }}"
-                                 alt="Poster for {{ $movie->title }}">
+                                 alt="{{ __('Poster for :title', ['title' => $movie->title]) }}">
                         @else
-                            <div class="poster-fallback">No poster</div>
+                            <div class="poster-fallback">{{ __('No poster') }}</div>
                         @endif
                     </div>
 
                     <div class="body">
                         <h2><a href="{{ route('movies.show', ['id' => $movie->tmdb_id]) }}">{{ $movie->title }}</a></h2>
                         <p class="meta">
-                            <span>{{ $movie->release_date?->format('Y') ?? 'Release date unknown' }}</span>
+                            <span>{{ $movie->release_date?->format('Y') ?? __('Release date unknown') }}</span>
                             <span class="dot"></span>
-                            <span>{{ $movie->runtime ? $movie->runtime.' min' : 'Runtime unknown' }}</span>
+                            <span>{{ $movie->runtime ? __(':minutes min', ['minutes' => $movie->runtime]) : __('Runtime unknown') }}</span>
                         </p>
-                        <p class="meta faint">Added {{ $item->created_at->diffForHumans() }}</p>
+                        <p class="meta faint">{{ __('Added :time', ['time' => $item->created_at->diffForHumans()]) }}</p>
                     </div>
 
                     <div class="row-actions">
                         <form method="POST" action="{{ route('watchlist.watched', ['item' => $item->id]) }}">
                             @csrf
                             <button type="submit" class="btn btn-success btn-sm">
-                                @include('partials.icon', ['name' => 'check']) Mark as watched
+                                @include('partials.icon', ['name' => 'check']) {{ __('Mark as watched') }}
                             </button>
                         </form>
                         <form method="POST" action="{{ route('watchlist.destroy', ['item' => $item->id]) }}">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-ghost btn-sm">
-                                @include('partials.icon', ['name' => 'trash']) Remove
+                                @include('partials.icon', ['name' => 'trash']) {{ __('Remove') }}
                             </button>
                         </form>
                     </div>

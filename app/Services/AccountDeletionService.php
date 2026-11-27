@@ -19,7 +19,7 @@ class AccountDeletionService
             if ($adminRole && (int) $user->role_id === $adminRole->id
                 && $adminRole->users()->count() <= 1) {
                 throw ValidationException::withMessages([
-                    'account' => 'You are the last administrator.',
+                    'account' => __('You are the last administrator.'),
                 ]);
             }
 

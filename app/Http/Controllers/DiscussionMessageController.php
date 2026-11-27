@@ -58,6 +58,6 @@ class DiscussionMessageController extends Controller
 
         return redirect()
             ->route('discussions.show', $room)
-            ->with('status', 'Your message was deleted.');
+            ->with('status', __('Your message was deleted.'));
     }
 }

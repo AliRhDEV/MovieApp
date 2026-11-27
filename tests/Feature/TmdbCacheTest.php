@@ -96,6 +96,18 @@ class TmdbCacheTest extends TestCase
         Http::assertSentCount(2); // the second call really did go out and really did fail.
     }
 
+    public function test_cache_is_keyed_by_the_language_sent_to_tmdb(): void
+    {
+        Http::fake(fn ($request) => Http::response(['id' => 1, 'name' => $request['language']], 200));
+        app()->setLocale('ar');
+
+        $service = app(MovieApiService::class);
+
+        $this->assertSame('en-US', $service->inLocale('en')->getPerson(1)['name']);
+        $this->assertSame('ar-LB', $service->getPerson(1)['name']);
+        Http::assertSentCount(2);
+    }
+
     public function test_not_found_is_never_cached(): void
     {
         Http::fake(['api.themoviedb.org/3/movie/404404*' => Http::response(['status_code' => 34], 404)]);

@@ -42,7 +42,7 @@ class AdminUserController extends Controller
         abort_if(
             $request->user()->is($user),
             403,
-            'You cannot block your own account.'
+            __('You cannot block your own account.')
         );
 
         if (! $user->is_blocked) {
@@ -53,7 +53,7 @@ class AdminUserController extends Controller
 
         return redirect()
             ->route('admin.users.index')
-            ->with('status', 'The account has been blocked.');
+            ->with('status', __('The account has been blocked.'));
     }
 
     public function unblock(User $user): RedirectResponse
@@ -65,7 +65,7 @@ class AdminUserController extends Controller
 
         return redirect()
             ->route('admin.users.index')
-            ->with('status', 'The account has been unblocked.');
+            ->with('status', __('The account has been unblocked.'));
     }
 
     public function destroy(Request $request, User $user, AccountDeletionService $accounts): RedirectResponse
@@ -73,7 +73,7 @@ class AdminUserController extends Controller
         abort_if(
             $request->user()->is($user),
             403,
-            'You cannot delete your own account.'
+            __('You cannot delete your own account.')
         );
 
         $request->validate([
@@ -84,6 +84,6 @@ class AdminUserController extends Controller
 
         return redirect()
             ->route('admin.users.index')
-            ->with('status', 'The account and its related records have been deleted.');
+            ->with('status', __('The account and its related records have been deleted.'));
     }
 }

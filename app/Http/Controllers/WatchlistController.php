@@ -46,7 +46,7 @@ class WatchlistController extends Controller
 
         return redirect()
             ->route('watchlist.index')
-            ->with('status', "{$title} was removed from your watchlist.");
+            ->with('status', __(':title was removed from your watchlist.', ['title' => $title]));
     }
 
     /** Mark a watchlist movie as watched: add a history entry and leave the watchlist. */
@@ -72,7 +72,7 @@ class WatchlistController extends Controller
 
         return redirect()
             ->route('watchlist.index')
-            ->with('status', "{$watchlistItem->movie->title} was marked as watched.");
+            ->with('status', __(':title was marked as watched.', ['title' => $watchlistItem->movie->title]));
     }
 
     /** Add a movie to the watchlist from the movie page or a search card (S3-01). */
@@ -82,14 +82,14 @@ class WatchlistController extends Controller
             // Saves the movie locally the first time; reuses the saved row afterwards.
             $movie = $localMovies->findOrCreate((int) $request->validated('tmdb_id'));
         } catch (TmdbMovieNotFoundException) {
-            return back()->with('watchlist_error', 'This movie could not be found.');
+            return back()->with('watchlist_error', __('This movie could not be found.'));
         } catch (ConnectionException|RequestException|RuntimeException $e) {
             report($e);
 
-            return back()->with('watchlist_error', 'The movie could not be added right now. Please try again later.');
+            return back()->with('watchlist_error', __('The movie could not be added right now. Please try again later.'));
         }
 
-        $alreadyThere = "\"{$movie->title}\" is already in your watchlist.";
+        $alreadyThere = __('":title" is already in your watchlist.', ['title' => $movie->title]);
 
         // Created through the user, so user_id never comes from the request.
         if ($request->user()->watchlistItems()->where('movie_id', $movie->id)->exists()) {
@@ -103,7 +103,7 @@ class WatchlistController extends Controller
             return back()->with('watchlist_status', $alreadyThere);
         }
 
-        return back()->with('watchlist_status', "Added \"{$movie->title}\" to your watchlist.");
+        return back()->with('watchlist_status', __('Added ":title" to your watchlist.', ['title' => $movie->title]));
     }
 
     /** Remove a movie by its TMDB id. The saved movie row is kept for reviews and lists. */
@@ -117,9 +117,9 @@ class WatchlistController extends Controller
             ->delete();
 
         if ($removed === 0) {
-            return back()->with('watchlist_status', 'This movie was not in your watchlist.');
+            return back()->with('watchlist_status', __('This movie was not in your watchlist.'));
         }
 
-        return back()->with('watchlist_status', "Removed \"{$title}\" from your watchlist.");
+        return back()->with('watchlist_status', __('Removed ":title" from your watchlist.', ['title' => $title]));
     }
 }

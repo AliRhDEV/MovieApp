@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CalendarExportController;
+use App\Http\Controllers\DigestController;
 use App\Http\Controllers\DiscussionMessageController;
 use App\Http\Controllers\DiscussionRoomController;
 use App\Http\Controllers\FavoritePersonController;
@@ -17,6 +18,8 @@ use App\Http\Controllers\ForYouController;
 use App\Http\Controllers\GitHubAuthController; // ADDED
 use App\Http\Controllers\GoogleAuthController; // ADDED
 use App\Http\Controllers\LeaderboardController;
+use App\Http\Controllers\ListCollaboratorController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MovieController;
 use App\Http\Controllers\MovieListController;
 use App\Http\Controllers\MovieListItemController;
@@ -25,8 +28,9 @@ use App\Http\Controllers\MovieNightInvitationController;
 use App\Http\Controllers\MovieNightVotingController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
-use App\Http\Controllers\UserBadgesController;
 use App\Http\Controllers\PersonController;
+use App\Http\Controllers\RandomPickController;
+use App\Http\Controllers\UserBadgesController;
 use App\Http\Controllers\PreferencesController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewLikeController;
@@ -43,6 +47,17 @@ Route::get('/', function () {
 
 // Installable app (S3-23): public page the service worker shows when the network is down.
 Route::view('/offline', 'offline')->name('offline');
+
+// Language switcher for guests and members (S3-31).
+Route::post('/locale', [LocaleController::class, 'update'])
+    ->middleware('throttle:20,1')
+    ->name('locale.update');
+
+// Weekly email unsubscribe (S3-39): no login needed, the signed URL proves where the link came from.
+Route::get('/digest/unsubscribe/{user}', [DigestController::class, 'unsubscribe'])
+    ->whereNumber('user')
+    ->middleware('signed')
+    ->name('digest.unsubscribe');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])
@@ -97,6 +112,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/movies/upcoming', [MovieController::class, 'upcoming'])
         ->name('movies.upcoming');
+
+    // "Pick for me": a random movie from the watchlist or a list (S3-38).
+    Route::get('/pick', [RandomPickController::class, 'show'])
+        ->name('pick.show');
 
     // Personal recommendations (S3-17): genres, people and loved reviews.
     Route::get('/for-you', [ForYouController::class, 'index'])
@@ -309,12 +328,28 @@ Route::middleware('auth')->group(function () {
         ->whereNumber(['list', 'movie'])
         ->name('lists.movies.destroy');
 
+    // Sharing a list with editors (S3-36).
+    Route::post('/lists/{list}/collaborators', [ListCollaboratorController::class, 'store'])
+        ->whereNumber('list')
+        ->name('lists.collaborators.store');
+
+    Route::delete('/lists/{list}/collaborators/{user}', [ListCollaboratorController::class, 'destroy'])
+        ->whereNumber(['list', 'user'])
+        ->name('lists.collaborators.destroy');
+
+    Route::delete('/lists/{list}/leave', [ListCollaboratorController::class, 'leave'])
+        ->whereNumber('list')
+        ->name('lists.leave');
+
     // In-app notifications (S2-38).
     Route::get('/notifications', [NotificationController::class, 'index'])
         ->name('notifications.index');
 
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])
         ->name('notifications.readAll');
+
+    Route::get('/notifications/{notification}/open', [NotificationController::class, 'open'])
+        ->name('notifications.open');
 
     Route::get('/profile/edit', [UserProfileController::class, 'edit'])
         ->name('profile.edit');
@@ -324,6 +359,9 @@ Route::middleware('auth')->group(function () {
 
     Route::patch('/profile/privacy', [UserProfileController::class, 'updatePrivacy'])
         ->name('profile.privacy.update');
+
+    Route::patch('/profile/notifications', [UserProfileController::class, 'updateNotifications'])
+        ->name('profile.notifications.update');
 
     Route::delete('/profile', [UserProfileController::class, 'destroy'])
         ->middleware('throttle:6,1')

@@ -25,11 +25,11 @@ class MovieNightPolicy
     public function update(User $user, MovieNight $night): Response
     {
         if (! $this->isHost($user, $night)) {
-            return Response::deny('Only the host can change this movie night.');
+            return Response::deny(__('Only the host can change this movie night.'));
         }
 
         if (! in_array($night->status, MovieNightStatus::EDITABLE, true) || $night->hasStarted()) {
-            return Response::deny('This movie night can no longer be edited.');
+            return Response::deny(__('This movie night can no longer be edited.'));
         }
 
         return Response::allow();
@@ -39,11 +39,11 @@ class MovieNightPolicy
     public function cancel(User $user, MovieNight $night): Response
     {
         if (! $this->isHost($user, $night)) {
-            return Response::deny('Only the host can cancel this movie night.');
+            return Response::deny(__('Only the host can cancel this movie night.'));
         }
 
         if ($night->isCancelled() || $night->hasStarted()) {
-            return Response::deny('This movie night can no longer be cancelled.');
+            return Response::deny(__('This movie night can no longer be cancelled.'));
         }
 
         return Response::allow();

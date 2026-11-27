@@ -14,7 +14,7 @@
         <span class="muted text-sm">
             {{ $suggestion['reason'] }}
             @if($suggestion['is_profile_public'])
-                · {{ $suggestion['followers_count'] }} {{ $suggestion['followers_count'] === 1 ? 'follower' : 'followers' }}
+                · {{ trans_choice(':count follower|:count followers', $suggestion['followers_count']) }}
             @endif
         </span>
     </div>
@@ -22,8 +22,8 @@
     <form method="POST" action="{{ route('users.follow', ['user' => $suggestion['id']]) }}">
         @csrf
         <input type="hidden" name="return" value="{{ $return }}">
-        <button class="btn btn-primary btn-sm" type="submit" aria-label="Follow {{ $suggestion['name'] }}">
-            @include('partials.icon', ['name' => 'plus']) Follow
+        <button class="btn btn-primary btn-sm" type="submit" aria-label="{{ __('Follow :name', ['name' => $suggestion['name']]) }}">
+            @include('partials.icon', ['name' => 'plus']) {{ __('Follow') }}
         </button>
     </form>
 </article>

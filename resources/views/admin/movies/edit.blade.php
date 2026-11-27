@@ -1,20 +1,22 @@
 @extends('layouts.admin')
 
-@section('title', 'Edit movie')
+@section('title', __('Edit movie'))
 
 @section('content')
     <a class="back-link" href="{{ route('admin.movies.index') }}">
-        @include('partials.icon', ['name' => 'arrow-left']) Back to movies
+        <span class="dir-arrow">@include('partials.icon', ['name' => 'arrow-left'])</span> {{ __('Back to movies') }}
     </a>
 
     <header class="page-header">
         <div>
-            <h1>Edit {{ $movie->title }}</h1>
+            <h1>{{ __('Edit :title', ['title' => $movie->title]) }}</h1>
             <p class="page-subtitle">
-                Used by {{ $movie->reviews_count }} review(s),
-                {{ $movie->movie_list_items_count }} list entries,
-                {{ $movie->watchlist_items_count }} watchlist items and
-                {{ $movie->watch_history_count }} history entries.
+                {{ __('Used by :reviews review(s), :lists list entries, :watchlist watchlist items and :history history entries.', [
+                    'reviews' => $movie->reviews_count,
+                    'lists' => $movie->movie_list_items_count,
+                    'watchlist' => $movie->watchlist_items_count,
+                    'history' => $movie->watch_history_count,
+                ]) }}
             </p>
         </div>
     </header>
@@ -29,13 +31,13 @@
         @method('PUT')
 
         <div class="field">
-            <label for="tmdb_id">TMDB id</label>
+            <label for="tmdb_id">{{ __('TMDB id') }}</label>
             <input id="tmdb_id" type="text" value="{{ $movie->tmdb_id }}" readonly>
-            <p class="hint">The TMDB id links this movie to TMDB and cannot be changed.</p>
+            <p class="hint">{{ __('The TMDB id links this movie to TMDB and cannot be changed.') }}</p>
         </div>
 
         <div class="field">
-            <label for="title">Title</label>
+            <label for="title">{{ __('Title') }}</label>
             <input
                 id="title"
                 type="text"
@@ -47,13 +49,13 @@
         </div>
 
         <div class="field">
-            <label for="overview">Overview</label>
+            <label for="overview">{{ __('Overview') }}</label>
             <textarea id="overview" name="overview" rows="6" maxlength="5000">{{ old('overview', $movie->overview) }}</textarea>
         </div>
 
         <div class="form-grid">
             <div class="field">
-                <label for="release_date">Release date</label>
+                <label for="release_date">{{ __('Release date') }}</label>
                 <input
                     id="release_date"
                     type="date"
@@ -63,7 +65,7 @@
             </div>
 
             <div class="field">
-                <label for="runtime">Runtime (minutes)</label>
+                <label for="runtime">{{ __('Runtime (minutes)') }}</label>
                 <input
                     id="runtime"
                     type="number"
@@ -76,7 +78,7 @@
         </div>
 
         <div class="field">
-            <label for="poster_path">Poster path</label>
+            <label for="poster_path">{{ __('Poster path') }}</label>
             <input
                 id="poster_path"
                 type="text"
@@ -87,7 +89,7 @@
         </div>
 
         <div class="field">
-            <label for="trailer_url">Trailer URL</label>
+            <label for="trailer_url">{{ __('Trailer URL') }}</label>
             <input
                 id="trailer_url"
                 type="url"
@@ -98,8 +100,8 @@
         </div>
 
         <div class="form-actions">
-            <button class="btn btn-primary" type="submit">Save changes</button>
-            <a class="btn btn-ghost" href="{{ route('admin.movies.index') }}">Cancel</a>
+            <button class="btn btn-primary" type="submit">{{ __('Save changes') }}</button>
+            <a class="btn btn-ghost" href="{{ route('admin.movies.index') }}">{{ __('Cancel') }}</a>
         </div>
     </form>
 @endsection

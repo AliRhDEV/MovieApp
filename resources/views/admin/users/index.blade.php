@@ -1,12 +1,12 @@
 @extends('layouts.admin')
 
-@section('title', 'Manage users')
+@section('title', __('Manage users'))
 
 @section('content')
     <header class="page-header">
         <div>
-            <h1>Manage users</h1>
-            <p class="page-subtitle">{{ $users->total() }} matching account(s).</p>
+            <h1>{{ __('Manage users') }}</h1>
+            <p class="page-subtitle">{{ __(':count matching account(s).', ['count' => $users->total()]) }}</p>
         </div>
     </header>
 
@@ -15,7 +15,7 @@
         method="GET"
         action="{{ route('admin.users.index') }}"
     >
-        <label for="user-search">Search by name or email</label>
+        <label for="user-search">{{ __('Search by name or email') }}</label>
 
         <input
             id="user-search"
@@ -25,10 +25,10 @@
             maxlength="255"
         >
 
-        <button class="btn btn-primary" type="submit">Search</button>
+        <button class="btn btn-primary" type="submit">{{ __('Search') }}</button>
 
         @if ($search !== '')
-            <a class="btn btn-ghost" href="{{ route('admin.users.index') }}">Clear search</a>
+            <a class="btn btn-ghost" href="{{ route('admin.users.index') }}">{{ __('Clear search') }}</a>
         @endif
     </form>
 
@@ -36,11 +36,11 @@
         <table class="table">
             <thead>
                 <tr>
-                    <th scope="col">User</th>
-                    <th scope="col">Email</th>
-                    <th scope="col">Role</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Actions</th>
+                    <th scope="col">{{ __('User') }}</th>
+                    <th scope="col">{{ __('Email') }}</th>
+                    <th scope="col">{{ __('Role') }}</th>
+                    <th scope="col">{{ __('Status') }}</th>
+                    <th scope="col">{{ __('Actions') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -55,23 +55,24 @@
                                     </a>
 
                                     @if (auth()->user()->is($user))
-                                        <span class="faint">(you)</span>
+                                        <span class="faint">{{ __('(you)') }}</span>
                                     @endif
                                 </span>
                             </div>
                         </td>
                         <td class="muted">{{ $user->email }}</td>
-                        <td><span class="badge">{{ $user->role?->name ?? 'Unassigned' }}</span></td>
+                        {{-- Role names are stored keys ("admin", "user"); only the label is translated (S3-31 BR-2). --}}
+                        <td><span class="badge">{{ $user->role?->name ? __($user->role->name) : __('Unassigned') }}</span></td>
                         <td>
                             @if ($user->is_blocked)
-                                <span class="badge badge-danger account-blocked">Blocked</span>
+                                <span class="badge badge-danger account-blocked">{{ __('Blocked') }}</span>
                             @else
-                                <span class="badge badge-success account-active">Active</span>
+                                <span class="badge badge-success account-active">{{ __('Active') }}</span>
                             @endif
                         </td>
                         <td>
                             @if (auth()->user()->is($user))
-                                <span class="faint text-sm">Your own account is protected.</span>
+                                <span class="faint text-sm">{{ __('Your own account is protected.') }}</span>
                             @else
                                 <div class="cell-actions">
                                     @if ($user->is_blocked)
@@ -84,7 +85,7 @@
                                             @method('PATCH')
 
                                             <button class="btn btn-secondary btn-sm" type="submit">
-                                                Unblock
+                                                {{ __('Unblock') }}
                                             </button>
                                         </form>
                                     @else
@@ -97,17 +98,16 @@
                                             @method('PATCH')
 
                                             <button class="btn btn-secondary btn-sm" type="submit">
-                                                Block
+                                                {{ __('Block') }}
                                             </button>
                                         </form>
                                     @endif
 
                                     <details class="delete-confirmation">
-                                        <summary>Delete account</summary>
+                                        <summary>{{ __('Delete account') }}</summary>
 
                                         <p>
-                                            Permanently delete this account and its
-                                            related records? This cannot be undone.
+                                            {{ __('Permanently delete this account and its related records? This cannot be undone.') }}
                                         </p>
 
                                         <form
@@ -124,14 +124,14 @@
                                                     value="1"
                                                     required
                                                 >
-                                                I confirm deletion of {{ $user->email }}.
+                                                {{ __('I confirm deletion of :name.', ['name' => $user->email]) }}
                                             </label>
 
                                             <button
                                                 class="btn btn-danger btn-sm"
                                                 type="submit"
                                             >
-                                                Permanently delete account
+                                                {{ __('Permanently delete account') }}
                                             </button>
                                         </form>
                                     </details>
@@ -141,7 +141,7 @@
                     </tr>
                 @empty
                     <tr class="empty-row">
-                        <td colspan="5">No users found.</td>
+                        <td colspan="5">{{ __('No users found.') }}</td>
                     </tr>
                 @endforelse
             </tbody>
