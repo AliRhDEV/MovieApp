@@ -39,6 +39,17 @@ services:
         depends_on:
             - laravel.test
 
+    # Runs Laravel's scheduler (S3-39 weekly digest on Fridays).
+    scheduler:
+        <<: *app
+        command: ['php', 'artisan', 'schedule:work']
+        environment:
+            WWWUSER: '${WWWUSER}'
+            LARAVEL_SAIL: 1
+        restart: unless-stopped
+        depends_on:
+            - laravel.test
+
     mailpit:
         image: 'axllent/mailpit:v1.20'
         ports:
