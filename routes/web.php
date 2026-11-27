@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CalendarExportController;
+use App\Http\Controllers\DigestController;
 use App\Http\Controllers\DiscussionMessageController;
 use App\Http\Controllers\DiscussionRoomController;
 use App\Http\Controllers\FavoritePersonController;
@@ -50,6 +51,12 @@ Route::view('/offline', 'offline')->name('offline');
 Route::post('/locale', [LocaleController::class, 'update'])
     ->middleware('throttle:20,1')
     ->name('locale.update');
+
+// Weekly email unsubscribe (S3-39): no login needed, the signed URL proves where the link came from.
+Route::get('/digest/unsubscribe/{user}', [DigestController::class, 'unsubscribe'])
+    ->whereNumber('user')
+    ->middleware('signed')
+    ->name('digest.unsubscribe');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])
@@ -338,6 +345,9 @@ Route::middleware('auth')->group(function () {
 
     Route::patch('/profile/privacy', [UserProfileController::class, 'updatePrivacy'])
         ->name('profile.privacy.update');
+
+    Route::patch('/profile/notifications', [UserProfileController::class, 'updateNotifications'])
+        ->name('profile.notifications.update');
 
     Route::delete('/profile', [UserProfileController::class, 'destroy'])
         ->middleware('throttle:6,1')

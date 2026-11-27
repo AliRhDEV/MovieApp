@@ -879,5 +879,20 @@
     "Streaming data by": "بيانات البث من",
     "Stream": "بث",
     "Rent": "استئجار",
-    "Buy": "شراء"
+    "Buy": "شراء",
+    "Your week at :app": "أسبوعك على :app",
+    "Hello :name,": "مرحبًا :name،",
+    "Upcoming releases in your favourite genres": "إصدارات قريبة من أنواعك المفضلة",
+    "Reviews from people you follow": "مراجعات من الأشخاص الذين تتابعهم",
+    "Your movie nights this week": "سهرات الأفلام الخاصة بك هذا الأسبوع",
+    "You have 1 unread notification.": "لديك إشعار واحد غير مقروء.",
+    "You have :count unread notifications.": "عدد الإشعارات غير المقروءة لديك: :count.",
+    "Open :app": "افتح :app",
+    "You get this email because the weekly email is turned on in your profile.": "تصلك هذه الرسالة لأن البريد الأسبوعي مفعّل في ملفك الشخصي.",
+    "Unsubscribe": "إلغاء الاشتراك",
+    "Weekly email": "البريد الأسبوعي",
+    "You will no longer receive the weekly email.": "لن تصلك الرسالة الأسبوعية بعد الآن.",
+    "Every Friday: new releases in your favourite genres, reviews from people you follow and your movie nights.": "كل يوم جمعة: إصدارات جديدة من أنواعك المفضلة، ومراجعات من الأشخاص الذين تتابعهم، وسهرات أفلامك.",
+    "Save notification settings": "حفظ إعدادات الإشعارات",
+    "Your notification settings have been updated.": "تم تحديث إعدادات الإشعارات."
 }

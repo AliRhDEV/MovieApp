@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\DeleteAccountRequest;
+use App\Http\Requests\UpdateNotificationSettingsRequest;
 use App\Http\Requests\UpdatePrivacyRequest;
 use App\Models\User;
 use App\Services\AccountDeletionService;
@@ -121,6 +122,16 @@ class UserProfileController extends Controller
 
         return redirect()->route('profile.edit')
             ->with('status', __('Your privacy settings have been updated.'));
+    }
+
+    public function updateNotifications(UpdateNotificationSettingsRequest $request): RedirectResponse
+    {
+        $request->user()
+            ->forceFill(['weekly_digest' => (bool) $request->validated('weekly_digest')])
+            ->save();
+
+        return redirect()->route('profile.edit')
+            ->with('status', __('Your notification settings have been updated.'));
     }
 
     public function destroy(DeleteAccountRequest $request, AccountDeletionService $accounts): RedirectResponse

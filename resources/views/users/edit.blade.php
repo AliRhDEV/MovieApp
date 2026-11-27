@@ -138,6 +138,25 @@
         </div>
     </form>
 
+    <div class="section-title"><h2>{{ __('Notifications') }}</h2></div>
+    <form class="panel" method="POST" action="{{ route('profile.notifications.update') }}">
+        @csrf
+        @method('PATCH')
+        <div class="privacy-option">
+            <label class="privacy-toggle" for="weekly-digest">
+                <input id="weekly-digest" type="checkbox" name="weekly_digest" value="1"
+                    role="switch" aria-describedby="weekly-digest-help"
+                    @checked(old('weekly_digest', $user->weekly_digest))>
+                <span class="privacy-toggle-track" aria-hidden="true"></span>
+                <span>{{ __('Weekly email') }}</span>
+            </label>
+            <p class="hint" id="weekly-digest-help">{{ __('Every Friday: new releases in your favourite genres, reviews from people you follow and your movie nights.') }}</p>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">{{ __('Save notification settings') }}</button>
+        </div>
+    </form>
+
     <div class="section-title"><h2>{{ __('Change password') }}</h2></div>
 
     @if ($user->password === null)

@@ -438,6 +438,12 @@ Ten badges recognize visible reviews, distinct watched movies and genres, public
 
 After copying these files, run `php artisan migrate`, `php artisan db:seed --class=BadgeSeeder`, and once for existing members `php artisan badges:backfill`. The normal `DatabaseSeeder` also seeds the badge catalogue on fresh setups. In production, run `php artisan queue:work` for queued badge listeners; local testing with the sync queue processes them immediately. Focused tests: `php artisan test --filter=BadgeTest`.
 
+## Sprint 3 weekly email digest (S3-39)
+
+Members turn on «Weekly email» in the Notifications card of `/profile/edit` (off by default). Every Friday at 10:00 Beirut time `php artisan digest:send` queues one email per subscribed, unblocked member with a verified email address who received no digest in the last 6 days. It lists upcoming releases in favourite genres, reviews from followed members, movie nights of the coming week and the unread notification count. Empty sections are skipped, and nothing is sent when all are empty. Each email has a signed one-click unsubscribe link.
+
+Run `php artisan migrate` first. Sending needs two processes: the scheduler (`php artisan schedule:work` locally, or `php artisan schedule:run` every minute from cron) and a queue worker (`php artisan queue:work`). The Azure startup script starts neither. `APP_URL` must be the public address of the site (https in production), because it is used for every link in the email, including the signed one. Locally, `MAIL_MAILER=log` writes the email to `storage/logs`. To test one member: `php artisan digest:send --user=1`. Focused tests: `php artisan test --filter=WeeklyDigestTest`.
+
 ## Deployment — S3-03
 
 The application is hosted on Azure App Service using PHP 8.3 on Linux.

@@ -879,5 +879,20 @@
     "Streaming data by": "Streaming data by",
     "Stream": "Stream",
     "Rent": "Rent",
-    "Buy": "Buy"
+    "Buy": "Buy",
+    "Your week at :app": "Your week at :app",
+    "Hello :name,": "Hello :name,",
+    "Upcoming releases in your favourite genres": "Upcoming releases in your favourite genres",
+    "Reviews from people you follow": "Reviews from people you follow",
+    "Your movie nights this week": "Your movie nights this week",
+    "You have 1 unread notification.": "You have 1 unread notification.",
+    "You have :count unread notifications.": "You have :count unread notifications.",
+    "Open :app": "Open :app",
+    "You get this email because the weekly email is turned on in your profile.": "You get this email because the weekly email is turned on in your profile.",
+    "Unsubscribe": "Unsubscribe",
+    "Weekly email": "Weekly email",
+    "You will no longer receive the weekly email.": "You will no longer receive the weekly email.",
+    "Every Friday: new releases in your favourite genres, reviews from people you follow and your movie nights.": "Every Friday: new releases in your favourite genres, reviews from people you follow and your movie nights.",
+    "Save notification settings": "Save notification settings",
+    "Your notification settings have been updated.": "Your notification settings have been updated."
 }
