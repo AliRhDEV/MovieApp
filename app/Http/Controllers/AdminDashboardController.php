@@ -9,22 +9,31 @@ use App\Models\MovieList;
 use App\Models\Review;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AdminDashboardController extends Controller
 {
     public function index(): View
     {
-        $stats = [
-            'users' => User::count(),
-            'blocked_users' => User::where('is_blocked', true)->count(),
-            'reviews' => Review::count(),
-            'hidden_reviews' => Review::where('is_hidden', true)->count(),
-            'lists' => MovieList::count(),
-            'movies' => Movie::count(),
-            'open_discussion_rooms' => DiscussionRoom::whereNull('closed_at')->count(),
-            'hidden_discussion_messages' => DiscussionMessage::where('is_hidden', true)->count(),
+        // The eight numbers on the cards, asked as one query instead of eight.
+        $counts = [
+            'users' => User::query(),
+            'blocked_users' => User::where('is_blocked', true),
+            'reviews' => Review::query(),
+            'hidden_reviews' => Review::where('is_hidden', true),
+            'lists' => MovieList::query(),
+            'movies' => Movie::query(),
+            'open_discussion_rooms' => DiscussionRoom::whereNull('closed_at'),
+            'hidden_discussion_messages' => DiscussionMessage::where('is_hidden', true),
         ];
+
+        $query = DB::query();
+        foreach ($counts as $name => $count) {
+            $query->selectSub($count->selectRaw('COUNT(*)'), $name);
+        }
+
+        $stats = array_map('intval', (array) $query->first());
 
         $visibleReviews = static function (Builder $query): void {
             $query->where('is_hidden', false);

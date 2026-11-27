@@ -23,8 +23,11 @@ class BadgeService
             return;
         }
 
-        foreach (Badge::whereIn('key', $keys)->get() as $badge) {
-            if ($this->progress($user, $badge->key) < $rules[$badge->key]['target']) {
+        $badges = Badge::whereIn('key', $keys)->get();
+        $progress = $this->progressForMany($user, $badges->pluck('key')->all());
+
+        foreach ($badges as $badge) {
+            if ($progress[$badge->key] < $rules[$badge->key]['target']) {
                 continue;
             }
 
@@ -59,6 +62,33 @@ class BadgeService
                 ->distinct()->count('movie_genre.genre_id'),
             default => 0,
         };
+    }
+
+    /**
+     * Progress for several badges at once. Badges that count the same thing
+     * (first_review and critic_10, for example) share one query instead of repeating it.
+     *
+     * @param  array<int, string>  $keys
+     * @return array<string, int> badge key => progress
+     */
+    public function progressForMany(User $user, array $keys): array
+    {
+        $sameCountAs = [
+            'critic_10' => 'first_review',
+            'watcher_50' => 'watcher_10',
+            'popular_25' => 'popular_5',
+        ];
+
+        $counts = [];
+        $progress = [];
+
+        foreach ($keys as $key) {
+            $source = $sameCountAs[$key] ?? $key;
+            $counts[$source] ??= $this->progress($user, $source);
+            $progress[$key] = $counts[$source];
+        }
+
+        return $progress;
     }
 
     /** One pass per user and rule; backfill never generates notifications. */

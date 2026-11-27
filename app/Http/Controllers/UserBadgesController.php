@@ -21,12 +21,9 @@ class UserBadgesController extends Controller
 
         $earned = $user->badges()->get()->keyBy('key');
         $catalogue = Badge::query()->orderBy('id')->get();
-        $progress = [];
-        if ($isOwner) {
-            foreach ($catalogue as $badge) {
-                $progress[$badge->key] = $badges->progress($user, $badge->key);
-            }
-        }
+        $progress = $isOwner
+            ? $badges->progressForMany($user, $catalogue->pluck('key')->all())
+            : [];
 
         return view('users.badges', [
             'profileUser' => $user,

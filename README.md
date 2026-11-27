@@ -352,6 +352,23 @@ DB_SSLMODE=require
 Remove any existing `DB_URL` value so it does not override these settings.
 Keep credentials and `.env` out of Git.
 
+The database is far away, so every query is a network round trip. These
+three lines in `.env` keep local pages fast:
+
+```dotenv
+SESSION_DRIVER=file
+CACHE_STORE=file
+DB_PERSISTENT=true
+```
+
+- `SESSION_DRIVER=file` and `CACHE_STORE=file` keep sessions and cached data
+  on your machine instead of reading and writing them in Supabase on every page.
+- `DB_PERSISTENT=true` reuses the database connection between requests.
+  Opening a new one takes about half a second.
+
+Queries are also sent in one round trip instead of three
+(`DB_DISABLE_PREPARES`, on by default in `config/database.php`).
+
 Clear cached configuration:
 
 ```bash
@@ -486,10 +503,17 @@ The deployment pipeline copies these settings into the corresponding Web App.
 OAuth callback URLs are registered separately for localhost, Staging
 and Production. Each hosted environment has its own persistent APP_KEY.
 
+For speed, set `SESSION_DRIVER=file` and `CACHE_STORE=file` in both variable
+groups. With `database`, every page makes extra round trips to Supabase for
+the session, the cache and the rate limiter. Files on the Web App are enough
+as long as each website runs on a single instance. Signed-in members are
+logged out once when the driver changes.
+
 ### Startup and checks
 
 `deploy/startup.sh` configures the public web root, runs pending migrations
-with `migrate --force`, creates the storage link and rebuilds Laravel caches.
+with `migrate --force`, creates the storage link and rebuilds Laravel caches
+(config, routes, views and events).
 
 Deployment checks request `/up` and `/login`.
 

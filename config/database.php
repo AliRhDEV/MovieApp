@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Str;
 use Pdo\Mysql;
+use Pdo\Pgsql;
 
 return [
 
@@ -97,6 +98,15 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            'options' => extension_loaded('pdo_pgsql') ? array_filter([
+                // PHP normally talks to PostgreSQL three times per query (prepare, execute,
+                // deallocate). With this on it is once; values are still bound by the server,
+                // never pasted into the SQL. On a remote database that makes each query ~3x faster.
+                (PHP_VERSION_ID >= 80500 ? Pgsql::ATTR_DISABLE_PREPARES : PDO::PGSQL_ATTR_DISABLE_PREPARES) => env('DB_DISABLE_PREPARES', true),
+                // Opening a TLS connection to the Supabase pooler takes about half a second.
+                // DB_PERSISTENT=true keeps it open between requests instead of reconnecting each time.
+                PDO::ATTR_PERSISTENT => env('DB_PERSISTENT', false),
+            ]) : [],
         ],
 
         'pgsql_production' => [

@@ -18,6 +18,9 @@ class DiscussionService
     /** How many messages the room page and one poll return at most. */
     public const PAGE_SIZE = 50;
 
+    /** How many rooms the Discussions section of a movie page lists. */
+    public const ROOMS_ON_MOVIE_PAGE = 5;
+
     /** Newest activity first; a room without messages counts from its creation. */
     public const ACTIVITY_ORDER = 'COALESCE(discussion_rooms.last_message_at, discussion_rooms.created_at) DESC';
 
@@ -33,7 +36,7 @@ class DiscussionService
     }
 
     /** The rooms of one movie shown on its page, with message and member counts. */
-    public function roomsForMovie(Movie $movie, User $user, int $limit = 5): Collection
+    public function roomsForMovie(Movie $movie, User $user, int $limit = self::ROOMS_ON_MOVIE_PAGE): Collection
     {
         return $this->visibleRooms($user)
             ->where('movie_id', $movie->id)
@@ -65,6 +68,7 @@ class DiscussionService
             $room->save();
 
             $room->members()->attach($user->id);
+            $room->forgetMemberChecks();
 
             return $room;
         });
@@ -72,18 +76,20 @@ class DiscussionService
 
     public function isMember(DiscussionRoom $room, User $user): bool
     {
-        return $room->members()->whereKey($user->id)->exists();
+        return $room->hasMember($user);
     }
 
     /** Join a room; joining twice changes nothing. */
     public function join(DiscussionRoom $room, User $user): void
     {
         $room->members()->syncWithoutDetaching([$user->id]);
+        $room->forgetMemberChecks();
     }
 
     public function leave(DiscussionRoom $room, User $user): void
     {
         $room->members()->detach($user->id);
+        $room->forgetMemberChecks();
     }
 
     /** People the owner may add: members they follow or who follow them, not yet in the room. */
@@ -111,6 +117,7 @@ class DiscussionService
         $allowed = array_values(array_intersect($userIds, $this->followNetworkIds($owner)));
 
         $room->members()->syncWithoutDetaching($allowed);
+        $room->forgetMemberChecks();
 
         return [
             'added' => User::whereIn('id', $allowed)->orderBy('name')->pluck('name')->all(),

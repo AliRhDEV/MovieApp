@@ -202,25 +202,26 @@ class MovieController extends Controller
                 && $request->user()->watchlistItems()->where('movie_id', $localMovie->id)->exists();
             // Discussions section (S3-11): up to 5 rooms I can see, plus the total for "All discussions (n)".
             $discussionRooms = $localMovie ? $discussions->roomsForMovie($localMovie, $request->user()) : collect();
-            $discussionCount = $localMovie
-                ? $discussions->visibleRooms($request->user())->where('movie_id', $localMovie->id)->count()
-                : 0;
+            // Fewer rooms than the section shows means these are all of them; only a full section needs a count.
+            $discussionCount = $discussionRooms->count() < DiscussionService::ROOMS_ON_MOVIE_PAGE
+                ? $discussionRooms->count()
+                : $discussions->visibleRooms($request->user())->where('movie_id', $localMovie->id)->count();
             $userReview = $localMovie?->reviews()
                 ->where('user_id', auth()->id())
                 ->first();
-            $ratings = $localMovie
+            // Visible reviews grouped by sentiment: one query gives the sentiment bars,
+            // the number of ratings and the average rating.
+            $bySentiment = $localMovie
                 ? DB::table('reviews')
                     ->where('movie_id', $localMovie->id)
                     ->where('is_hidden', false)
-                    ->selectRaw('COUNT(*) AS rating_count, AVG(rating) AS average_rating')
-                    ->first()
-                : null;
-            $ratingCount = (int) ($ratings?->rating_count ?? 0);
-            $averageRating = $ratingCount ? (float) $ratings->average_rating : null;
-            $sentimentCounts = $localMovie?->reviews()->where('is_hidden', false)
-                ->selectRaw('sentiment, COUNT(*) as total')
-                ->groupBy('sentiment')
-                ->pluck('total', 'sentiment') ?? collect();
+                    ->groupBy('sentiment')
+                    ->selectRaw('sentiment, COUNT(*) AS total, SUM(rating) AS rating_sum')
+                    ->get()
+                : collect();
+            $ratingCount = (int) $bySentiment->sum('total');
+            $averageRating = $ratingCount ? (float) ($bySentiment->sum('rating_sum') / $ratingCount) : null;
+            $sentimentCounts = $bySentiment->pluck('total', 'sentiment');
             $sentimentTotal = (int) ($sentimentCounts->get('positive', 0) + $sentimentCounts->get('neutral', 0) + $sentimentCounts->get('negative', 0));
             $reviews = $localMovie?->reviews()
                 ->where('is_hidden', false)
@@ -233,9 +234,12 @@ class MovieController extends Controller
                 $reviews?->orderByDesc('likes_count');
             }
 
+            // The pager's total is already known from the grouped query above, so it is not counted again.
+            $reviewTotal = $sentiment ? (int) $sentimentCounts->get($sentiment, 0) : $ratingCount;
+
             $reviews = $reviews?->latest()
                 ->orderByDesc('id')
-                ->paginate(10)
+                ->paginate(10, ['*'], 'page', null, $reviewTotal)
                 ->appends(array_filter(['sort' => $reviewSort, 'sentiment' => $sentiment]));
 
             return response()->view('movies.show', [
@@ -254,7 +258,7 @@ class MovieController extends Controller
                 'cast' => array_slice($movie['credits']['cast'] ?? [], 0, 10),
                 'trailerKey' => $this->trailerKey($movie),
                 'recommendations' => array_slice($movie['recommendations']['results'] ?? [], 0, 12),
-                'myLists' => $this->listsForAddMenu($request, $id),
+                'myLists' => $this->listsForAddMenu($request, $localMovie?->id),
                 'inWatchlist' => $inWatchlist,
                 // Discussions section (S3-11).
                 'discussionRooms' => $discussionRooms,
@@ -288,11 +292,11 @@ class MovieController extends Controller
 
     /**
      * The signed-in user's lists for the "Add to list" menu, each marked with
-     * has_movie = true when this movie is already in it.
+     * has_movie = true when this movie is already in it. $localMovieId is null
+     * while the movie has not been saved in our database yet.
      */
-    private function listsForAddMenu(Request $request, int $tmdbId)
+    private function listsForAddMenu(Request $request, ?int $localMovieId)
     {
-        $localMovieId = Movie::where('tmdb_id', $tmdbId)->value('id');
         $userId = $request->user()->id;
 
         // Lists I own, and lists shared with me as an editor (S3-36 FR-5).

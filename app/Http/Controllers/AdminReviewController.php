@@ -38,14 +38,23 @@ class AdminReviewController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        // Totals for the three filter tabs in one query; visible is simply all minus hidden.
+        $totals = Review::query()
+            ->toBase()
+            ->selectRaw('COUNT(*) AS all_reviews, COUNT(CASE WHEN is_hidden = ? THEN 1 END) AS hidden_reviews', [true])
+            ->first();
+
+        $all = (int) $totals->all_reviews;
+        $hidden = (int) $totals->hidden_reviews;
+
         return view('admin.reviews.index', [
             'reviews' => $reviews,
             'status' => $status,
             'search' => $search,
             'counts' => [
-                'all' => Review::count(),
-                'visible' => Review::where('is_hidden', false)->count(),
-                'hidden' => Review::where('is_hidden', true)->count(),
+                'all' => $all,
+                'visible' => $all - $hidden,
+                'hidden' => $hidden,
             ],
         ]);
     }

@@ -130,6 +130,28 @@ class DiscussionRoomTest extends TestCase
             ->assertSee('All discussions (2)');
     }
 
+    public function test_movie_page_shows_five_rooms_but_counts_all_the_visible_ones(): void
+    {
+        $owner = User::factory()->create();
+        $movie = $this->inception();
+        foreach (range(1, 7) as $number) {
+            $this->room($owner, true, $movie, "Public room {$number}");
+        }
+        $this->room($owner, false, $movie, 'Secret friends room');
+
+        $response = $this->actingAs(User::factory()->create())
+            ->get(route('movies.show', 27205))
+            ->assertOk()
+            ->assertDontSee('Secret friends room')
+            ->assertSee('All discussions (7)');
+
+        $this->assertCount(5, $response->viewData('discussionRooms'));
+
+        $this->actingAs($owner)
+            ->get(route('movies.show', 27205))
+            ->assertSee('All discussions (8)');
+    }
+
     public function test_member_joins_a_public_room_once(): void
     {
         $room = $this->room(User::factory()->create());

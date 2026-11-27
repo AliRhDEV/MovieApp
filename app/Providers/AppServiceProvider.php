@@ -11,6 +11,9 @@ use App\Services\ActivityHeatmapService;
 use App\Services\MovieApiService;
 use App\Services\YearStatsService;
 use App\Support\MovieNightStatus;
+use Illuminate\Auth\EloquentUserProvider;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\ServiceProvider;
 use Tests\Fixtures\FixtureMovieApiService;
@@ -35,6 +38,12 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->environment('e2e')) {
             Http::preventStrayRequests();
         }
+
+        // The signed-in member is loaded with their role name and unread notification count in
+        // the same query (User::scopeWithTopBarData), so the top bar adds no queries to a page.
+        Auth::provider('eloquent', fn ($app, array $config) => (new EloquentUserProvider($app['hash'], $config['model']))
+            ->withQuery(fn (Builder $query) => $query->withTopBarData()));
+
         // «My year in movies» (S3-21): a new watch or a written, edited or deleted review
         // makes the member's cached yearly numbers out of date.
         $forgetYearStats = fn (WatchHistory|Review $model) => app(YearStatsService::class)->forget((int) $model->user_id);

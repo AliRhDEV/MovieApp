@@ -350,6 +350,12 @@ class MovieApiService
         }
 
         $registry = Cache::get(self::CACHE_REGISTRY_KEY, []);
+
+        // A response that expired and was fetched again is already listed: nothing to write.
+        if (array_diff($keys, $registry) === []) {
+            return;
+        }
+
         $registry = array_values(array_unique(array_merge($registry, $keys)));
         Cache::forever(self::CACHE_REGISTRY_KEY, $registry);
     }

@@ -7,6 +7,7 @@ use App\Models\MovieList;
 use App\Models\User;
 use App\Notifications\ListCollaborationInvited;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -229,5 +230,31 @@ class CollaborativeListTest extends TestCase
         ])->assertSessionHasErrors('user_ids');
 
         $this->assertFalse($list->collaborators()->whereKey($owner->id)->exists());
+    }
+
+    // ---------- Speed ----------
+
+    public function test_the_list_page_looks_up_the_editor_once_however_many_movies_it_shows(): void
+    {
+        $owner = User::factory()->create();
+        $editor = User::factory()->create();
+        $list = $this->listFor($owner);
+        $list->collaborators()->attach($editor);
+
+        foreach (Movie::factory()->count(4)->create() as $movie) {
+            $list->movies()->attach($movie, ['added_by' => $owner->id]);
+        }
+
+        DB::enableQueryLog();
+
+        $this->actingAs($editor)->get(route('lists.show', $list))->assertOk();
+
+        // Every movie row has a "Remove" button that depends on the same answer.
+        $editorChecks = collect(DB::getQueryLog())->filter(
+            fn (array $query) => str_contains($query['query'], 'exists')
+                && str_contains($query['query'], 'movie_list_collaborators')
+        );
+
+        $this->assertCount(1, $editorChecks);
     }
 }

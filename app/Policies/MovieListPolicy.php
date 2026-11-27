@@ -38,7 +38,7 @@ class MovieListPolicy
     /** An editor may remove themselves (S3-36 FR-2). */
     public function leave(User $user, MovieList $list): bool
     {
-        return $list->collaborators()->whereKey($user->id)->exists();
+        return $list->hasEditor($user);
     }
 
     private function owns(?User $user, MovieList $list): bool

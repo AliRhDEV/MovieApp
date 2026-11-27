@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\MovieNight;
+use App\Models\MovieNightParticipant;
 use App\Models\User;
 use App\Support\MovieNightStatus;
 use Illuminate\Auth\Access\Response;
@@ -18,7 +19,7 @@ class MovieNightPolicy
     {
         return $this->isHost($user, $night)
             || $user->isAdmin()
-            || $night->participants()->where('user_id', $user->id)->exists();
+            || $this->takesPart($user, $night);
     }
 
     /** Only the host, while the night is planning or voting and has not started (FR-3, FR-5). */
@@ -58,13 +59,12 @@ class MovieNightPolicy
     public function respond(User $user, MovieNight $night): bool
     {
         return ! $this->isHost($user, $night)
-            && $night->participants()->where('user_id', $user->id)->exists();
+            && $this->takesPart($user, $night);
     }
 
     public function propose(User $user, MovieNight $night): bool
     {
-        return $night->participants()->where('user_id', $user->id)
-            ->whereIn('response', ['accepted', 'maybe'])->exists();
+        return $this->takesPart($user, $night, ['accepted', 'maybe']);
     }
 
     public function vote(User $user, MovieNight $night): bool
@@ -80,5 +80,27 @@ class MovieNightPolicy
     private function isHost(User $user, MovieNight $night): bool
     {
         return (int) $night->host_user_id === $user->id;
+    }
+
+    /**
+     * Is the user a participant, optionally with one of the given responses?
+     * The night page has already loaded the participants, so its buttons (respond, propose,
+     * vote) are decided from that list; everywhere else it is one exists() query.
+     *
+     * @param  array<int, string>|null  $responses
+     */
+    private function takesPart(User $user, MovieNight $night, ?array $responses = null): bool
+    {
+        if ($night->relationLoaded('participants')) {
+            return $night->participants->contains(
+                fn (MovieNightParticipant $participant) => (int) $participant->user_id === $user->id
+                    && ($responses === null || in_array($participant->response, $responses, true))
+            );
+        }
+
+        return $night->participants()
+            ->where('user_id', $user->id)
+            ->when($responses !== null, fn ($query) => $query->whereIn('response', $responses))
+            ->exists();
     }
 }

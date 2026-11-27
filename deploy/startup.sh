@@ -25,6 +25,8 @@ php artisan storage:link
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
+# Without this, Laravel scans app/Listeners on every request to find the listeners.
+php artisan event:cache
 
 nginx -t
 service nginx reload

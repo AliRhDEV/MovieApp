@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\MovieList;
 use App\Models\Review;
+use App\Models\User;
 use App\Services\FollowSuggestionService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -20,42 +21,54 @@ class FeedController extends Controller
     {
         $viewer = $request->user();
 
-        $followingCount = $viewer->following()->count();
+        // Everyone the viewer follows, read once: the count for the empty state and the
+        // privacy flags that decide whose activity may be shown.
+        $following = $viewer->following()
+            ->toBase()
+            ->get(['users.id', 'users.is_blocked', 'users.is_profile_public', 'users.show_activity']);
+
+        $followingCount = $following->count();
 
         // Same privacy rules as the profile page: blocked members, private
         // profiles and members who hide their activity never show up here.
-        $authorIds = $viewer->following()
-            ->where('users.is_blocked', false)
-            ->where('users.is_profile_public', true)
-            ->where('users.show_activity', true)
-            ->pluck('users.id');
+        $authorIds = $following
+            ->filter(fn (object $member) => ! $member->is_blocked && $member->is_profile_public && $member->show_activity)
+            ->pluck('id');
 
-        $reviews = Review::query()
+        // Nobody to show activity from (a new member, for example): skip the queries below.
+        $reviews = $authorIds->isEmpty() ? collect() : Review::query()
             ->whereIn('user_id', $authorIds)
             ->where('is_hidden', false)
-            ->with(['user', 'movie'])
+            ->with('movie')
             ->latest()
             ->limit(self::SOURCE_LIMIT)
-            ->get()
-            ->map(fn (Review $review) => [
-                'type' => 'review',
-                'at' => $review->created_at,
-                'item' => $review,
-            ]);
+            ->get();
 
-        $lists = MovieList::query()
+        $lists = $authorIds->isEmpty() ? collect() : MovieList::query()
             ->public()
             ->whereIn('user_id', $authorIds)
-            ->with('user')
             ->withCount('movies')
             ->latest()
             ->limit(self::SOURCE_LIMIT)
-            ->get()
-            ->map(fn (MovieList $list) => [
-                'type' => 'list',
-                'at' => $list->created_at,
-                'item' => $list,
-            ]);
+            ->get();
+
+        // Reviews and lists are written by the same few members, so the authors are loaded once for both.
+        $writerIds = $reviews->pluck('user_id')->merge($lists->pluck('user_id'))->unique();
+        $authors = $writerIds->isEmpty()
+            ? collect()
+            : User::query()->whereIn('id', $writerIds)->get()->keyBy('id');
+
+        $reviews = $reviews->map(fn (Review $review) => [
+            'type' => 'review',
+            'at' => $review->created_at,
+            'item' => $review->setRelation('user', $authors->get($review->user_id)),
+        ]);
+
+        $lists = $lists->map(fn (MovieList $list) => [
+            'type' => 'list',
+            'at' => $list->created_at,
+            'item' => $list->setRelation('user', $authors->get($list->user_id)),
+        ]);
 
         $activities = $reviews->concat($lists)->sortByDesc('at')->values();
 

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 
 class User extends Authenticatable implements HasLocalePreference
 {
@@ -33,6 +34,9 @@ class User extends Authenticatable implements HasLocalePreference
     protected $hidden = [
         'password',
         'remember_token',
+        // Loaded with the signed-in user for the top bar (scopeWithTopBarData); not real columns.
+        'role_name',
+        'unread_notifications_count',
     ];
 
     protected function casts(): array
@@ -59,9 +63,40 @@ class User extends Authenticatable implements HasLocalePreference
                 ->orWhere('digest_sent_at', '<', now()->subDays(6)));
     }
 
+    /**
+     * What the top bar needs on every page: the role name (admin links) and the number of
+     * unread notifications (bell). Used when the signed-in member is loaded, so both come
+     * back with the user row instead of costing two more queries per page (AppServiceProvider).
+     */
+    public function scopeWithTopBarData(Builder $query): Builder
+    {
+        return $query->addSelect([
+            'role_name' => Role::query()
+                ->select('name')
+                ->whereColumn('roles.id', 'users.role_id')
+                ->limit(1),
+            'unread_notifications_count' => DB::table('notifications')
+                ->selectRaw('COUNT(*)')
+                ->where('notifiable_type', $this->getMorphClass())
+                ->whereColumn('notifiable_id', 'users.id')
+                ->whereNull('read_at'),
+        ]);
+    }
+
     public function isAdmin(): bool
     {
+        // Loaded together with the user (scopeWithTopBarData): no need to query the role.
+        if (array_key_exists('role_name', $this->attributes) && ! $this->isDirty('role_id')) {
+            return $this->attributes['role_name'] === 'admin';
+        }
+
         return $this->role?->name === 'admin';
+    }
+
+    /** Unread notifications for the bell; counted with a query only when it was not loaded with the user. */
+    public function unreadNotificationsCount(): int
+    {
+        return (int) ($this->attributes['unread_notifications_count'] ?? $this->unreadNotifications()->count());
     }
 
     public function role(): BelongsTo

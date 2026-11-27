@@ -54,6 +54,7 @@ class ListCollaborationService
         }
 
         $list->collaborators()->syncWithoutDetaching($newIds);
+        $list->forgetEditorChecks();
 
         foreach (User::whereIn('id', $newIds)->get() as $editor) {
             $editor->notify(new ListCollaborationInvited($list));
@@ -63,5 +64,6 @@ class ListCollaborationService
     public function removeCollaborator(MovieList $list, User $editor): void
     {
         $list->collaborators()->detach($editor->id);
+        $list->forgetEditorChecks();
     }
 }

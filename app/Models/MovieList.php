@@ -18,6 +18,9 @@ class MovieList extends Model
 
     protected $fillable = ['title', 'description', 'is_public'];
 
+    /** @var array<int, bool> hasEditor() answers, by user id */
+    private array $editorChecks = [];
+
     protected function casts(): array
     {
         return ['is_public' => 'boolean'];
@@ -60,6 +63,21 @@ class MovieList extends Model
             return false;
         }
 
-        return $user->id === $this->user_id || $this->collaborators()->whereKey($user->id)->exists();
+        return $user->id === $this->user_id || $this->hasEditor($user);
+    }
+
+    /**
+     * Is this user one of the list's editors? The list page checks it for every movie row,
+     * so the answer is kept on this object and the database is asked once per user.
+     */
+    public function hasEditor(User $user): bool
+    {
+        return $this->editorChecks[$user->id] ??= $this->collaborators()->whereKey($user->id)->exists();
+    }
+
+    /** Call after editors are added or removed, so the next check reads the database again. */
+    public function forgetEditorChecks(): void
+    {
+        $this->editorChecks = [];
     }
 }

@@ -12,6 +12,7 @@ use App\Services\TasteMatchService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -174,8 +175,14 @@ class UserProfileController extends Controller
         $heatmap = null;
 
         if (! $isRestricted) {
-            $followersCount = $user->followers()->where('users.is_blocked', false)->count();
-            $followingCount = $user->following()->where('users.is_blocked', false)->count();
+            // Both numbers in one query; blocked accounts are not counted.
+            $connections = DB::query()
+                ->selectSub($user->followers()->where('users.is_blocked', false)->toBase()->selectRaw('COUNT(*)'), 'followers')
+                ->selectSub($user->following()->where('users.is_blocked', false)->toBase()->selectRaw('COUNT(*)'), 'following')
+                ->first();
+
+            $followersCount = (int) $connections->followers;
+            $followingCount = (int) $connections->following;
         }
 
         if ($showActivity) {

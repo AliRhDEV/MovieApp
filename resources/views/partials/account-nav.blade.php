@@ -1,6 +1,6 @@
 @php
     $navUser = auth()->user();
-    $unreadNotifications = $navUser->unreadNotifications()->count();
+    $unreadNotifications = $navUser->unreadNotificationsCount();
 
     // Primary destinations shown in the top bar (and in the menu on small screens).
     $primaryLinks = [

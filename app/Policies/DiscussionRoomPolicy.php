@@ -59,6 +59,6 @@ class DiscussionRoomPolicy
 
     private function isMember(User $user, DiscussionRoom $room): bool
     {
-        return $room->members()->whereKey($user->id)->exists();
+        return $room->hasMember($user);
     }
 }

@@ -17,10 +17,12 @@ class NotificationController extends Controller
 
         // $user->notifications() only ever returns this user's own notifications.
         $notifications = $user->notifications()->latest()->paginate(20);
-        $unreadCount = $user->unreadNotifications()->count();
-        $activeActorIds = User::query()
-            ->whereIn('id', $notifications->getCollection()->pluck('data.actor_id')->filter()->unique())
-            ->pluck('id')->all();
+        $unreadCount = $user->unreadNotificationsCount();
+        $actorIds = $notifications->getCollection()->pluck('data.actor_id')->filter()->unique();
+        // No actors on this page (e.g. only badge notifications): nothing to look up.
+        $activeActorIds = $actorIds->isEmpty()
+            ? []
+            : User::query()->whereIn('id', $actorIds)->pluck('id')->all();
 
         return view('notifications.index', compact('notifications', 'unreadCount', 'activeActorIds'));
     }
