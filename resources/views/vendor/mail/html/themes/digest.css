@@ -315,3 +315,20 @@ a {
 .header a {
     border-bottom: 3px solid #f5b83d;
 }
+
+/* Laravel's default theme lets links break anywhere, which split "Unsubscribe" in two (S3-39). */
+
+.inner-body a {
+    word-break: normal;
+    overflow-wrap: break-word;
+}
+
+/* Right-to-left emails (Arabic): the default theme forces some text to the left. */
+
+.wrapper[dir="rtl"] .inner-body p,
+.wrapper[dir="rtl"] .inner-body h1,
+.wrapper[dir="rtl"] .inner-body h2,
+.wrapper[dir="rtl"] .inner-body ul,
+.wrapper[dir="rtl"] .inner-body li {
+    text-align: right;
+}

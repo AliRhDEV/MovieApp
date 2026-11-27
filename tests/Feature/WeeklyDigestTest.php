@@ -212,6 +212,25 @@ class WeeklyDigestTest extends TestCase
         $mail->assertDontSeeInHtml('<b>bold</b>', false);
     }
 
+    public function test_arabic_email_is_right_to_left_and_english_is_not(): void
+    {
+        Mail::fake();
+
+        foreach (['ar', 'en'] as $locale) {
+            $user = $this->subscriber();
+            $user->forceFill(['locale' => $locale])->save();
+            $user->notifications()->create(['id' => (string) Str::uuid(), 'type' => 'test', 'data' => []]);
+        }
+
+        $this->artisan('digest:send')->assertSuccessful();
+
+        [$arabic, $english] = Mail::sent(WeeklyDigestMail::class)->sortBy(fn (WeeklyDigestMail $mail) => $mail->user->id)->values()->all();
+        $arabic->assertSeeInHtml('dir="rtl"', false);
+        $arabic->assertDontSeeInHtml('dir="ltr"', false);
+        $english->assertSeeInHtml('dir="ltr"', false);
+        $english->assertDontSeeInHtml('dir="rtl"', false);
+    }
+
     public function test_declined_and_later_movie_nights_are_left_out(): void
     {
         Mail::fake();
