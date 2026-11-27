@@ -1,14 +1,14 @@
 @extends('layouts.auth')
 
-@section('title', 'Create an account')
-@section('lead', 'Join the community and start building your watchlist.')
+@section('title', __('Create an account'))
+@section('lead', __('Join the community and start building your watchlist.'))
 
 @section('content')
     <form method="POST" action="{{ route('register.store') }}">
         @csrf
 
         <div class="field">
-            <label for="name">Name</label>
+            <label for="name">{{ __('Name') }}</label>
             <input
                 id="name"
                 type="text"
@@ -22,7 +22,7 @@
         </div>
 
         <div class="field">
-            <label for="email">Email</label>
+            <label for="email">{{ __('Email') }}</label>
             <input
                 id="email"
                 type="email"
@@ -36,7 +36,7 @@
         </div>
 
         <div class="field">
-            <label for="password">Password (at least 8 characters)</label>
+            <label for="password">{{ __('Password (at least 8 characters)') }}</label>
             <input
                 id="password"
                 type="password"
@@ -48,7 +48,7 @@
         </div>
 
         <div class="field">
-            <label for="password_confirmation">Confirm password</label>
+            <label for="password_confirmation">{{ __('Confirm password') }}</label>
             <input
                 id="password_confirmation"
                 type="password"
@@ -59,13 +59,13 @@
             >
         </div>
 
-        <button class="btn btn-primary" type="submit">Register</button>
+        <button class="btn btn-primary" type="submit">{{ __('Register') }}</button>
     </form>
 
     <div class="auth-links">
         <p>
-            Already registered?
-            <a href="{{ route('login') }}">Log in</a>
+            {{ __('Already registered?') }}
+            <a href="{{ route('login') }}">{{ __('Log in') }}</a>
         </p>
     </div>
 @endsection

@@ -1,15 +1,18 @@
 {{-- One TMDB movie as a poster card. Used on the movies page, movie details (More like this) and actor pages. --}}
-@php($detailsUrl = route('movies.show', ['id' => $movie['id']]))
+@php
+    $detailsUrl = route('movies.show', ['id' => $movie['id']]);
+    $cardTitle = $movie['title'] ?? __('Untitled');
+@endphp
 <article class="movie-card">
     <a class="poster-wrap" href="{{ $detailsUrl }}" tabindex="-1" aria-hidden="true">
         @if(!empty($movie['poster_path']))
             <img loading="lazy"
                  src="https://image.tmdb.org/t/p/w342{{ $movie['poster_path'] }}"
-                 alt="Poster for {{ $movie['title'] ?? 'movie' }}">
+                 alt="{{ __('Poster for :title', ['title' => $cardTitle]) }}">
         @else
             <div class="poster-fallback">
                 @include('partials.icon', ['name' => 'image'])
-                No poster available
+                {{ __('No poster available') }}
             </div>
         @endif
         <span class="rating-pill">
@@ -17,21 +20,21 @@
             {{ number_format((float) ($movie['vote_average'] ?? 0), 1) }}
         </span>
         <span class="overlay">
-            <span class="overlay-text">{{ \Illuminate\Support\Str::limit(($movie['overview'] ?? '') ?: 'No overview available.', 140) }}</span>
+            <span class="overlay-text">{{ \Illuminate\Support\Str::limit(($movie['overview'] ?? '') ?: __('No overview available.'), 140) }}</span>
         </span>
     </a>
     <div class="card-body">
-        <h3><a href="{{ $detailsUrl }}">{{ $movie['title'] ?? 'Untitled' }}</a></h3>
+        <h3><a href="{{ $detailsUrl }}">{{ $cardTitle }}</a></h3>
         <p class="card-meta">
-            <span>{{ ($movie['release_date'] ?? '') ?: 'Unknown' }}</span>
+            <span>{{ ($movie['release_date'] ?? '') ?: __('Unknown') }}</span>
             @isset($subtitle)
                 <span>{{ $subtitle }}</span>
             @else
-                <span>Rating: {{ number_format((float) ($movie['vote_average'] ?? 0), 1) }}/10</span>
+                <span>{{ __('Rating: :value/10', ['value' => number_format((float) ($movie['vote_average'] ?? 0), 1)]) }}</span>
             @endisset
         </p>
     </div>
-        @isset($watchlistTmdbIds)
+    @isset($watchlistTmdbIds)
         @php($cardInWatchlist = in_array((int) $movie['id'], $watchlistTmdbIds, true))
         <form class="card-watchlist" method="POST"
               action="{{ $cardInWatchlist ? route('watchlist.remove', ['tmdbId' => $movie['id']]) : route('watchlist.store') }}">
@@ -44,7 +47,9 @@
             <button type="submit"
                     class="btn btn-icon {{ $cardInWatchlist ? 'btn-primary' : 'btn-secondary' }}"
                     aria-pressed="{{ $cardInWatchlist ? 'true' : 'false' }}"
-                    aria-label="{{ $cardInWatchlist ? 'Remove' : 'Add' }} {{ $movie['title'] ?? 'movie' }} {{ $cardInWatchlist ? 'from' : 'to' }} watchlist">
+                    aria-label="{{ $cardInWatchlist
+                        ? __('Remove :title from watchlist', ['title' => $movie['title'] ?? __('movie')])
+                        : __('Add :title to watchlist', ['title' => $movie['title'] ?? __('movie')]) }}">
                 @include('partials.icon', ['name' => 'bookmark'])
             </button>
         </form>

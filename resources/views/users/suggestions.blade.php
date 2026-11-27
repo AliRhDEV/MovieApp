@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'People to follow')
+@section('title', __('People to follow'))
 @section('container', 'container-narrow')
 
 @push('styles')
@@ -9,14 +9,14 @@
 
 @section('content')
     <a class="back-link" href="{{ route('feed.index') }}">
-        @include('partials.icon', ['name' => 'arrow-left']) Back to the feed
+        <span class="dir-arrow">@include('partials.icon', ['name' => 'arrow-left'])</span> {{ __('Back to the feed') }}
     </a>
 
     <header class="page-header">
         <div>
-            <span class="eyebrow">@include('partials.icon', ['name' => 'users']) Who to follow</span>
-            <h1>People to follow</h1>
-            <p class="page-subtitle">Members followed by people you follow, who like your genres, or who review a lot.</p>
+            <span class="eyebrow">@include('partials.icon', ['name' => 'users']) {{ __('Who to follow') }}</span>
+            <h1>{{ __('People to follow') }}</h1>
+            <p class="page-subtitle">{{ __('Members followed by people you follow, who like your genres, or who review a lot.') }}</p>
         </div>
     </header>
 
@@ -30,7 +30,7 @@
         @empty
             <div class="empty-state">
                 <span class="empty-icon">@include('partials.icon', ['name' => 'users'])</span>
-                <p>No suggestions right now. You may already follow everyone!</p>
+                <p>{{ __('No suggestions right now. You may already follow everyone!') }}</p>
             </div>
         @endforelse
     </div>

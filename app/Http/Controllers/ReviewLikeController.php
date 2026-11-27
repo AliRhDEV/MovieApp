@@ -21,7 +21,7 @@ class ReviewLikeController extends Controller
         }
 
         return $this->backToMovie($request, $review)
-            ->with('status', 'Review marked as helpful.');
+            ->with('status', __('Review marked as helpful.'));
     }
 
     public function destroy(Request $request, Review $review): RedirectResponse
@@ -31,7 +31,7 @@ class ReviewLikeController extends Controller
         $request->user()->reviewLikes()->where('review_id', $review->id)->delete();
 
         return $this->backToMovie($request, $review)
-            ->with('status', 'Helpful mark removed.');
+            ->with('status', __('Helpful mark removed.'));
     }
 
     private function authorizeVisibleOtherReview(Request $request, Review $review): void

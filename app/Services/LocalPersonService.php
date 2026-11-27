@@ -29,7 +29,7 @@ class LocalPersonService
 
         // 2. Not saved yet: fetch it from TMDB.
         try {
-            $data = $this->movieApi->getPerson($tmdbId);
+            $data = $this->movieApi->inLocale('en')->getPerson($tmdbId);
         } catch (RequestException $e) {
             if ($e->response->status() === 404) {
                 throw TmdbPersonNotFoundException::forId($tmdbId);

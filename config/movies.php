@@ -55,4 +55,30 @@ return [
     // Minimum TMDB rating choices.
     'ratings' => [5, 6, 7, 8, 9],
 
+    // How long (seconds) a successful TMDB response is cached, by endpoint prefix.
+    // 'upcoming' is not a real TMDB path: it is an override key for upcomingMovies(),
+    // which otherwise shares discoverMovies()'s 'discover/movie' path (S3-40, FR-2).
+    'cache_ttl' => [
+        'movie/' => 60 * 60 * 24,   // 24h: details
+        'person/' => 60 * 60 * 24,  // 24h
+        'search/' => 60 * 10,       // 10 min
+        'discover/' => 60 * 30,     // 30 min
+        'upcoming' => 60 * 60,      // 1h
+    ],
+
+    // How many days a successful TMDB response is kept as a stale fallback after its
+    // normal cache entry expires, so a TMDB outage can still show old data (S3-40, FR-4).
+    'stale_ttl_days' => 7,
+
+    // Regions TMDB can return watch-provider data for (S3-37). One source for the
+    // request validation and the "Country" select (BR-2); LB is the default.
+    'regions' => [
+        'LB' => 'Lebanon',
+        'FR' => 'France',
+        'US' => 'United States',
+        'AE' => 'United Arab Emirates',
+        'SA' => 'Saudi Arabia',
+        'GB' => 'United Kingdom',
+    ],
+
 ];

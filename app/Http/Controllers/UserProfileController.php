@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\DeleteAccountRequest;
+use App\Http\Requests\UpdateNotificationSettingsRequest;
 use App\Http\Requests\UpdatePrivacyRequest;
 use App\Models\User;
 use App\Services\AccountDeletionService;
@@ -61,7 +62,7 @@ class UserProfileController extends Controller
 
             if ($path === false) {
                 throw ValidationException::withMessages([
-                    'avatar' => 'The avatar could not be uploaded. Please try again.',
+                    'avatar' => __('The avatar could not be uploaded. Please try again.'),
                 ]);
             }
 
@@ -72,7 +73,7 @@ class UserProfileController extends Controller
 
         return redirect()
             ->route('profile.edit')
-            ->with('status', 'Your profile has been updated.');
+            ->with('status', __('Your profile has been updated.'));
     }
 
     public function updatePassword(Request $request): RedirectResponse
@@ -81,7 +82,8 @@ class UserProfileController extends Controller
 
         if ($user->password === null) {
             throw ValidationException::withMessages([
-                'current_password' => 'Your account uses Google or GitHub sign-in. Log out and use Forgot password to create a local password.',            ]);
+                'current_password' => __('Your account uses Google or GitHub sign-in. Log out and use Forgot password to create a local password.'),
+            ]);
         }
 
         $validated = $request->validate([
@@ -107,7 +109,7 @@ class UserProfileController extends Controller
 
         return redirect()
             ->route('profile.edit')
-            ->with('status', 'Your password has been changed.');
+            ->with('status', __('Your password has been changed.'));
     }
 
     public function updatePrivacy(UpdatePrivacyRequest $request): RedirectResponse
@@ -119,7 +121,17 @@ class UserProfileController extends Controller
         ]);
 
         return redirect()->route('profile.edit')
-            ->with('status', 'Your privacy settings have been updated.');
+            ->with('status', __('Your privacy settings have been updated.'));
+    }
+
+    public function updateNotifications(UpdateNotificationSettingsRequest $request): RedirectResponse
+    {
+        $request->user()
+            ->forceFill(['weekly_digest' => (bool) $request->validated('weekly_digest')])
+            ->save();
+
+        return redirect()->route('profile.edit')
+            ->with('status', __('Your notification settings have been updated.'));
     }
 
     public function destroy(DeleteAccountRequest $request, AccountDeletionService $accounts): RedirectResponse
@@ -133,7 +145,7 @@ class UserProfileController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login')
-            ->with('status', 'Your account has been deleted.');
+            ->with('status', __('Your account has been deleted.'));
     }
 
     /** Show a user's public profile, respecting their privacy settings. */

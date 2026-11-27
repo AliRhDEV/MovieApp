@@ -47,7 +47,7 @@ class MovieNightController extends Controller
 
         return redirect()
             ->route('movie-nights.show', $night)
-            ->with('status', 'Movie night created.');
+            ->with('status', __('Movie night created.'));
     }
 
     public function show(Request $request, MovieNight $night, MovieNightVotingService $voting, MovieApiService $movieApi): View
@@ -87,7 +87,7 @@ class MovieNightController extends Controller
         if ($movieSearch !== '' && Gate::allows('propose', $night) && $night->status === MovieNightStatus::PLANNING && ! $night->hasStarted()) {
             try {
                 $movieResults = array_slice($movieApi->searchMovies($movieSearch)['results'] ?? [], 0, 10);
-            } catch (ConnectionException | RequestException | RuntimeException $e) {
+            } catch (ConnectionException|RequestException|RuntimeException $e) {
                 report($e);
                 $movieSearchError = 'Movie search is temporarily unavailable.';
             }
@@ -111,7 +111,7 @@ class MovieNightController extends Controller
 
         return redirect()
             ->route('movie-nights.show', $night)
-            ->with('status', 'Movie night updated.');
+            ->with('status', __('Movie night updated.'));
     }
 
     /** Needs the confirmation checkbox from the <details> form (FR-4, UI-3). */
@@ -121,13 +121,13 @@ class MovieNightController extends Controller
 
         $request->validate(
             ['confirm_cancel' => ['accepted']],
-            ['confirm_cancel.accepted' => 'Tick the box to confirm the cancellation.'],
+            ['confirm_cancel.accepted' => __('Tick the box to confirm the cancellation.')],
         );
 
-        $this->nights->cancel($night);
+        $this->nights->cancel($night, $request->user());
 
         return redirect()
             ->route('movie-nights.show', $night)
-            ->with('status', 'Movie night cancelled.');
+            ->with('status', __('Movie night cancelled.'));
     }
 }

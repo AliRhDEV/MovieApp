@@ -25,7 +25,8 @@ class FollowSuggestionService
     /** @return Collection<int, array{id:int,name:string,avatar_path:?string,is_profile_public:bool,followers_count:int,reason:string,score:int}> */
     public function top(User $member, int $limit = self::MAX): Collection
     {
-        $key = sprintf('follow-suggestions:%d:v%d', $member->id, (int) Cache::get($this->versionKey($member->id), 0));
+        // Reasons are written in the member's language, so each language is cached separately (S3-31).
+        $key = sprintf('follow-suggestions:%d:v%d:%s', $member->id, (int) Cache::get($this->versionKey($member->id), 0), app()->getLocale());
 
         return collect(Cache::remember($key, now()->addMinutes(self::CACHE_MINUTES), fn () => $this->compute($member)))
             ->take($limit);
@@ -49,14 +50,40 @@ class FollowSuggestionService
         if ($mutuals > 0) {
             $others = $mutuals - 1;
 
-            return "Followed by {$mutualName}".($others > 0 ? " and {$others} ".($others === 1 ? 'other' : 'others') : '');
+            return $others > 0
+                ? self::translate('Followed by :name and :count other|Followed by :name and :count others', ['name' => $mutualName], $others)
+                : self::translate('Followed by :name', ['name' => $mutualName]);
         }
 
         if ($sharedGenres > 0) {
-            return "Also likes {$genreName}";
+            // Genre names are stored in English; each one is a key in lang/*.json.
+            return self::translate('Also likes :genre', ['genre' => self::translate((string) $genreName)]);
         }
 
-        return $active ? 'Active reviewer' : 'Popular member';
+        return self::translate($active ? 'Active reviewer' : 'Popular member');
+    }
+
+    /**
+     * __() / trans_choice() in the member's language (S3-31). The plain unit test runs without the
+     * framework, so it falls back to the English sentence with the same placeholders.
+     */
+    private static function translate(string $key, array $replace = [], ?int $number = null): string
+    {
+        if (app()->bound('translator')) {
+            return $number === null ? __($key, $replace) : trans_choice($key, $number, $replace);
+        }
+
+        if ($number !== null) {
+            $forms = explode('|', $key);
+            $key = $number === 1 ? $forms[0] : ($forms[1] ?? $forms[0]);
+            $replace['count'] = $number;
+        }
+
+        foreach ($replace as $name => $value) {
+            $key = str_replace(':'.$name, (string) $value, $key);
+        }
+
+        return $key;
     }
 
     private function compute(User $me): array

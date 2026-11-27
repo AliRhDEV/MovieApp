@@ -1,17 +1,17 @@
 @extends('layouts.app')
 
-@section('title', 'Edit review')
+@section('title', __('Edit review'))
 @section('container', 'container-tight')
 
 @section('content')
     <a class="back-link" href="{{ route('movies.show', $review->movie->tmdb_id) }}#reviews">
-        @include('partials.icon', ['name' => 'arrow-left']) Back to movie
+        <span class="dir-arrow">@include('partials.icon', ['name' => 'arrow-left'])</span> {{ __('Back to movie') }}
     </a>
 
     <header class="page-header">
         <div>
-            <span class="eyebrow">@include('partials.icon', ['name' => 'edit']) Your review</span>
-            <h1>Edit your review of {{ $review->movie->title }}</h1>
+            <span class="eyebrow">@include('partials.icon', ['name' => 'edit']) {{ __('Your review') }}</span>
+            <h1>{{ __('Edit your review of :title', ['title' => $review->movie->title]) }}</h1>
         </div>
     </header>
 
@@ -20,7 +20,7 @@
         @method('PUT')
 
         <div class="field">
-            <label for="rating">Rating (1 to 5)</label>
+            <label for="rating">{{ __('Rating (1 to 5)') }}</label>
             <select id="rating" name="rating" required>
                 @for($rating = 1; $rating <= 5; $rating++)
                     <option value="{{ $rating }}" @selected(old('rating', $review->rating) == $rating)>{{ $rating }} {{ str_repeat('★', $rating) }}</option>
@@ -30,7 +30,7 @@
         </div>
 
         <div class="field">
-            <label for="body">Review (optional)</label>
+            <label for="body">{{ __('Review (optional)') }}</label>
             <textarea id="body" name="body" rows="6" maxlength="5000">{{ old('body', $review->body) }}</textarea>
             @error('body') <p class="field-error" role="alert">{{ $message }}</p> @enderror
         </div>
@@ -39,14 +39,14 @@
             <input type="hidden" name="has_spoilers" value="0">
             <label for="has-spoilers">
                 <input id="has-spoilers" type="checkbox" name="has_spoilers" value="1" @checked(old('has_spoilers', $review->has_spoilers))>
-                Contains spoilers
+                {{ __('Contains spoilers') }}
             </label>
             @error('has_spoilers') <p class="field-error" role="alert">{{ $message }}</p> @enderror
         </div>
 
         <div class="form-actions">
-            <button class="btn btn-primary" type="submit">Save changes</button>
-            <a class="btn btn-ghost" href="{{ route('movies.show', $review->movie->tmdb_id) }}#reviews">Cancel</a>
+            <button class="btn btn-primary" type="submit">{{ __('Save changes') }}</button>
+            <a class="btn btn-ghost" href="{{ route('movies.show', $review->movie->tmdb_id) }}#reviews">{{ __('Cancel') }}</a>
         </div>
     </form>
 @endsection

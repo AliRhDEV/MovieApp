@@ -4,18 +4,18 @@
 
     // Primary destinations shown in the top bar (and in the menu on small screens).
     $primaryLinks = [
-        ['route' => 'movies.index', 'match' => ['movies.index', 'movies.show', 'reviews.*'], 'label' => 'Movies', 'icon' => 'film'],
-        ['route' => 'for-you.index', 'match' => ['for-you.index'], 'label' => 'For you', 'icon' => 'star'],
-        ['route' => 'movies.upcoming', 'match' => ['movies.upcoming'], 'label' => 'Upcoming', 'icon' => 'calendar'],
-        ['route' => 'watchlist.index', 'match' => ['watchlist.*'], 'label' => 'Watchlist', 'icon' => 'bookmark'],
-        ['route' => 'lists.index', 'match' => ['lists.index', 'lists.create'], 'label' => 'My lists', 'icon' => 'list'],
-        ['route' => 'lists.public', 'match' => ['lists.public'], 'label' => 'Public lists', 'icon' => 'globe'],
-        ['route' => 'feed.index', 'match' => ['feed.*'], 'label' => 'Feed', 'icon' => 'activity'],
+        ['route' => 'movies.index', 'match' => ['movies.index', 'movies.show', 'reviews.*'], 'label' => __('Movies'), 'icon' => 'film'],
+        ['route' => 'for-you.index', 'match' => ['for-you.index'], 'label' => __('For you'), 'icon' => 'star'],
+        ['route' => 'movies.upcoming', 'match' => ['movies.upcoming'], 'label' => __('Upcoming'), 'icon' => 'calendar'],
+        ['route' => 'watchlist.index', 'match' => ['watchlist.*'], 'label' => __('Watchlist'), 'icon' => 'bookmark'],
+        ['route' => 'lists.index', 'match' => ['lists.index', 'lists.create'], 'label' => __('My lists'), 'icon' => 'list'],
+        ['route' => 'lists.public', 'match' => ['lists.public'], 'label' => __('Public lists'), 'icon' => 'globe'],
+        ['route' => 'feed.index', 'match' => ['feed.*'], 'label' => __('Feed'), 'icon' => 'activity'],
     ];
 @endphp
 
 <header class="topbar">
-    <nav class="container topbar-inner" aria-label="Account">
+    <nav class="container topbar-inner" aria-label="{{ __('Account') }}">
         <a class="brand" href="{{ route('movies.index') }}">
             <span class="brand-mark">@include('partials.icon', ['name' => 'logo'])</span>
             <span>Movie<em>App</em></span>
@@ -33,11 +33,11 @@
         <div class="nav-actions">
             <a href="{{ route('notifications.index') }}" data-feature="notification-bell"
                class="icon-button"
-               aria-label="Notifications, {{ $unreadNotifications }} unread"
-               title="Notifications"
+               aria-label="{{ __('Notifications, :count unread', ['count' => $unreadNotifications]) }}"
+               title="{{ __('Notifications') }}"
                @if(request()->routeIs('notifications.*')) aria-current="page" @endif>
                 @include('partials.icon', ['name' => 'bell'])
-                <span class="sr-only">Notifications</span>
+                <span class="sr-only">{{ __('Notifications') }}</span>
                 @if($unreadNotifications > 0)
                     <span class="count-badge" data-unread-count="{{ $unreadNotifications }}">
                         {{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}
@@ -46,7 +46,7 @@
             </a>
 
             <details class="menu">
-                <summary>
+                <summary aria-label="{{ __('Open account menu') }}">
                     @if($navUser->avatar_path)
                         <img class="avatar avatar-sm" src="{{ asset('storage/'.$navUser->avatar_path) }}" alt="">
                     @else
@@ -59,7 +59,7 @@
                 <div class="menu-panel">
                     <div class="menu-header">
                         <strong>{{ $navUser->name }}</strong>
-                        <span>{{ $navUser->isAdmin() ? 'Administrator' : 'Member' }}</span>
+                        <span>{{ $navUser->isAdmin() ? __('Administrator') : __('Member') }}</span>
                     </div>
 
                     <div class="menu-mobile-only">
@@ -74,43 +74,47 @@
 
                     <a class="menu-item" href="{{ route('users.show', ['user' => auth()->id()]) }}">
                         @include('partials.icon', ['name' => 'user'])
-                        My profile
+                        {{ __('My profile') }}
                     </a>
                     <a class="menu-item" href="{{ route('preferences.edit') }}"
                        @if(request()->routeIs('preferences.*')) aria-current="page" @endif>
                         @include('partials.icon', ['name' => 'star'])
-                        Preferences
+                        {{ __('Preferences') }}
                     </a>
                     <a class="menu-item" href="{{ route('history.index') }}">
                         @include('partials.icon', ['name' => 'history'])
-                        History
+                        {{ __('History') }}
                     </a>
-                                        <a class="menu-item" href="{{ route('stats.year') }}"
+                    <a class="menu-item" href="{{ route('stats.year') }}"
                        @if(request()->routeIs('stats.year')) aria-current="page" @endif>
                         @include('partials.icon', ['name' => 'activity'])
-                        My year in movies
+                        {{ __('My year in movies') }}
                     </a>
                     <a class="menu-item" href="{{ route('movie-nights.index') }}"
                        @if(request()->routeIs('movie-nights.*')) aria-current="page" @endif>
                         @include('partials.icon', ['name' => 'calendar'])
-                        Movie nights
+                        {{ __('Movie nights') }}
                     </a>
                     <a class="menu-item" href="{{ route('discussions.index') }}"
                        @if(request()->routeIs('discussions.*')) aria-current="page" @endif>
                         @include('partials.icon', ['name' => 'message'])
-                        Discussions
+                        {{ __('Discussions') }}
                     </a>
                     <a class="menu-item" href="{{ route('leaderboard.index') }}"
                        @if(request()->routeIs('leaderboard.*')) aria-current="page" @endif>
                         @include('partials.icon', ['name' => 'star'])
-                        Top reviewers
+                        {{ __('Top reviewers') }}
                     </a>
                     @if($navUser->isAdmin())
                         <a class="menu-item" href="{{ route('admin.dashboard') }}">
                             @include('partials.icon', ['name' => 'shield'])
-                            Admin dashboard
+                            {{ __('Admin dashboard') }}
                         </a>
                     @endif
+
+                    <div class="menu-divider"></div>
+
+                    @include('partials.locale-switcher')
 
                     <div class="menu-divider"></div>
 
@@ -118,7 +122,7 @@
                         @csrf
                         <button type="submit" class="logout">
                             @include('partials.icon', ['name' => 'logout'])
-                            Log out
+                            {{ __('Log out') }}
                         </button>
                     </form>
                 </div>

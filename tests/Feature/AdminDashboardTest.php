@@ -71,6 +71,8 @@ class AdminDashboardTest extends TestCase
                 'hidden_reviews' => 0,
                 'lists' => 0,
                 'movies' => 0,
+                'open_discussion_rooms' => 0,
+                'hidden_discussion_messages' => 0,
             ])
             ->assertViewHas(
                 'topRatedMovies',
@@ -116,6 +118,8 @@ class AdminDashboardTest extends TestCase
                 'hidden_reviews' => 1,
                 'lists' => 2,
                 'movies' => 2,
+                'open_discussion_rooms' => 0,
+                'hidden_discussion_messages' => 0,
             ]);
     }
 

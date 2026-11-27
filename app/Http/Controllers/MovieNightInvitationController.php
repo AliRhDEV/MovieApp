@@ -19,7 +19,7 @@ class MovieNightInvitationController extends Controller
         $count = $this->nights->invite($night, $request->user(), $request->validated('user_ids'));
 
         return redirect()->route('movie-nights.show', $night)
-            ->with('status', "{$count} members invited.");
+            ->with('status', trans_choice(':count member invited.|:count members invited.', $count));
     }
 
     public function respond(RespondToMovieNightRequest $request, MovieNight $night): RedirectResponse
@@ -28,9 +28,9 @@ class MovieNightInvitationController extends Controller
 
         return redirect()->route('movie-nights.show', $night)
             ->with('status', match ($request->validated('response')) {
-                'accepted' => 'You are going.',
-                'maybe' => 'You might go.',
-                default => "You can't go.",
+                'accepted' => __('You are going.'),
+                'maybe' => __('You might go.'),
+                default => __("You can't go."),
             });
     }
 
@@ -45,6 +45,6 @@ class MovieNightInvitationController extends Controller
         $this->nights->removeInvitee($night, $participant);
 
         return redirect()->route('movie-nights.show', $night)
-            ->with('status', 'Member removed from this movie night.');
+            ->with('status', __('Member removed from this movie night.'));
     }
 }

@@ -27,37 +27,38 @@ class MovieListItemController extends Controller
 
         $list = MovieList::findOrFail($validated['list_id']);
 
-        // Only the owner can add movies (403 for anyone else).
+        // Owner or editor can add movies (403 for anyone else, S3-36 FR-3).
         Gate::authorize('update', $list);
 
         try {
             // Saves the movie locally the first time; reuses the saved row afterwards.
             $movie = $localMovies->findOrCreate((int) $validated['tmdb_id']);
         } catch (TmdbMovieNotFoundException $e) {
-            return back()->with('list_error', 'This movie could not be found.');
+            return back()->with('list_error', __('This movie could not be found.'));
         } catch (ConnectionException|RequestException|RuntimeException $e) {
             report($e);
 
-            return back()->with('list_error', 'The movie could not be added right now. Please try again later.');
+            return back()->with('list_error', __('The movie could not be added right now. Please try again later.'));
         }
 
         // A movie appears only once per list.
         if ($list->movies()->whereKey($movie->id)->exists()) {
-            return back()->with('list_status', "\"{$movie->title}\" is already in \"{$list->title}\".");
+            return back()->with('list_status', __('":movie" is already in ":list".', ['movie' => $movie->title, 'list' => $list->title]));
         }
 
         try {
-            $list->movies()->attach($movie->id);
+            // Who added it (S3-36 FR-4): the owner or the editor who just did this.
+            $list->movies()->attach($movie->id, ['added_by' => $request->user()->id]);
         } catch (UniqueConstraintViolationException $e) {
             // Two clicks at the same moment: the database unique key stopped the duplicate.
-            return back()->with('list_status', "\"{$movie->title}\" is already in \"{$list->title}\".");
+            return back()->with('list_status', __('":movie" is already in ":list".', ['movie' => $movie->title, 'list' => $list->title]));
         }
 
         if ($list->is_public) {
             event(new BadgeActivityOccurred($list->user_id, 'list'));
         }
 
-        return back()->with('list_status', "Added \"{$movie->title}\" to \"{$list->title}\".");
+        return back()->with('list_status', __('Added ":movie" to ":list".', ['movie' => $movie->title, 'list' => $list->title]));
     }
 
     public function destroy(MovieList $list, Movie $movie): RedirectResponse
@@ -69,6 +70,6 @@ class MovieListItemController extends Controller
 
         return redirect()
             ->route('lists.show', $list)
-            ->with('status', "Removed \"{$movie->title}\" from the list.");
+            ->with('status', __('Removed ":title" from the list.', ['title' => $movie->title]));
     }
 }

@@ -33,7 +33,13 @@ class DiscussionRoomController extends Controller
             : DiscussionRoom::whereHas('members', fn ($members) => $members->where('users.id', $user->id));
 
         $rooms = $rooms->with('movie:id,tmdb_id,title')
-            ->withCount(['messages', 'members'])
+            ->withCount([
+                'members',
+                'messages' => fn ($query) => $query->when(
+                    ! $request->user()->isAdmin(),
+                    fn ($query) => $query->where('is_hidden', false)
+                ),
+            ])
             ->orderByRaw(DiscussionService::ACTIVITY_ORDER)
             ->paginate(15)
             ->withQueryString();
@@ -52,16 +58,16 @@ class DiscussionRoomController extends Controller
                 $request->boolean('is_public'),
             );
         } catch (TmdbMovieNotFoundException) {
-            return back()->with('discussion_error', 'This movie could not be found.');
+            return back()->with('discussion_error', __('This movie could not be found.'));
         } catch (ConnectionException|RequestException|RuntimeException $e) {
             report($e);
 
-            return back()->with('discussion_error', 'The room could not be created right now. Please try again later.');
+            return back()->with('discussion_error', __('The room could not be created right now. Please try again later.'));
         }
 
         return redirect()
             ->route('discussions.show', $room)
-            ->with('status', "Room \"{$room->name}\" created.");
+            ->with('status', __('Room ":name" created.', ['name' => $room->name]));
     }
 
     /** The room page: the latest 50 messages, or the 50 before ?before=. */
@@ -98,7 +104,7 @@ class DiscussionRoomController extends Controller
 
         return redirect()
             ->route('discussions.show', $room)
-            ->with('status', "You joined \"{$room->name}\".");
+            ->with('status', __('You joined ":name".', ['name' => $room->name]));
     }
 
     public function leave(Request $request, DiscussionRoom $room): RedirectResponse
@@ -109,7 +115,7 @@ class DiscussionRoomController extends Controller
 
         return redirect()
             ->route('discussions.index')
-            ->with('status', "You left \"{$room->name}\".");
+            ->with('status', __('You left ":name".', ['name' => $room->name]));
     }
 
     public function addMembers(AddRoomMembersRequest $request, DiscussionRoom $room): RedirectResponse
@@ -119,11 +125,11 @@ class DiscussionRoomController extends Controller
         $result = $this->discussions->addMembers($room, $request->user(), $request->validated('user_ids'));
 
         $message = $result['added'] === []
-            ? 'No members were added.'
-            : 'Added '.implode(', ', $result['added']).'.';
+            ? __('No members were added.')
+            : __('Added :names.', ['names' => implode(', ', $result['added'])]);
 
         if ($result['refused'] > 0) {
-            $message .= ' You can only add members you follow or who follow you.';
+            $message .= ' '.__('You can only add members you follow or who follow you.');
         }
 
         return back()->with('status', $message);

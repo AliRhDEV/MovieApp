@@ -61,6 +61,35 @@ stages:
               php artisan test --log-junit build/phpunit-results.xml
             displayName: Run automated tests
 
+          - task: NodeTool@0
+            displayName: Set up Node.js for browser tests
+            inputs:
+              versionSpec: '24.x'
+
+          - bash: |
+              set -euo pipefail
+              mkdir -p playwright-report test-results
+              npm ci
+              npx playwright install --with-deps chromium
+              npm run e2e
+            displayName: Run Playwright browser tests
+            env:
+              CI: 'true'
+
+          - task: PublishPipelineArtifact@1
+            displayName: Publish Playwright HTML report
+            condition: succeededOrFailed()
+            inputs:
+              targetPath: $(Build.SourcesDirectory)/playwright-report
+              artifact: playwright-report
+
+          - task: PublishPipelineArtifact@1
+            displayName: Publish browser traces and videos
+            condition: succeededOrFailed()
+            inputs:
+              targetPath: $(Build.SourcesDirectory)/test-results
+              artifact: playwright-results
+
           - bash: |
               set -euo pipefail
               php artisan migrate:fresh --seed --force
@@ -139,6 +168,7 @@ stages:
             inputs:
               targetPath: $(Build.ArtifactStagingDirectory)/app.zip
               artifact: app
+
   - stage: Deploy_Staging
     displayName: Deploy Staging
     dependsOn: Build

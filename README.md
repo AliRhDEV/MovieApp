@@ -438,6 +438,12 @@ Ten badges recognize visible reviews, distinct watched movies and genres, public
 
 After copying these files, run `php artisan migrate`, `php artisan db:seed --class=BadgeSeeder`, and once for existing members `php artisan badges:backfill`. The normal `DatabaseSeeder` also seeds the badge catalogue on fresh setups. In production, run `php artisan queue:work` for queued badge listeners; local testing with the sync queue processes them immediately. Focused tests: `php artisan test --filter=BadgeTest`.
 
+## Sprint 3 weekly email digest (S3-39)
+
+Members turn on «Weekly email» in the Notifications card of `/profile/edit` (off by default). Every Friday at 10:00 Beirut time `php artisan digest:send` queues one email per subscribed, unblocked member with a verified email address who received no digest in the last 6 days. It lists upcoming releases in favourite genres, reviews from followed members, movie nights of the coming week and the unread notification count. Empty sections are skipped, and nothing is sent when all are empty. Each email has a signed one-click unsubscribe link.
+
+Run `php artisan migrate` first. Sending needs two processes: the scheduler (`php artisan schedule:work` locally, or `php artisan schedule:run` every minute from cron) and a queue worker (`php artisan queue:work`). The Azure startup script starts neither. `APP_URL` must be the public address of the site (https in production), because it is used for every link in the email, including the signed one. Locally, `MAIL_MAILER=log` writes the email to `storage/logs`. To test one member: `php artisan digest:send --user=1`. Focused tests: `php artisan test --filter=WeeklyDigestTest`.
+
 ## Deployment — S3-03
 
 The application is hosted on Azure App Service using PHP 8.3 on Linux.
@@ -500,13 +506,90 @@ migrations. Confirm schema compatibility before rolling back application code.
 
 Basic B1 does not provide deployment slots, so rollback uses ZIP redeployment.
 
+## End-to-end browser tests (S3-14)
+
+Install dependencies and Chromium:
+
+    composer install
+    npm ci
+    npx playwright install chromium
+
+Run the browser suite:
+
+    npm run e2e
+
+The suite starts Laravel at http://127.0.0.1:8010 using APP_ENV=e2e.
+Before each suite run, e2e/prepare.php verifies the exact SQLite test
+database configuration, then resets database/e2e.sqlite and seeds roles.
+The application's normal .env and shared Supabase databases are not used.
+
+Movie API responses come from tests/Fixtures/tmdb through
+FixtureMovieApiService, bound only in the e2e environment.
+Laravel HTTP client requests without a fake are blocked in e2e.
+
+Five journeys currently cover registration/login, search/review/watchlist,
+watchlist-to-history, follow/feed, and movie-night invitations/voting.
+The sixth journey, admin review and discussion moderation, is pending
+the admin discussion moderation feature.
+
+Tests create their own member accounts. Run one journey with:
+
+    npm run e2e -- e2e/j1-auth.spec.ts
+
+Open the HTML report with:
+
+    npx playwright show-report
+
+CI runs Chromium after PHPUnit and publishes playwright-report and
+playwright-results artifacts. CI retries failures once; traces and videos
+for Playwright-managed contexts are recorded on the first retry.
+A browser-test failure fails the build. Report any test that passes only
+on retry in the PR and fix it within the sprint.
+
+Do not commit database/e2e.sqlite, playwright-report, or test-results.
+The committed .env.e2e contains disposable test settings only.
+
+## Translations: English, Arabic, French (S3-31)
+
+The interface is available in English, العربية (right-to-left) and Français. Members pick a language with the
+switcher (login page, landing page, account menu); it is saved on their account (`users.locale`). Guests get the
+language they picked, or their browser language.
+
+### Adding text to a page
+
+1. Wrap every sentence a member can read in `__()`, written in English:
+   - Blade: `{{ __('Save changes') }}`, attributes too: `placeholder="{{ __('Search lists by title') }}"`
+   - PHP (flash messages, validation messages, policies): `->with('status', __('List updated.'))`
+   - Values: `__('Hosted by :name', ['name' => $night->host->name])` — never glue sentences together.
+   - Counts: `trans_choice(':count movie|:count movies', $count)`
+2. Add the sentence to **`lang/en.json`, `lang/ar.json` and `lang/fr.json`** (same key in all three).
+   Arabic plurals have six forms: `none|one|two|3–10|11–99|100+` (see existing keys for examples).
+3. Stored values stay English keys (statuses, sentiment, notification kinds); translate only when showing them:
+   `{{ __(\App\Support\MovieNightStatus::label($night->status)) }}`.
+4. Dates: `->translatedFormat('j M Y')` instead of `->format(...)`.
+5. Left/right CSS: add a `[dir="rtl"]` rule next to the existing ones at the end of `public/css/app.css`.
+
+### What CI checks
+
+| Test | Fails when |
+|---|---|
+| `tests/Unit/TranslationKeysTest.php` | a key in `en.json` is missing from `ar.json` or `fr.json` |
+| `tests/Unit/TranslationUsageTest.php` | a sentence used in `__('…')` is missing from `en.json` |
+| `tests/Unit/HardcodedTextTest.php` | a view shows English text (or a placeholder/title/alt/aria-label) without `__()`, or a controller flashes an untranslated message — the failure lists file:line |
+| `tests/Feature/LocalizationTest.php`, `TranslatedPagesTest.php` | the language choice, RTL layout, TMDB language, form errors or emails stop working |
+
+Form error messages for Arabic and French are in `lang/ar/validation.php` and `lang/fr/validation.php`
+(field names under `attributes`).
+
 ## Run with Docker (S3-22)
 
 Docker is optional. The normal path (`php artisan serve` with your local PHP)
 keeps working unchanged.
 
-Laravel Sail runs three containers: the app (PHP 8.3 with gd, pdo_pgsql,
-pdo_sqlite, intl and zip), a queue worker, and Mailpit for reading emails.
+Laravel Sail runs four containers: the app (PHP 8.3 with gd, pdo_pgsql,
+pdo_sqlite, intl and zip), a queue worker, a scheduler and Mailpit for reading
+emails. The queue worker sends notifications, badges and the weekly digest
+(S3-39); the scheduler runs `schedule:work`, which starts the digest on Fridays.
 There is no database container. The app uses the shared Supabase Development
 database configured in your `.env`.
 
@@ -549,6 +632,7 @@ a few seconds.
 | Artisan | `./vendor/bin/sail artisan route:list` |
 | Tests | `./vendor/bin/sail test` |
 | Queue worker logs | `./vendor/bin/sail logs -f queue` |
+| Scheduler logs | `./vendor/bin/sail logs -f scheduler` |
 | Shell in the app container | `./vendor/bin/sail shell` |
 
 - App: http://127.0.0.1:8000
@@ -574,3 +658,7 @@ All ports listen on 127.0.0.1 only. A shorter command is available with
 - `sail test` and `sail npm run e2e` use SQLite and never touch Supabase.
 - The queue worker reads the shared `jobs` table, so it may also process
   jobs queued by teammates.
+- The scheduler may start the weekly digest on Fridays. Each member gets at
+  most one digest every 6 days, so several running schedulers do not send
+  duplicates. Stop it with `./vendor/bin/sail stop scheduler` if you do not
+  want it running.

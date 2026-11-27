@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -10,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -42,7 +44,19 @@ class User extends Authenticatable
             'show_activity' => 'boolean',
             'is_blocked' => 'boolean',
             'preferences_completed_at' => 'datetime',
+            'weekly_digest' => 'boolean',
+            'digest_sent_at' => 'datetime',
         ];
+    }
+
+    /** Opted in, not blocked, verified email and no digest in the last 6 days (S3-39 FR-2). */
+    public function scopeDueForDigest(Builder $query): Builder
+    {
+        return $query->where('weekly_digest', true)
+            ->where('is_blocked', false)
+            ->whereNotNull('email_verified_at')
+            ->where(fn (Builder $query) => $query->whereNull('digest_sent_at')
+                ->orWhere('digest_sent_at', '<', now()->subDays(6)));
     }
 
     public function isAdmin(): bool
@@ -114,6 +128,12 @@ class User extends Authenticatable
         return $this->hasMany(MovieList::class);
     }
 
+    /** Lists shared with me as an editor (S3-36). */
+    public function editableMovieLists(): BelongsToMany
+    {
+        return $this->belongsToMany(MovieList::class, 'movie_list_collaborators')->withTimestamps();
+    }
+
     public function following(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'user_follows', 'follower_id', 'following_id')->withTimestamps();
@@ -157,5 +177,11 @@ class User extends Authenticatable
     public function calendarSyncEvents(): HasMany
     {
         return $this->hasMany(CalendarSyncEvent::class);
+    }
+
+    /** Emails and notifications (e.g. password reset) are sent in the member's chosen language (S3-31). */
+    public function preferredLocale(): ?string
+    {
+        return $this->locale;
     }
 }

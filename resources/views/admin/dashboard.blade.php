@@ -1,29 +1,31 @@
 @extends('layouts.admin')
 
-@section('title', 'Admin dashboard')
+@section('title', __('Admin dashboard'))
 
 @section('content')
     <header class="page-header">
         <div>
-            <h1>Admin dashboard</h1>
+            <h1>{{ __('Admin dashboard') }}</h1>
             <p class="page-subtitle">
-                Welcome, {{ auth()->user()->name }}.
-                You are signed in as an administrator.
+                {{ __('Welcome, :name.', ['name' => auth()->user()->name]) }}
+                {{ __('You are signed in as an administrator.') }}
             </p>
         </div>
         <a class="btn btn-secondary" href="{{ route('movies.index') }}">
-            @include('partials.icon', ['name' => 'film']) Browse movies
+            @include('partials.icon', ['name' => 'film']) {{ __('Browse movies') }}
         </a>
     </header>
 
     <div class="stats-grid">
         @foreach ([
-            'users' => 'Total users',
-            'blocked_users' => 'Blocked users',
-            'reviews' => 'Total reviews',
-            'hidden_reviews' => 'Hidden reviews',
-            'lists' => 'Total lists',
-            'movies' => 'Total movies',
+            'users' => __('Total users'),
+            'blocked_users' => __('Blocked users'),
+            'reviews' => __('Total reviews'),
+            'hidden_reviews' => __('Hidden reviews'),
+            'lists' => __('Total lists'),
+            'movies' => __('Total movies'),
+            'open_discussion_rooms' => __('Open discussion rooms'),
+            'hidden_discussion_messages' => __('Hidden discussion messages'),
         ] as $key => $label)
             <section class="stat-card" aria-label="{{ $label }}">
                 <h2>{{ $label }}</h2>
@@ -33,14 +35,14 @@
     </div>
 
     <p class="muted text-sm">
-        Rankings use visible user reviews only.
-        Movies without visible reviews are excluded.
+        {{ __('Rankings use visible user reviews only.') }}
+        {{ __('Movies without visible reviews are excluded.') }}
     </p>
 
     <div class="rankings-grid">
         @foreach ([
-            ['title' => 'Top 5 rated movies', 'movies' => $topRatedMovies],
-            ['title' => 'Top 5 most reviewed movies', 'movies' => $mostReviewedMovies],
+            ['title' => __('Top 5 rated movies'), 'movies' => $topRatedMovies],
+            ['title' => __('Top 5 most reviewed movies'), 'movies' => $mostReviewedMovies],
         ] as $ranking)
             <section class="ranking-panel">
                 <h2>{{ $ranking['title'] }}</h2>
@@ -49,9 +51,9 @@
                     <table class="table">
                         <thead>
                             <tr>
-                                <th scope="col">Movie</th>
-                                <th scope="col">Average rating</th>
-                                <th scope="col">Reviews</th>
+                                <th scope="col">{{ __('Movie') }}</th>
+                                <th scope="col">{{ __('Average rating') }}</th>
+                                <th scope="col">{{ __('Reviews') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -76,7 +78,7 @@
                             @empty
                                 <tr class="empty-row">
                                     <td colspan="3">
-                                        No movies with visible reviews yet.
+                                        {{ __('No movies with visible reviews yet.') }}
                                     </td>
                                 </tr>
                             @endforelse

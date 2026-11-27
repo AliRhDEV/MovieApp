@@ -7,14 +7,14 @@
 
 @if($review->has_spoilers && ! $showDirectly)
     <details class="spoiler-review">
-        <summary aria-label="Contains spoilers">⚠ This review contains spoilers — Show</summary>
+        <summary aria-label="{{ __('Contains spoilers') }}">⚠ {{ __('This review contains spoilers — Show') }}</summary>
         @if($displayBody)
             <p class="{{ $bodyClass }}">{{ $displayBody }}</p>
         @endif
     </details>
 @else
     @if($review->has_spoilers)
-        <span class="badge badge-warning">⚠ Spoilers</span>
+        <span class="badge badge-warning">⚠ {{ __('Spoilers') }}</span>
     @endif
     @if($displayBody)
         <p class="{{ $bodyClass }}">{{ $displayBody }}</p>

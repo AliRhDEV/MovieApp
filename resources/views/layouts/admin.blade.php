@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}" dir="{{ config('localization.locales.'.app()->getLocale().'.dir', 'ltr') }}">
 <head>
     @include('partials.head')
 
-    <title>@yield('title', 'Admin') | MovieApplication</title>
+    <title>@yield('title', __('Admin')) | MovieApplication</title>
 
     @stack('styles')
 </head>
@@ -12,20 +12,21 @@
 
     <main class="page">
         <div class="container">
-            <span class="eyebrow">@include('partials.icon', ['name' => 'shield']) Administration</span>
+            <span class="eyebrow">@include('partials.icon', ['name' => 'shield']) {{ __('Administration') }}</span>
 
-            <nav class="tabs admin-tabs" aria-label="Administration" style="display:flex; width:max-content; max-width:100%;">
+            <nav class="tabs admin-tabs" aria-label="{{ __('Administration') }}" style="display:flex; width:max-content; max-width:100%;">
                 <a
                     href="{{ route('admin.dashboard') }}"
                     @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif
                 >
-                    Dashboard
+                    {{ __('Dashboard') }}
                 </a>
 
                 @foreach ([
-                    'admin.users.index' => 'Users',
-                    'admin.reviews.index' => 'Reviews',
-                    'admin.movies.index' => 'Movies',
+                    'admin.users.index' => __('Users'),
+                    'admin.reviews.index' => __('Reviews'),
+                    'admin.movies.index' => __('Movies'),
+                    'admin.discussions.index' => __('Discussions'),
                 ] as $routeName => $label)
                     @if (\Illuminate\Support\Facades\Route::has($routeName))
                         <a
@@ -35,7 +36,7 @@
                             {{ $label }}
                         </a>
                     @else
-                        <span class="faint" style="padding:7px 14px;">{{ $label }} (coming soon)</span>
+                        <span class="faint" style="padding:7px 14px;">{{ __(':label (coming soon)', ['label' => $label]) }}</span>
                     @endif
                 @endforeach
             </nav>
@@ -60,8 +61,8 @@
 
     <footer class="site-footer">
         <div class="container">
-            <span>&copy; {{ date('Y') }} MovieApplication &middot; Admin</span>
-            <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+            <span>&copy; {{ date('Y') }} MovieApplication &middot; {{ __('Admin') }}</span>
+            <span>{{ __('This product uses the TMDB API but is not endorsed or certified by TMDB.') }}</span>
         </div>
     </footer>
 
