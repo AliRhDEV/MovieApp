@@ -5,10 +5,12 @@ use App\Http\Middleware\EnsureUserIsNotBlocked;
 use App\Http\Middleware\RequireAdminTwoFactor;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
+use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -36,6 +38,9 @@ return Application::configure(basePath: dirname(__DIR__))
             EnsureUserIsNotBlocked::class,
             SecurityHeaders::class,
         ]);
+
+        // Redirect for password confirmation before counting an actual export.
+        $middleware->prependToPriorityList(ThrottleRequests::class, RequirePassword::class);
 
         $middleware->redirectGuestsTo(
             fn () => route('login')

@@ -969,5 +969,12 @@
     ":count out of 5 stars": ":count out of 5 stars",
     "Ready for your next movie?": "Ready for your next movie?",
     "Privacy policy": "Privacy policy",
-    "Terms of use": "Terms of use"
+    "Terms of use": "Terms of use",
+    "Download my data": "Download my data",
+    "Save a copy of your profile, reviews, lists, watchlist, watch history, follows, movie nights, messages and preferences.": "Save a copy of your profile, reviews, lists, watchlist, watch history, follows, movie nights, messages and preferences.",
+    "Your download is a ZIP containing JSON and CSV files. You may be asked to confirm your password first.": "Your download is a ZIP containing JSON and CSV files. You may be asked to confirm your password first.",
+    "Download my data (.zip)": "Download my data (.zip)",
+    "Please confirm your password before downloading your account data.": "Please confirm your password before downloading your account data.",
+    "Back to profile settings": "Back to profile settings",
+    "Password confirmed. Click Download my data again to save your ZIP.": "Password confirmed. Click Download my data again to save your ZIP."
 }

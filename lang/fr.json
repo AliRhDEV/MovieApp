@@ -969,5 +969,12 @@
     ":count out of 5 stars": ":count étoiles sur 5",
     "Ready for your next movie?": "Prêt pour votre prochain film ?",
     "Privacy policy": "Politique de confidentialité",
-    "Terms of use": "Conditions d'utilisation"
+    "Terms of use": "Conditions d'utilisation",
+    "Download my data": "Télécharger mes données",
+    "Save a copy of your profile, reviews, lists, watchlist, watch history, follows, movie nights, messages and preferences.": "Enregistrez une copie de votre profil, de vos critiques, listes, films à voir, historique, abonnements, soirées cinéma, messages et préférences.",
+    "Your download is a ZIP containing JSON and CSV files. You may be asked to confirm your password first.": "Le téléchargement est une archive ZIP contenant des fichiers JSON et CSV. Il se peut que vous deviez d’abord confirmer votre mot de passe.",
+    "Download my data (.zip)": "Télécharger mes données (.zip)",
+    "Please confirm your password before downloading your account data.": "Veuillez confirmer votre mot de passe avant de télécharger les données de votre compte.",
+    "Back to profile settings": "Retour aux paramètres du profil",
+    "Password confirmed. Click Download my data again to save your ZIP.": "Mot de passe confirmé. Cliquez à nouveau sur Télécharger mes données pour enregistrer votre archive ZIP."
 }

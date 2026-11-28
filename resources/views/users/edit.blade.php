@@ -157,6 +157,16 @@
         </div>
     </form>
 
+    <div class="section-title"><h2>{{ __('Download my data') }}</h2></div>
+    <div class="panel">
+        <p>{{ __('Save a copy of your profile, reviews, lists, watchlist, watch history, follows, movie nights, messages and preferences.') }}</p>
+        <p class="hint">{{ __('Your download is a ZIP containing JSON and CSV files. You may be asked to confirm your password first.') }}</p>
+        <form method="POST" action="{{ route('profile.export') }}">
+            @csrf
+            <button class="btn btn-secondary" type="submit">{{ __('Download my data (.zip)') }}</button>
+        </form>
+    </div>
+
     <div class="section-title"><h2>{{ __('Change password') }}</h2></div>
 
     @if ($user->password === null)
