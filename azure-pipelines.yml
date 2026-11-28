@@ -24,6 +24,8 @@ pool:
 
 variables:
   COMPOSER_CACHE_DIR: $(Pipeline.Workspace)/.composer-cache
+  # Minimum line coverage of app/ (S4-14 FR-4). Raise it when coverage goes up; never lower it.
+  COVERAGE_MIN: '0'
 
 stages:
   - stage: Build
@@ -67,11 +69,47 @@ stages:
             displayName: Check code style
             continueOnError: true
 
+          # S4-14: PCOV measures which lines the tests run. The hosted image ships it next to
+          # Xdebug; enable PCOV and switch Xdebug off so the tests stay fast.
+          - bash: |
+              set -euo pipefail
+              php_version=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')
+              sudo phpdismod -v "$php_version" -s cli xdebug 2>/dev/null || true
+              if ! php -m | grep -qi '^pcov$'; then
+                sudo phpenmod -v "$php_version" -s cli pcov 2>/dev/null || true
+              fi
+              if ! php -m | grep -qi '^pcov$'; then
+                sudo apt-get install -y -qq "php${php_version}-pcov"
+                sudo phpenmod -v "$php_version" -s cli pcov
+              fi
+              php -m | grep -i '^pcov$'
+            displayName: Enable PCOV for code coverage
+
+          # The tests, the coverage reports and the minimum-coverage gate in one run.
+          # --min fails the build when line coverage of app/ drops below the gate (S4-14 FR-4).
           - bash: |
               set -euo pipefail
               mkdir -p build
-              php artisan test --log-junit build/phpunit-results.xml
-            displayName: Run automated tests
+              php artisan test \
+                --coverage --min=$(COVERAGE_MIN) \
+                --coverage-cobertura=build/coverage.xml \
+                --coverage-html=build/coverage-html \
+                --log-junit build/phpunit-results.xml
+            displayName: Run automated tests with coverage
+
+          - task: PublishCodeCoverageResults@2
+            displayName: Publish code coverage
+            condition: succeededOrFailed()
+            inputs:
+              summaryFileLocation: build/coverage.xml
+              failIfCoverageEmpty: false
+
+          - task: PublishPipelineArtifact@1
+            displayName: Publish HTML coverage report
+            condition: succeededOrFailed()
+            inputs:
+              targetPath: $(Build.SourcesDirectory)/build/coverage-html
+              artifact: coverage-html
 
           - task: NodeTool@0
             displayName: Set up Node.js for browser tests

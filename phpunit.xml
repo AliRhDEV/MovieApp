@@ -16,6 +16,11 @@
         <include>
             <directory>app</directory>
         </include>
+        <exclude>
+            <!-- Bootstrap code: service container wiring, not behaviour (S4-14 FR-2). -->
+            <directory>app/Providers</directory>
+            <file>app/Console/Kernel.php</file>
+        </exclude>
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
