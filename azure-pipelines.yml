@@ -25,7 +25,7 @@ pool:
 variables:
   COMPOSER_CACHE_DIR: $(Pipeline.Workspace)/.composer-cache
   # Minimum line coverage of app/ (S4-14 FR-4). Raise it when coverage goes up; never lower it.
-  COVERAGE_MIN: '0'
+  COVERAGE_MIN: '90'
 
 stages:
   - stage: Build
