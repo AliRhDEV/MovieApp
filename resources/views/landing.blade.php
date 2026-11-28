@@ -31,7 +31,7 @@
     @endif
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}">
 </head>
-<body class="landing">
+<body>
     <a class="skip-link" href="#content">{{ __('Skip to content') }}</a>
     <header class="landing-top">
         <div class="container landing-top-inner">
@@ -41,6 +41,7 @@
             </a>
             <div class="landing-top-actions">
                 @include('partials.locale-switcher')
+                @include('partials.theme-switcher')
                 <a class="btn btn-ghost" href="{{ route('login') }}">{{ __('Log in') }}</a>
             </div>
         </div>
