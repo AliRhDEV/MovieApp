@@ -64,6 +64,7 @@ return [
         'search/' => 60 * 10,       // 10 min
         'discover/' => 60 * 30,     // 30 min
         'upcoming' => 60 * 60,      // 1h
+        'trending/' => 60 * 60 * 6, // 6h: guest landing page strip (S4-17)
     ],
 
     // How many days a successful TMDB response is kept as a stale fallback after its
