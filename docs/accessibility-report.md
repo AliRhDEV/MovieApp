@@ -10,7 +10,18 @@ Target (NFR-1): Lighthouse Accessibility ≥ 90 on six pages in both themes; axe
 3. Switch the theme in the account menu (Light / Dark) and repeat.
 4. axe DevTools extension → **Scan all of my page** → count Serious and Critical.
 
-## Results (fill in)
+## Checks done
+
+- Manual check in the browser in both themes: System / Light / Dark switch in the account menu, on the login
+  pages and on the landing page; the choice stays after a reload; no flash of the wrong theme.
+- "Skip to content" appears on the first Tab and moves focus to `<main id="content">`.
+- Automated: `ThemeTest` (7) and `ThemeColoursTest` (2) pass; contrast pairs were checked for both palettes
+  while building the palette (FR-3).
+
+## Lighthouse and axe results (not measured yet)
+
+The table is left empty on purpose: Lighthouse and axe have not been run for this PR yet. Fill it in using the
+steps above.
 
 | Page | Lighthouse dark | Lighthouse light | axe serious/critical |
 |---|---|---|---|
