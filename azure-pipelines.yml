@@ -1,3 +1,15 @@
+# S4-07: run the pipeline manually with deployMonitoring = true to create or update the
+# monitoring resources (infra/monitoring.bicep). Normal CI runs leave it false.
+parameters:
+  - name: deployMonitoring
+    displayName: Deploy the monitoring and alert resources (S4-07)
+    type: boolean
+    default: false
+  - name: alertEmails
+    displayName: Team e-mails for alerts, comma-separated (only with deployMonitoring)
+    type: string
+    default: ' '
+
 trigger:
   branches:
     include:
@@ -204,3 +216,34 @@ stages:
                   parameters:
                     appName: movieapp-g5-prod
                     environmentName: production
+
+  - ${{ if eq(parameters.deployMonitoring, true) }}:
+      - stage: Deploy_Monitoring
+        displayName: Deploy monitoring and alerts
+        dependsOn: []
+        jobs:
+          - job: Monitoring
+            displayName: Application Insights, availability tests and alert rules
+            steps:
+              - checkout: self
+
+              - task: AzureCLI@2
+                displayName: Deploy infra/monitoring.bicep
+                inputs:
+                  azureSubscription: azure-movieapp
+                  scriptType: bash
+                  scriptLocation: inlineScript
+                  inlineScript: |
+                    set -euo pipefail
+                    if [ -z "$(echo "$ALERT_EMAILS" | tr -d ' ,')" ]; then
+                      echo "##vso[task.logissue type=error]Set alertEmails when deployMonitoring is true."
+                      exit 1
+                    fi
+                    az deployment group create \
+                      --resource-group rg-movieapp-g5 \
+                      --name "monitoring-$(Build.BuildId)" \
+                      --template-file infra/monitoring.bicep \
+                      --parameters alertEmails="$ALERT_EMAILS" \
+                      --query properties.outputs
+                env:
+                  ALERT_EMAILS: ${{ parameters.alertEmails }}

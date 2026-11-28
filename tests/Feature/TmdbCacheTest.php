@@ -89,7 +89,9 @@ class TmdbCacheTest extends TestCase
         // Past the 24h "details" TTL, but still within the 7-day stale window.
         $this->travel(25)->hours();
 
-        Log::shouldReceive('warning')->once();
+        // One line for the failed call (S4-07 FR-5), one for serving the stale copy.
+        Log::shouldReceive('warning')->once()->with('TMDB request failed', \Mockery::type('array'));
+        Log::shouldReceive('warning')->once()->with('TMDB unavailable, served a stale cached response.', \Mockery::type('array'));
 
         $second = $service->getMovieDetails(27205);
         $this->assertSame('Inception', $second['title']);
