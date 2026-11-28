@@ -220,6 +220,8 @@
         </form>
     @endif
 
+    @include('users.partials.two-factor')
+
     <div class="section-title"><h2>{{ __('Danger zone') }}</h2></div>
     <section class="panel account-danger-zone">
         <p>{{ __('Deleting your account permanently removes your profile and related data.') }}</p>

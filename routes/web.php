@@ -30,6 +30,8 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\RandomPickController;
+use App\Http\Controllers\TwoFactorChallengeController;
+use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\UserBadgesController;
 use App\Http\Controllers\PreferencesController;
 use App\Http\Controllers\ReviewController;
@@ -79,6 +81,14 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:6,1')
         ->name('login.store');
+
+    // Second login step when two-factor is on (S3-34). 5 tries a minute, the 6th gets 429.
+    Route::get('/two-factor-challenge', [TwoFactorChallengeController::class, 'show'])
+        ->name('two-factor.challenge');
+
+    Route::post('/two-factor-challenge', [TwoFactorChallengeController::class, 'store'])
+        ->middleware('throttle:two-factor')
+        ->name('two-factor.verify');
     Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])
         ->name('auth.google');
 
@@ -377,6 +387,23 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:6,1')
         ->name('profile.password.update');
 
+    // Two-factor login settings (S3-34). Enable, disable and new codes ask for the current password.
+    Route::post('/profile/two-factor', [TwoFactorController::class, 'enable'])
+        ->middleware('throttle:6,1')
+        ->name('two-factor.enable');
+
+    Route::post('/profile/two-factor/confirm', [TwoFactorController::class, 'confirm'])
+        ->middleware('throttle:6,1')
+        ->name('two-factor.confirm');
+
+    Route::delete('/profile/two-factor', [TwoFactorController::class, 'disable'])
+        ->middleware('throttle:6,1')
+        ->name('two-factor.disable');
+
+    Route::post('/profile/two-factor/recovery-codes', [TwoFactorController::class, 'regenerateRecoveryCodes'])
+        ->middleware('throttle:6,1')
+        ->name('two-factor.recovery');
+
     Route::get('/users/{user}', [UserProfileController::class, 'show']) // ADDED
         ->whereNumber('user')
         ->name('users.show');
@@ -395,7 +422,7 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('admin')
         ->name('admin.')
-        ->middleware('admin')
+        ->middleware(['admin', 'admin.two-factor'])
         ->group(function () {
             Route::get('/dashboard', [AdminDashboardController::class, 'index'])
                 ->name('dashboard');

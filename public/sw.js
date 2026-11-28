@@ -1,6 +1,6 @@
 // S3-23 MovieApplication service worker: static files only, never private pages or data (BR-1).
 // Bump the version when app.css or the icons change (BR-2).
-const CACHE = 'movieapp-static-v2';
+const CACHE = 'movieapp-static-v3';
 const PRECACHE = ['/offline', '/css/app.css', '/images/icons/icon-192.png', '/images/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {

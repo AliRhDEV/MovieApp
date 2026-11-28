@@ -19,7 +19,7 @@
                 <span class="brand-mark offline-mark" style="width:56px;height:56px;border-radius:16px;margin:0 auto;">@include('partials.icon', ['name' => 'logo'])</span>
                 <h1 style="margin:16px 0 4px;color:var(--text);">{{ __('You are offline') }}</h1>
                 <p>{{ __('Check your connection and try again.') }}</p>
-                <p><button type="button" class="btn btn-primary" onclick="location.reload()">{{ __('Retry') }}</button></p>
+                <p><a class="btn btn-primary" href="">{{ __('Retry') }}</a></p>
             </div>
         </div>
     </main>

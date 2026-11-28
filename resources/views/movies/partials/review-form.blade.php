@@ -21,7 +21,7 @@
                     @include('partials.icon', ['name' => 'edit']) {{ __('Edit review') }}
                 </a>
                 <form action="{{ route('reviews.destroy', $userReview) }}" method="POST"
-                      onsubmit="return confirm(@js(__('Delete your review?')))">
+                      data-confirm="{{ __('Delete your review?') }}">
                     @csrf
                     @method('DELETE')
                     <button class="btn btn-danger btn-sm" type="submit">

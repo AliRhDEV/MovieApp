@@ -64,23 +64,35 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt($credentials)) {
+        $remember = $request->boolean('remember');
+        $provider = Auth::getProvider();
+        $user = $provider->retrieveByCredentials($credentials);
+
+        if (! $user || ! $provider->validateCredentials($user, $credentials)) {
             throw ValidationException::withMessages([
                 'email' => __('These credentials do not match our records.'),
             ]);
         }
 
-        if ($request->user()->is_blocked) {
-            Auth::guard('web')->logout();
-
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
+        if ($user->is_blocked) {
             throw ValidationException::withMessages([
                 'email' => __('Your account has been blocked. Please contact an administrator.'),
             ]);
         }
 
+        // S3-34 FR-2: the password was right, but the member is only logged in after the code step.
+        if ($user->hasTwoFactorEnabled()) {
+            $request->session()->regenerate();
+            $request->session()->put([
+                'login.id' => $user->id,
+                'login.remember' => $remember,
+                'login.at' => now()->timestamp,
+            ]);
+
+            return redirect()->route('two-factor.challenge');
+        }
+
+        Auth::login($user, $remember);
         $request->session()->regenerate();
         $request->session()->forget('url.intended');
 

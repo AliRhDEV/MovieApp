@@ -54,7 +54,7 @@
                     @include('partials.icon', ['name' => 'edit']) {{ __('Edit') }}
                 </a>
                 <form method="POST" action="{{ route('lists.destroy', $list) }}"
-                      onsubmit="return confirm(@js(__('Delete this list? This cannot be undone.')));">
+                      data-confirm="{{ __('Delete this list? This cannot be undone.') }}">
                     @csrf
                     @method('DELETE')
                     <button class="btn btn-danger" type="submit">
@@ -63,7 +63,7 @@
                 </form>
             @elsecan('leave', $list)
                 <form method="POST" action="{{ route('lists.leave', $list) }}"
-                      onsubmit="return confirm(@js(__('Leave this list? You will lose editor access.')));">
+                      data-confirm="{{ __('Leave this list? You will lose editor access.') }}">
                     @csrf
                     @method('DELETE')
                     <button class="btn btn-secondary" type="submit">
@@ -113,7 +113,7 @@
                     @can('update', $list)
                         <div class="row-actions">
                             <form method="POST" action="{{ route('lists.movies.destroy', [$list, $movie]) }}"
-                                  onsubmit="return confirm(@js(__('Remove this movie from the list?')));">
+                                  data-confirm="{{ __('Remove this movie from the list?') }}">
                                 @csrf
                                 @method('DELETE')
                                 <button class="btn btn-ghost btn-sm" type="submit">
