@@ -7,6 +7,8 @@ use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CalendarExportController;
+use App\Http\Controllers\ConfirmPasswordController;
+use App\Http\Controllers\DataExportController;
 use App\Http\Controllers\DigestController;
 use App\Http\Controllers\DiscussionMessageController;
 use App\Http\Controllers\DiscussionRoomController;
@@ -369,6 +371,17 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/profile/edit', [UserProfileController::class, 'edit'])
         ->name('profile.edit');
+
+    Route::get('/confirm-password', [ConfirmPasswordController::class, 'create'])
+        ->name('password.confirm');
+
+    Route::post('/confirm-password', [ConfirmPasswordController::class, 'store'])
+        ->middleware('throttle:6,1')
+        ->name('password.confirm.store');
+
+    Route::post('/profile/export', DataExportController::class)
+        ->middleware(['password.confirm', 'throttle:3,60'])
+        ->name('profile.export');
 
     Route::patch('/profile', [UserProfileController::class, 'update'])
         ->name('profile.update');

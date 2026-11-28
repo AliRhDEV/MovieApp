@@ -626,6 +626,18 @@ language they picked, or their browser language.
 Form error messages for Arabic and French are in `lang/ar/validation.php` and `lang/fr/validation.php`
 (field names under `attributes`).
 
+## Download my data (S3-28)
+
+On **Edit profile**, members can download their own profile, reviews, lists, watchlist,
+watch history, follows, movie nights, discussion messages and preferences as a ZIP
+with JSON and UTF-8 CSV files. The POST export requires a recent password confirmation
+(valid for three hours) and is limited to three downloads per hour. A temporary ZIP
+is removed immediately after the response is streamed. The PHP **zip** extension
+(`ZipArchive`) must be enabled. Social-only accounts can set a local password through
+**Forgot password?** before exporting.
+
+Run `php artisan test --filter=DataExportTest` to check the archive and access rules.
+
 ## Run with Docker (S3-22)
 
 Docker is optional. The normal path (`php artisan serve` with your local PHP)
