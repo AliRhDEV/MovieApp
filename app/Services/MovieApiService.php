@@ -222,6 +222,7 @@ class MovieApiService
             $response = $responses[$key] ?? null;
 
             if (! $response instanceof Response || ! $response->successful()) {
+                self::logFailure($request['path'], $response instanceof Response ? $response->status() : null);
                 $results[$key] = null;
 
                 continue;
@@ -254,8 +255,12 @@ class MovieApiService
         try {
             $data = $this->fetch($path, $parameters);
         } catch (ConnectionException $e) {
+            self::logFailure($path, null);
+
             return $this->staleOrRethrow($staleKey, $e);
         } catch (RequestException $e) {
+            self::logFailure($path, $e->response->status());
+
             // 404 (and any other 4xx) is never cached and never served stale (FR-3, FR-4, AC-5).
             if ($e->response->status() < 500) {
                 throw $e;
@@ -301,6 +306,24 @@ class MovieApiService
         }
 
         return $data;
+    }
+
+    /**
+     * One structured warning per failed TMDB call, so the production alert can count them
+     * (S4-07 FR-4, FR-5). Only the endpoint path and the status are logged: never the query
+     * string, the token or anything a member typed (BR-1). A 404 is a normal answer
+     * (unknown movie or person), not a TMDB failure, so it is not logged.
+     */
+    private static function logFailure(string $path, ?int $status): void
+    {
+        if ($status === 404) {
+            return;
+        }
+
+        Log::warning('TMDB request failed', [
+            'path' => ltrim($path, '/'),
+            'status' => $status ?? 'connection error',
+        ]);
     }
 
     /** FR-4: serve the stale copy (if any) and log a warning; otherwise rethrow as before. */

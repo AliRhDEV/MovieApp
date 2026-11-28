@@ -530,6 +530,27 @@ migrations. Confirm schema compatibility before rolling back application code.
 
 Basic B1 does not provide deployment slots, so rollback uses ZIP redeployment.
 
+## Monitoring and alerts — S4-07
+
+Production and staging are watched by Azure Monitor. Every alert e-mails the whole team
+(action group `ag-movieapp-team`), and [docs/runbook.md](docs/runbook.md) says what to do for each.
+
+- **Availability:** Application Insights `ai-movieapp-g5` calls `/up` every 5 minutes from
+  Amsterdam, Paris and London.
+- **Logs:** each website sends its HTTP log and its console output (Laravel logs to stderr) to
+  the Log Analytics workspace `law-movieapp-g5`, kept 30 days with a 1 GB daily cap.
+- **Alerts:** site down for 10 minutes · more than 10 HTTP 5xx in 5 minutes · average response
+  time above 3 s for 10 minutes · more than 20 «TMDB request failed» log lines in 10 minutes.
+- **TMDB failures** are logged by `MovieApiService` as one warning with the endpoint path and the
+  HTTP status only (no query, token or member data). A 404 is a normal answer and is not logged.
+
+The resources are defined in `infra/monitoring.bicep`. To create or update them, run the pipeline
+manually (Pipelines → *Run pipeline*), tick **Deploy the monitoring and alert resources** and enter
+the team e-mails, comma-separated. Re-running it is safe.
+
+App Service's codeless Application Insights agent does not support PHP, so request counts, errors
+and response times come from the websites' own metrics and logs instead.
+
 ## End-to-end browser tests (S3-14)
 
 Install dependencies and Chromium:
