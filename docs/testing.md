@@ -83,4 +83,4 @@ First measurement, build 105 (before the new tests): **94.7 %** (3,721 of 3,929 
 The notification payloads were never built before because the feature tests use
 `Notification::fake()`; the new tests call `toArray()` directly and compare the whole payload.
 
-After the new tests the 60 missing lines above are covered: **96.2 %** (3,781 of 3,929 lines).
+After the new tests (build 106, 731 tests): **96.2 %** (3,780 of 3,929 lines). The gate is set to 90 %.
