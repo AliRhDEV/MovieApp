@@ -5,7 +5,7 @@
 {{-- Installable app (S3-23): manifest, home-screen icon and the service worker. --}}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="{{ asset('images/icons/apple-touch-icon.png') }}">
-<script>
+<script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {}));
     }
@@ -20,3 +20,5 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap">
 @endif
 <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+{{-- Confirmation questions for data-confirm forms; inline onsubmit handlers are blocked by the CSP (S3-34). --}}
+<script src="{{ asset('js/confirm.js') }}" defer></script>

@@ -34,6 +34,8 @@ class User extends Authenticatable implements HasLocalePreference
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
         // Loaded with the signed-in user for the top bar (scopeWithTopBarData); not real columns.
         'role_name',
         'unread_notifications_count',
@@ -50,7 +52,17 @@ class User extends Authenticatable implements HasLocalePreference
             'preferences_completed_at' => 'datetime',
             'weekly_digest' => 'boolean',
             'digest_sent_at' => 'datetime',
+            // S3-34: stored encrypted with APP_KEY (BR-1).
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    /** Two-factor login is active once the member confirmed a code from their app (S3-34). */
+    public function hasTwoFactorEnabled(): bool
+    {
+        return $this->two_factor_confirmed_at !== null && $this->two_factor_secret !== null;
     }
 
     /** Opted in, not blocked, verified email and no digest in the last 6 days (S3-39 FR-2). */

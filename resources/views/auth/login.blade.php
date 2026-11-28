@@ -50,6 +50,11 @@
             >
         </div>
 
+        <label class="checkbox">
+            <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
+            {{ __('Remember me') }}
+        </label>
+
         <button class="btn btn-primary" type="submit">{{ __('Log in') }}</button>
     </form>
 

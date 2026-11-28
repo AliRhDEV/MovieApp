@@ -2,6 +2,8 @@
 
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsNotBlocked;
+use App\Http\Middleware\RequireAdminTwoFactor;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -26,11 +28,13 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
+            'admin.two-factor' => RequireAdminTwoFactor::class,
         ]);
 
         $middleware->web(append: [
             SetLocale::class,
             EnsureUserIsNotBlocked::class,
+            SecurityHeaders::class,
         ]);
 
         $middleware->redirectGuestsTo(

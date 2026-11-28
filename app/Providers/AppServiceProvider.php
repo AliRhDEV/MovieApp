@@ -12,9 +12,12 @@ use App\Services\MovieApiService;
 use App\Services\YearStatsService;
 use App\Support\MovieNightStatus;
 use Illuminate\Auth\EloquentUserProvider;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Tests\Fixtures\FixtureMovieApiService;
 
@@ -35,6 +38,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Two-factor code step (S3-34 FR-2): 5 tries a minute for each pending login, the 6th gets 429.
+        RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)
+            ->by('two-factor|'.$request->session()->get('login.id').'|'.$request->ip()));
+
         if ($this->app->environment('e2e')) {
             Http::preventStrayRequests();
         }
