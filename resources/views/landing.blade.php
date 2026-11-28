@@ -12,7 +12,7 @@
     ];
 @endphp
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ config('localization.locales.'.app()->getLocale().'.dir', 'ltr') }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ config('localization.locales.'.app()->getLocale().'.dir', 'ltr') }}"{!! \App\Support\Theme::htmlAttributes() !!}>
 <head>
     @include('partials.head')
 
@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}">
 </head>
 <body class="landing">
+    <a class="skip-link" href="#content">{{ __('Skip to content') }}</a>
     <header class="landing-top">
         <div class="container landing-top-inner">
             <a class="brand" href="{{ route('home') }}">
@@ -45,7 +46,7 @@
         </div>
     </header>
 
-    <main>
+    <main id="content">
         <section class="landing-hero" aria-labelledby="landing-title">
             <div class="container landing-hero-inner">
                 <h1 id="landing-title">{{ $pageTitle }}</h1>
