@@ -4,6 +4,7 @@
 <html lang="{{ app()->getLocale() }}" dir="{{ config('localization.locales.'.app()->getLocale().'.dir', 'ltr') }}">
 <head>
     <meta charset="UTF-8">
+    @include('partials.theme-script')
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#07080c">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
@@ -11,7 +12,8 @@
     <title>{{ __('You are offline') }} | MovieApplication</title>
 </head>
 <body>
-    <main class="page">
+    <a class="skip-link" href="#content">{{ __('Skip to content') }}</a>
+    <main class="page" id="content" tabindex="-1">
         <div class="container container-tight">
             <div class="empty-state" style="margin-top:12vh;">
                 <span class="brand-mark offline-mark" style="width:56px;height:56px;border-radius:16px;margin:0 auto;">@include('partials.icon', ['name' => 'logo'])</span>

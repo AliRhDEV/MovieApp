@@ -232,13 +232,13 @@
                 @if($user->password === null)
                     {{-- The word to type stays DELETE in every language (DeleteAccountRequest checks it). --}}
                     <label for="confirm-text">{{ __('Type DELETE to confirm') }}</label>
-                    <input id="confirm-text" type="text" name="confirm_text" autocomplete="off" required>
-                    @error('confirm_text') <p class="field-error">{{ $message }}</p> @enderror
+                    <input id="confirm-text" type="text" name="confirm_text" autocomplete="off" required @error('confirm_text') aria-invalid="true" aria-describedby="error-confirm-text" @enderror>
+                    @error('confirm_text') <p class="field-error" id="error-confirm-text">{{ $message }}</p> @enderror
                 @else
                     <label for="delete-current-password">{{ __('Current password') }}</label>
                     <input id="delete-current-password" type="password" name="current_password"
-                        autocomplete="current-password" required>
-                    @error('current_password') <p class="field-error">{{ $message }}</p> @enderror
+                        autocomplete="current-password" required @error('current_password') aria-invalid="true" aria-describedby="error-current-password" @enderror>
+                    @error('current_password') <p class="field-error" id="error-current-password">{{ $message }}</p> @enderror
                 @endif
                 @error('account') <p class="field-error">{{ $message }}</p> @enderror
                 <button class="btn btn-danger" type="submit">{{ __('Delete my account permanently') }}</button>

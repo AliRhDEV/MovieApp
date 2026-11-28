@@ -115,6 +115,7 @@
                     <div class="menu-divider"></div>
 
                     @include('partials.locale-switcher')
+                    @include('partials.theme-switcher')
 
                     <div class="menu-divider"></div>
 

@@ -21,7 +21,7 @@
     </header>
 
     @if(session('status'))
-        <div class="alert alert-success">{{ session('status') }}</div>
+        <div class="alert alert-success" role="status">{{ session('status') }}</div>
     @endif
 
     @if($notifications->isEmpty())

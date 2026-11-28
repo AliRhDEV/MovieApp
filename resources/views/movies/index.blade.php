@@ -97,7 +97,7 @@
     @endif
 
     @if($error)
-        <p class="alert alert-error">{{ $error }}</p>
+        <p class="alert alert-error" role="alert">{{ $error }}</p>
     @else
         @if(count($movies) === 0)
             <div class="empty-state">

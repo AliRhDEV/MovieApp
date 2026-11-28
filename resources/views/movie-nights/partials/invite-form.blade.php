@@ -3,11 +3,11 @@
     <form method="GET" action="{{ route('movie-nights.show', $night) }}">
         <label for="invite-q">{{ __('Search people you follow or who follow you') }}</label>
         <div class="actions">
-            <input id="invite-q" type="search" name="invite_q" maxlength="50" value="{{ $search }}">
+            <input id="invite-q" type="search" name="invite_q" maxlength="50" value="{{ $search }}" @error('invite_q') aria-invalid="true" aria-describedby="error-invite-q" @enderror>
             <button class="btn btn-secondary" type="submit">{{ __('Search') }}</button>
         </div>
     </form>
-    @error('invite_q') <div class="field-error">{{ $message }}</div> @enderror
+    @error('invite_q') <div class="field-error" id="error-invite-q">{{ $message }}</div> @enderror
     <form method="POST" action="{{ route('movie-nights.invitations.store', $night) }}">
         @csrf
         @error('user_ids') <div class="field-error" role="alert">{{ $message }}</div> @enderror

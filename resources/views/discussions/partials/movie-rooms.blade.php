@@ -27,8 +27,8 @@
         <div class="field">
             <label for="room-name">{{ __('Room name') }}</label>
             <input id="room-name" type="text" name="name" value="{{ old('name') }}" minlength="3" maxlength="80" required
-                   placeholder="{{ __('e.g. The ending explained') }}">
-            @error('name')<p class="field-error">{{ $message }}</p>@enderror
+                   placeholder="{{ __('e.g. The ending explained') }}" @error('name') aria-invalid="true" aria-describedby="error-name" @enderror>
+            @error('name')<p class="field-error" id="error-name">{{ $message }}</p>@enderror
         </div>
         <div class="field">
             <label class="checkbox">

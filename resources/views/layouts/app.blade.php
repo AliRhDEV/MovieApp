@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ config('localization.locales.'.app()->getLocale().'.dir', 'ltr') }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ config('localization.locales.'.app()->getLocale().'.dir', 'ltr') }}"{!! \App\Support\Theme::htmlAttributes() !!}>
 <head>
     @include('partials.head')
 
@@ -8,9 +8,10 @@
     @stack('styles')
 </head>
 <body>
+    <a class="skip-link" href="#content">{{ __('Skip to content') }}</a>
     @include('partials.account-nav')
 
-    <main class="page">
+    <main class="page" id="content" tabindex="-1">
         <div class="container @yield('container')">
             @yield('content')
         </div>
