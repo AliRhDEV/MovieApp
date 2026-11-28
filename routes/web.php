@@ -42,6 +42,7 @@ use App\Http\Controllers\WatchHistoryController;
 use App\Http\Controllers\WatchlistController;
 use App\Http\Controllers\YearInMoviesController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ThemeController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -54,6 +55,11 @@ Route::view('/offline', 'offline')->name('offline');
 Route::post('/locale', [LocaleController::class, 'update'])
     ->middleware('throttle:20,1')
     ->name('locale.update');
+
+// Light / dark / system theme saved on the member's account (S3-32). Guests keep it in the browser.
+Route::post('/theme', [ThemeController::class, 'update'])
+    ->middleware(['auth', 'throttle:20,1'])
+    ->name('theme.update');
 
 // Weekly email unsubscribe (S3-39): no login needed, the signed URL proves where the link came from.
 Route::get('/digest/unsubscribe/{user}', [DigestController::class, 'unsubscribe'])

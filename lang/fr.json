@@ -944,5 +944,11 @@
     "You can only add people you follow or who follow you.": "Vous ne pouvez ajouter que des personnes que vous suivez ou qui vous suivent.",
     "A list can have at most :max editors.": "Une liste peut avoir au maximum :max éditeurs.",
     ":name added you as an editor to :list.": ":name vous a ajouté comme éditeur à :list.",
-    "a list": "une liste"
+    "a list": "une liste",
+    "Skip to content": "Aller au contenu",
+    "Theme": "Thème",
+    "System": "Système",
+    "Light": "Clair",
+    "Dark": "Sombre",
+    "Save": "Enregistrer"
 }

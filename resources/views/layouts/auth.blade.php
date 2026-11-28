@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ config('localization.locales.'.app()->getLocale().'.dir', 'ltr') }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ config('localization.locales.'.app()->getLocale().'.dir', 'ltr') }}"{!! \App\Support\Theme::htmlAttributes() !!}>
 <head>
     @include('partials.head')
 
     <title>@yield('title') | MovieApplication</title>
 </head>
 <body>
+    <a class="skip-link" href="#content">{{ __('Skip to content') }}</a>
     <div class="auth-shell">
         <aside class="auth-art" aria-hidden="true">
             <div class="poster-wall">
@@ -25,7 +26,7 @@
             </div>
         </aside>
 
-        <main class="auth-main">
+        <main class="auth-main" id="content" tabindex="-1">
             <div class="auth-card">
                 <a class="brand" href="{{ url('/') }}">
                     <span class="brand-mark">@include('partials.icon', ['name' => 'logo'])</span>
@@ -33,6 +34,7 @@
                 </a>
 
                 @include('partials.locale-switcher')
+                @include('partials.theme-switcher')
 
                 <h1>@yield('title')</h1>
                 @hasSection('lead')

@@ -37,29 +37,29 @@
         <h3>{{ __('Write a review') }}</h3>
 
         <label for="review-rating">{{ __('Rating (1 to 5)') }}</label>
-        <select id="review-rating" name="rating" required>
+        <select id="review-rating" name="rating" required @error('rating') aria-invalid="true" aria-describedby="error-review-rating" @enderror>
             <option value="">{{ __('Choose a rating') }}</option>
             @for($rating = 1; $rating <= 5; $rating++)
                 <option value="{{ $rating }}" @selected(old('rating') == $rating)>{{ $rating }} {{ str_repeat('★', $rating) }}</option>
             @endfor
         </select>
         @error('rating')
-            <p class="review-message error" role="alert">{{ $message }}</p>
+            <p class="review-message error" role="alert" id="error-review-rating">{{ $message }}</p>
         @enderror
 
         <label for="review-body">{{ __('Review (optional)') }}</label>
-        <textarea id="review-body" name="body" rows="5" maxlength="5000" placeholder="{{ __('What did you think?') }}">{{ old('body') }}</textarea>
+        <textarea id="review-body" name="body" rows="5" maxlength="5000" placeholder="{{ __('What did you think?') }}" @error('body') aria-invalid="true" aria-describedby="error-review-body" @enderror>{{ old('body') }}</textarea>
         @error('body')
-            <p class="review-message error" role="alert">{{ $message }}</p>
+            <p class="review-message error" role="alert" id="error-review-body">{{ $message }}</p>
         @enderror
 
         <input type="hidden" name="has_spoilers" value="0">
         <label for="review-has-spoilers">
-            <input id="review-has-spoilers" type="checkbox" name="has_spoilers" value="1" @checked(old('has_spoilers', false))>
+            <input id="review-has-spoilers" type="checkbox" name="has_spoilers" value="1" @checked(old('has_spoilers', false)) @error('has_spoilers') aria-invalid="true" aria-describedby="error-review-has-spoilers" @enderror>
             {{ __('Contains spoilers') }}
         </label>
         @error('has_spoilers')
-            <p class="review-message error" role="alert">{{ $message }}</p>
+            <p class="review-message error" role="alert" id="error-review-has-spoilers">{{ $message }}</p>
         @enderror
 
         <button class="btn btn-primary btn-block" type="submit">{{ __('Post review') }}</button>

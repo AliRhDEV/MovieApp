@@ -1,7 +1,9 @@
 {{-- Shared <head> assets for every layout. --}}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07080c">
+<meta name="theme-color" content="#07080c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+@include('partials.theme-script')
 {{-- Installable app (S3-23): manifest, home-screen icon and the service worker. --}}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="{{ asset('images/icons/apple-touch-icon.png') }}">
@@ -22,3 +24,4 @@
 <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 {{-- Confirmation questions for data-confirm forms; inline onsubmit handlers are blocked by the CSP (S3-34). --}}
 <script src="{{ asset('js/confirm.js') }}" defer></script>
+<script src="{{ asset('js/theme.js') }}" defer></script>

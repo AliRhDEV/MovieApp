@@ -84,7 +84,7 @@ class PwaTest extends TestCase
         $worker = file_get_contents(public_path('sw.js'));
 
         $this->assertLessThan(3 * 1024, strlen($worker));
-        $this->assertStringContainsString("const CACHE = 'movieapp-static-v1';", $worker);
+        $this->assertStringContainsString("const CACHE = 'movieapp-static-v3';", $worker);
 
         // Pre-cache: the offline page, CSS and icons only.
         preg_match("/const PRECACHE = \[(.*?)\];/", $worker, $match);

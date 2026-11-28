@@ -604,3 +604,99 @@ language they picked, or their browser language.
 
 Form error messages for Arabic and French are in `lang/ar/validation.php` and `lang/fr/validation.php`
 (field names under `attributes`).
+
+## Run with Docker (S3-22)
+
+Docker is optional. The normal path (`php artisan serve` with your local PHP)
+keeps working unchanged.
+
+Laravel Sail runs four containers: the app (PHP 8.3 with gd, pdo_pgsql,
+pdo_sqlite, intl and zip), a queue worker, a scheduler and Mailpit for reading
+emails. The queue worker sends notifications, badges and the weekly digest
+(S3-39); the scheduler runs `schedule:work`, which starts the digest on Fridays.
+There is no database container. The app uses the shared Supabase Development
+database configured in your `.env`.
+
+### First-time setup on Windows
+
+1. In an administrator PowerShell, run `wsl --install -d Ubuntu-24.04`,
+   then restart and create your Linux user.
+2. Install Docker Desktop. In Settings → Resources → WSL integration,
+   enable Ubuntu-24.04.
+3. Open the Ubuntu terminal and clone the repository inside the Linux file
+   system, for example `~/MovieApplication`. Avoid `/mnt/c` and `/mnt/d`:
+   file access there is much slower.
+4. Copy `.env.example` to `.env`. Add the Supabase `DB_*` settings, then
+   uncomment the settings in the Docker block (`APP_PORT=8000` and the mail
+   settings). Without `APP_PORT`, Sail serves the app on port 80 and links
+   built from `APP_URL` break.
+5. Install PHP dependencies without a local PHP:
+
+        docker run --rm -u "$(id -u):$(id -g)" \
+            -v "$(pwd):/var/www/html" -w /var/www/html \
+            laravelsail/php83-composer:latest \
+            composer install --ignore-platform-reqs
+
+6. Start the containers, then create the app key if `APP_KEY` is empty:
+
+        ./vendor/bin/sail up -d
+        ./vendor/bin/sail artisan key:generate
+
+On macOS or Linux, skip steps 1 and 2 and install Docker Desktop or Docker
+Engine instead.
+
+The first start builds the image and downloads about 1–2 GB, so it can take
+10–25 minutes. Later starts take a few seconds.
+
+### Daily use
+
+| Task | Command |
+|---|---|
+| Start | `./vendor/bin/sail up -d` |
+| Stop | `./vendor/bin/sail stop` |
+| Remove containers | `./vendor/bin/sail down` |
+| Artisan | `./vendor/bin/sail artisan route:list` |
+| Tests | `./vendor/bin/sail test` |
+| Queue worker logs | `./vendor/bin/sail logs -f queue` |
+| Scheduler logs | `./vendor/bin/sail logs -f scheduler` |
+| Shell in the app container | `./vendor/bin/sail shell` |
+
+- App: http://127.0.0.1:8000
+- Mailpit (emails sent by the app): http://127.0.0.1:8025
+
+All ports listen on 127.0.0.1 only. A shorter command is available with
+`alias sail='sh $([ -f sail ] && echo sail || echo vendor/bin/sail)'`.
+
+### Browser tests in Docker
+
+    ./vendor/bin/sail npm ci
+    ./vendor/bin/sail npx playwright install chromium
+    ./vendor/bin/sail npm run e2e
+
+### Shared database rules
+
+- `sail artisan migrate` and `sail artisan db:seed` change the shared
+  Supabase Development database for the whole team. Follow the
+  "Migrations and seeding" rules above.
+- Never run `migrate:fresh`, `migrate:refresh` or `db:wipe`.
+- There is no local database to reset. `sail down -v` only removes the
+  containers and the network.
+- `sail test` and `sail npm run e2e` use SQLite and never touch Supabase.
+- The queue worker reads the shared `jobs` table, so it may also process
+  jobs queued by teammates.
+- The scheduler may start the weekly digest on Fridays. Each member gets at
+  most one digest every 6 days, so several running schedulers do not send
+  duplicates. Stop it with `./vendor/bin/sail stop scheduler` if you do not
+  want it running.
+
+### Troubleshooting
+
+- **The build stops with `403 Forbidden` from `archive.ubuntu.com`.** Some
+  networks and antivirus web filters block Ubuntu's package installer inside
+  containers. Build once on another network (for example a phone hotspot);
+  the image is then cached and daily use needs no downloads.
+- **`could not translate host name ...supabase.com` in the queue or scheduler
+  logs.** The network dropped for a moment. Both containers restart on their
+  own; check with `./vendor/bin/sail ps`.
+- **Port 8000 is already in use.** Stop `php artisan serve` first, or run
+  `./vendor/bin/sail stop` before going back to `php artisan serve`.

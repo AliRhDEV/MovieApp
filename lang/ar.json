@@ -944,5 +944,11 @@
     "You can only add people you follow or who follow you.": "يمكنك فقط إضافة أشخاص تتابعهم أو يتابعونك.",
     "A list can have at most :max editors.": "يمكن أن تحتوي القائمة على :max محررين كحد أقصى.",
     ":name added you as an editor to :list.": "أضافك :name كمحرر إلى :list.",
-    "a list": "قائمة"
+    "a list": "قائمة",
+    "Skip to content": "تخطَّ إلى المحتوى",
+    "Theme": "المظهر",
+    "System": "حسب النظام",
+    "Light": "فاتح",
+    "Dark": "داكن",
+    "Save": "حفظ"
 }
