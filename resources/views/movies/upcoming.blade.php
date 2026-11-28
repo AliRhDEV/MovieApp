@@ -22,7 +22,7 @@
     @endif
 
     @if($error)
-        <p class="alert alert-error">{{ $error }}</p>
+        <p class="alert alert-error" role="alert">{{ $error }}</p>
     @elseif(count($movies) === 0)
         <div class="empty-state">
             <span class="empty-icon">@include('partials.icon', ['name' => 'calendar'])</span>

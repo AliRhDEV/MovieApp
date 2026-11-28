@@ -95,8 +95,8 @@
                 @csrf
                 <label for="chat-body" class="sr-only">{{ __('Your message') }}</label>
                 <textarea id="chat-body" name="body" rows="3" maxlength="1000" required
-                          placeholder="{{ __('Write a message… (Enter to send, Shift+Enter for a new line)') }}">{{ old('body') }}</textarea>
-                @error('body')<p class="field-error">{{ $message }}</p>@enderror
+                          placeholder="{{ __('Write a message… (Enter to send, Shift+Enter for a new line)') }}" @error('body') aria-invalid="true" aria-describedby="error-body" @enderror>{{ old('body') }}</textarea>
+                @error('body')<p class="field-error" id="error-body">{{ $message }}</p>@enderror
                 <p class="field-error" data-form-error hidden></p>
                 <div class="chat-form-footer">
                     <span class="muted text-sm" data-counter>0 / 1000</span>
@@ -121,11 +121,11 @@
                 <div class="chips" style="margin-bottom:12px;">
                     @foreach($candidates as $candidate)
                         <label class="checkbox">
-                            <input type="checkbox" name="user_ids[]" value="{{ $candidate->id }}"> {{ $candidate->name }}
+                            <input type="checkbox" name="user_ids[]" value="{{ $candidate->id }}" @error('user_ids') aria-invalid="true" aria-describedby="error-user-ids" @enderror> {{ $candidate->name }}
                         </label>
                     @endforeach
                 </div>
-                @error('user_ids')<p class="field-error">{{ $message }}</p>@enderror
+                @error('user_ids')<p class="field-error" id="error-user-ids">{{ $message }}</p>@enderror
                 <button class="btn btn-secondary" type="submit">{{ __('Add selected members') }}</button>
             </form>
         </section>

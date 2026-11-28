@@ -60,8 +60,8 @@
             <form method="POST" action="{{ route('movie-nights.voting.open', $night) }}">
                 @csrf
                 <label for="voting-closes-at">{{ __('Voting closes (optional)') }}</label>
-                <input id="voting-closes-at" type="datetime-local" name="voting_closes_at" value="{{ old('voting_closes_at') }}">
-                @error('voting_closes_at') <div class="field-error">{{ $message }}</div> @enderror
+                <input id="voting-closes-at" type="datetime-local" name="voting_closes_at" value="{{ old('voting_closes_at') }}" @error('voting_closes_at') aria-invalid="true" aria-describedby="error-voting-closes-at" @enderror>
+                @error('voting_closes_at') <div class="field-error" id="error-voting-closes-at">{{ $message }}</div> @enderror
                 <button class="btn btn-primary" type="submit">{{ __('Open voting') }}</button>
             </form>
         @elseif($isVoting)

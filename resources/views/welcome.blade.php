@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ config('localization.locales.'.app()->getLocale().'.dir', 'ltr') }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ config('localization.locales.'.app()->getLocale().'.dir', 'ltr') }}"{!! \App\Support\Theme::htmlAttributes() !!}>
 <head>
     @include('partials.head')
 
     <title>MovieApplication</title>
 </head>
 <body>
+    <a class="skip-link" href="#content">{{ __('Skip to content') }}</a>
     <div class="container">
         <header class="landing-nav">
             <a class="brand" href="{{ url('/') }}">
@@ -15,6 +16,7 @@
 
             {{-- Visitors can pick their language on the landing page too (S3-31 UI-1). --}}
             @include('partials.locale-switcher')
+            @include('partials.theme-switcher')
 
             @if (Route::has('login'))
                 <nav class="btn-group">
@@ -33,7 +35,7 @@
             @endif
         </header>
 
-        <main>
+        <main id="content" tabindex="-1">
             <section class="landing-hero">
                 <div>
                     <span class="eyebrow">@include('partials.icon', ['name' => 'film']) {{ __('Your personal cinema') }}</span>

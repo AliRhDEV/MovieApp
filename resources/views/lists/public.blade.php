@@ -24,7 +24,7 @@
         @endif
         <button class="btn btn-primary" type="submit">{{ __('Search') }}</button>
     </form>
-    @error('search') <div class="alert alert-error">{{ $message }}</div> @enderror
+    @error('search') <div class="alert alert-error" role="alert">{{ $message }}</div> @enderror
 
     @if($lists->isEmpty())
         <div class="empty-state">

@@ -1,7 +1,9 @@
 {{-- Shared <head> assets for every layout. --}}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07080c">
+<meta name="theme-color" content="#07080c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+@include('partials.theme-script')
 {{-- Installable app (S3-23): manifest, home-screen icon and the service worker. --}}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="{{ asset('images/icons/apple-touch-icon.png') }}">
@@ -20,3 +22,4 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap">
 @endif
 <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+<script src="{{ asset('js/theme.js') }}" defer></script>

@@ -21,27 +21,27 @@
 
         <div class="field">
             <label for="rating">{{ __('Rating (1 to 5)') }}</label>
-            <select id="rating" name="rating" required>
+            <select id="rating" name="rating" required @error('rating') aria-invalid="true" aria-describedby="error-rating" @enderror>
                 @for($rating = 1; $rating <= 5; $rating++)
                     <option value="{{ $rating }}" @selected(old('rating', $review->rating) == $rating)>{{ $rating }} {{ str_repeat('★', $rating) }}</option>
                 @endfor
             </select>
-            @error('rating') <p class="field-error" role="alert">{{ $message }}</p> @enderror
+            @error('rating') <p class="field-error" id="error-rating" role="alert">{{ $message }}</p> @enderror
         </div>
 
         <div class="field">
             <label for="body">{{ __('Review (optional)') }}</label>
-            <textarea id="body" name="body" rows="6" maxlength="5000">{{ old('body', $review->body) }}</textarea>
-            @error('body') <p class="field-error" role="alert">{{ $message }}</p> @enderror
+            <textarea id="body" name="body" rows="6" maxlength="5000" @error('body') aria-invalid="true" aria-describedby="error-body" @enderror>{{ old('body', $review->body) }}</textarea>
+            @error('body') <p class="field-error" id="error-body" role="alert">{{ $message }}</p> @enderror
         </div>
 
         <div class="field">
             <input type="hidden" name="has_spoilers" value="0">
             <label for="has-spoilers">
-                <input id="has-spoilers" type="checkbox" name="has_spoilers" value="1" @checked(old('has_spoilers', $review->has_spoilers))>
+                <input id="has-spoilers" type="checkbox" name="has_spoilers" value="1" @checked(old('has_spoilers', $review->has_spoilers)) @error('has_spoilers') aria-invalid="true" aria-describedby="error-has-spoilers" @enderror>
                 {{ __('Contains spoilers') }}
             </label>
-            @error('has_spoilers') <p class="field-error" role="alert">{{ $message }}</p> @enderror
+            @error('has_spoilers') <p class="field-error" id="error-has-spoilers" role="alert">{{ $message }}</p> @enderror
         </div>
 
         <div class="form-actions">

@@ -914,5 +914,11 @@
     "You can only add people you follow or who follow you.": "You can only add people you follow or who follow you.",
     "A list can have at most :max editors.": "A list can have at most :max editors.",
     ":name added you as an editor to :list.": ":name added you as an editor to :list.",
-    "a list": "a list"
+    "a list": "a list",
+    "Skip to content": "Skip to content",
+    "Theme": "Theme",
+    "System": "System",
+    "Light": "Light",
+    "Dark": "Dark",
+    "Save": "Save"
 }

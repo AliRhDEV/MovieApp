@@ -5,7 +5,7 @@
 @push('styles')
     <style>
         .person-bio { white-space: pre-line; max-width: 760px; }
-        .person-bio-more summary { cursor: pointer; color: var(--accent, #F5B544); font-weight: 600; margin-top: 8px; }
+        .person-bio-more summary { cursor: pointer; color: var(--accent); font-weight: 600; margin-top: 8px; }
     </style>
 @endpush
 

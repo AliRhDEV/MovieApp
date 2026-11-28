@@ -4,11 +4,11 @@
 
 @push('styles')
     <style>
-        .trailer-frame { position: relative; width: 100%; max-width: 960px; aspect-ratio: 16 / 9; border-radius: var(--radius, 12px); overflow: hidden; background: #000; border: 1px solid var(--border, #2a2d36); }
+        .trailer-frame { position: relative; width: 100%; max-width: 960px; aspect-ratio: 16 / 9; border-radius: var(--radius, 12px); overflow: hidden; background: #000; border: 1px solid var(--border); }
         .trailer-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
         .cast-card > a.cast-link { display: block; color: inherit; text-decoration: none; height: 100%; }
         .cast-card > a.cast-link:hover .actor, .cast-card > a.cast-link:focus-visible .actor { text-decoration: underline; }
-        .cast-card:focus-within { border-color: var(--border-strong, #4b5563); }
+        .cast-card:focus-within { border-color: var(--border-strong); }
     </style>
 @endpush
 
@@ -168,7 +168,7 @@
                             'neutral' => round(100 * ($sentimentCounts['neutral'] ?? 0) / $sentimentTotal),
                             'negative' => round(100 * ($sentimentCounts['negative'] ?? 0) / $sentimentTotal),
                         ]) }}">
-                            @foreach(['positive' => '#159f6b', 'neutral' => '#d6a029', 'negative' => '#d95050'] as $mood => $color)
+                            @foreach(['positive' => 'var(--chart-positive)', 'neutral' => 'var(--chart-neutral)', 'negative' => 'var(--chart-negative)'] as $mood => $color)
                                 <span style="width:{{ 100 * ($sentimentCounts[$mood] ?? 0) / $sentimentTotal }}%; background:{{ $color }}"></span>
                             @endforeach
                         </div>

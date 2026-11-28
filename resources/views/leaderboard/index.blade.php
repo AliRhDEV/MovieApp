@@ -10,9 +10,9 @@
     .leaderboard-member { display: flex; align-items: center; gap: .75rem; flex: 1 1 12rem; min-width: 0; }
     .leaderboard-member a { overflow-wrap: anywhere; }
     .leaderboard-stats { flex: 1 1 10rem; }
-    .leaderboard-row.gold { border: 2px solid #d4a72c; }
-    .leaderboard-row.silver { border: 2px solid #aab2bf; }
-    .leaderboard-row.bronze { border: 2px solid #b67542; }
+    .leaderboard-row.gold { border: 2px solid var(--medal-gold); }
+    .leaderboard-row.silver { border: 2px solid var(--medal-silver); }
+    .leaderboard-row.bronze { border: 2px solid var(--medal-bronze); }
 </style>
 @endpush
 
@@ -32,7 +32,7 @@
         @endforeach
     </nav>
 
-    @error('period') <div class="alert alert-error">{{ $message }}</div> @enderror
+    @error('period') <div class="alert alert-error" role="alert">{{ $message }}</div> @enderror
 
     @if($topReviewers->isEmpty())
         <div class="empty-state">{{ __('No visible reviews in this period yet.') }}</div>
