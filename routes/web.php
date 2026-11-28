@@ -17,6 +17,7 @@ use App\Http\Controllers\FollowSuggestionController;
 use App\Http\Controllers\ForYouController;
 use App\Http\Controllers\GitHubAuthController; // ADDED
 use App\Http\Controllers\GoogleAuthController; // ADDED
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\ListCollaboratorController;
 use App\Http\Controllers\LocaleController;
@@ -44,9 +45,8 @@ use App\Http\Controllers\YearInMoviesController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ThemeController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Guest landing page; members are sent on to the app (S4-17).
+Route::get('/', LandingController::class)->name('home');
 
 // Installable app (S3-23): public page the service worker shows when the network is down.
 Route::view('/offline', 'offline')->name('offline');

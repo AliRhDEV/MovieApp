@@ -114,6 +114,12 @@ class MovieApiService
         ], ttlKey: 'upcoming');
     }
 
+    /** This week's trending movies on TMDB, for the guest landing page (S4-17 FR-3). */
+    public function trendingMovies(): array
+    {
+        return $this->get('trending/movie/week', []);
+    }
+
     /** Movies of one genre releasing from tomorrow up to $days days ahead, most popular first (S3-39). */
     public function upcomingMoviesInGenre(int $genreId, int $days): array
     {
