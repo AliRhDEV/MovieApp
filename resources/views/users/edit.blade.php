@@ -157,6 +157,12 @@
         </div>
     </form>
 
+    <div class="section-title"><h2>{{ __('API tokens') }}</h2></div>
+    <div class="panel">
+        <p>{{ __('Let your own scripts and apps use your account through the MovieApplication API.') }}</p>
+        <a class="btn btn-secondary" href="{{ route('api-tokens.index') }}">{{ __('Manage API tokens') }}</a>
+    </div>
+
     <div class="section-title"><h2>{{ __('Download my data') }}</h2></div>
     <div class="panel">
         <p>{{ __('Save a copy of your profile, reviews, lists, watchlist, watch history, follows, movie nights, messages and preferences.') }}</p>

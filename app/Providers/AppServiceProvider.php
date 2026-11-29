@@ -42,6 +42,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)
             ->by('two-factor|'.$request->session()->get('login.id').'|'.$request->ip()));
 
+        // Public API (S4-06 FR-2): 60 requests a minute for each token, the 61st gets 429.
+        RateLimiter::for('api-token', fn (Request $request) => Limit::perMinute(60)
+            ->by('api-token|'.($request->user()?->currentAccessToken()?->getKey() ?? $request->ip())));
+
         if ($this->app->environment('e2e')) {
             Http::preventStrayRequests();
         }

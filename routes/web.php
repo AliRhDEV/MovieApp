@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminDiscussionController;
 use App\Http\Controllers\AdminMovieController;
 use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CalendarExportController;
 use App\Http\Controllers\ConfirmPasswordController;
@@ -416,6 +417,19 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/two-factor/recovery-codes', [TwoFactorController::class, 'regenerateRecoveryCodes'])
         ->middleware('throttle:6,1')
         ->name('two-factor.recovery');
+
+    // Personal access tokens for the public API (S4-06 FR-1, NFR-2).
+    Route::middleware('throttle:10,1')->group(function () {
+        Route::get('/profile/api-tokens', [ApiTokenController::class, 'index'])
+            ->name('api-tokens.index');
+
+        Route::post('/profile/api-tokens', [ApiTokenController::class, 'store'])
+            ->name('api-tokens.store');
+
+        Route::delete('/profile/api-tokens/{token}', [ApiTokenController::class, 'destroy'])
+            ->whereNumber('token')
+            ->name('api-tokens.destroy');
+    });
 
     Route::get('/users/{user}', [UserProfileController::class, 'show']) // ADDED
         ->whereNumber('user')

@@ -15,7 +15,7 @@ class ThemeColoursTest extends TestCase
     {
         $problems = [];
 
-        foreach (['app.css', 'heatmap.css', 'who-to-follow.css'] as $file) {
+        foreach (['app.css', 'heatmap.css', 'who-to-follow.css', 'api-tokens.css'] as $file) {
             $css = (string) file_get_contents(dirname(__DIR__, 2).'/public/css/'.$file);
 
             // Blank out the token blocks (:root, :root[data-theme="light"], :root:not([data-theme])),

@@ -25,6 +25,7 @@ class AccountDeletionService
 
             Password::broker('users')->deleteToken($user);
             $user->notifications()->delete(); // Polymorphic notifications have no user FK.
+            $user->tokens()->delete(); // API tokens are polymorphic too (S4-06 BR-4).
             DB::table('sessions')->where('user_id', $user->id)->delete();
 
             // Foreign keys cascade owned rows and null out references to this member.

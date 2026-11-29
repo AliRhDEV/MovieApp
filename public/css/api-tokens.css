@@ -1,0 +1,8 @@
+/* «API tokens» page (S4-06). Colours come from the theme variables in app.css. */
+.api-token-new { border-color: var(--accent); }
+.api-token-copy { display: flex; gap: 10px; align-items: center; }
+.api-token-copy input { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.api-token-access { border: 0; padding: 0; margin-inline: 0; }
+.api-token-access legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.api-token-access label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-bottom: 8px; font-weight: 400; }
+.api-token-access .hint { margin: 0; }
