@@ -551,6 +551,17 @@ the team e-mails, comma-separated. Re-running it is safe.
 App Service's codeless Application Insights agent does not support PHP, so request counts, errors
 and response times come from the websites' own metrics and logs instead.
 
+## Public REST API — S4-06
+
+A JSON API under `/api/v1` for members' own scripts and apps, secured with Laravel Sanctum
+personal access tokens. Members create (read only, or read and write), list and revoke tokens on
+**Edit profile → API tokens** (`/profile/api-tokens`); the token is shown once and stored hashed.
+Endpoints cover the member, movie search and details, a movie's reviews, the watchlist, reviews,
+lists and the feed. 60 requests a minute per token; errors are always JSON.
+
+After pulling: `composer install` (adds `laravel/sanctum`) and `php artisan migrate`.
+Full reference with curl examples: [docs/api.md](docs/api.md).
+
 ## End-to-end browser tests (S3-14)
 
 Install dependencies and Chromium:
