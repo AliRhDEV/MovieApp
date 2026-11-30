@@ -6,6 +6,7 @@
     $primaryLinks = [
         ['route' => 'movies.index', 'match' => ['movies.index', 'movies.show', 'reviews.*'], 'label' => __('Movies'), 'icon' => 'film'],
         ['route' => 'for-you.index', 'match' => ['for-you.index'], 'label' => __('For you'), 'icon' => 'star'],
+        ['route' => 'assistant.index', 'match' => ['assistant.*'], 'label' => __('Ask'), 'icon' => 'message'],
         ['route' => 'movies.upcoming', 'match' => ['movies.upcoming'], 'label' => __('Upcoming'), 'icon' => 'calendar'],
         ['route' => 'watchlist.index', 'match' => ['watchlist.*'], 'label' => __('Watchlist'), 'icon' => 'bookmark'],
         ['route' => 'lists.index', 'match' => ['lists.index', 'lists.create'], 'label' => __('My lists'), 'icon' => 'list'],

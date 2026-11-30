@@ -6,6 +6,7 @@ use App\Http\Controllers\AdminMovieController;
 use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\ApiTokenController;
+use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CalendarExportController;
 use App\Http\Controllers\ConfirmPasswordController;
@@ -139,6 +140,18 @@ Route::middleware('auth')->group(function () {
     // Personal recommendations (S3-17): genres, people and loved reviews.
     Route::get('/for-you', [ForYouController::class, 'index'])
         ->name('for-you.index');
+
+    // «Ask MovieApp», the AI movie assistant (S4-21). Each question costs model calls: 10 a minute.
+    Route::get('/assistant', [AssistantController::class, 'index'])
+        ->name('assistant.index');
+
+    Route::post('/assistant', [AssistantController::class, 'ask'])
+        ->middleware('throttle:10,1')
+        ->name('assistant.ask');
+
+    Route::post('/assistant/more', [AssistantController::class, 'more'])
+        ->middleware('throttle:10,1')
+        ->name('assistant.more');
 
     Route::get('/movies/{id}', [MovieController::class, 'show'])
         ->whereNumber('id')

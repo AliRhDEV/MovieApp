@@ -3,6 +3,7 @@
 @section('title', $movie['title'] ?? __('Movie Details'))
 
 @push('styles')
+    <link rel="stylesheet" href="{{ asset('css/assistant.css') }}">
     <style>
         .trailer-frame { position: relative; width: 100%; max-width: 960px; aspect-ratio: 16 / 9; border-radius: var(--radius, 12px); overflow: hidden; background: #000; border: 1px solid var(--border); }
         .trailer-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -160,6 +161,8 @@
             </aside>
 
             <div class="reviews-main">
+                @include('movies.partials.review-summary')
+
                 <div class="card" aria-label="{{ __('Community sentiment') }}">
                     <strong>{{ __('Review sentiment') }}</strong>
                     @if($sentimentTotal)
