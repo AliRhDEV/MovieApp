@@ -562,6 +562,17 @@ lists and the feed. 60 requests a minute per token; errors are always JSON.
 After pulling: `composer install` (adds `laravel/sanctum`) and `php artisan migrate`.
 Full reference with curl examples: [docs/api.md](docs/api.md).
 
+## AI movie assistant — S4-21
+
+**Ask MovieApp** (`/assistant`) turns a sentence such as «a short sci-fi movie with a twist ending»
+into 6 real TMDB movies with a reason each, and the movie page shows **What members say**, a short
+AI summary of the reviews. The model (Google Gemini) never invents movies: it only parses the
+request and explains TMDB results. 20 questions per member per day, every call logged in
+`ai_requests`.
+
+Set `AI_API_KEY` in `.env` (free key from Google AI Studio) and run `php artisan migrate`; without
+a key both features switch themselves off. Details: [docs/ai-assistant.md](docs/ai-assistant.md).
+
 ## End-to-end browser tests (S3-14)
 
 Install dependencies and Chromium:

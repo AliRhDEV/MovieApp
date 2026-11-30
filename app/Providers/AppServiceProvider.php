@@ -2,12 +2,15 @@
 
 namespace App\Providers;
 
+use App\Contracts\AiClient;
 use App\Models\Movie;
 use App\Models\MovieList;
 use App\Models\MovieNight;
 use App\Models\Review;
 use App\Models\WatchHistory;
 use App\Services\ActivityHeatmapService;
+use App\Services\Ai\FakeAiClient;
+use App\Services\Ai\GeminiClient;
 use App\Services\MovieApiService;
 use App\Services\YearStatsService;
 use App\Support\MovieNightStatus;
@@ -31,6 +34,17 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->environment('e2e')) {
             $this->app->bind(MovieApiService::class, FixtureMovieApiService::class);
         }
+
+        // AI provider for the assistant and the review summaries (S4-21 NFR-1).
+        $this->app->singleton(AiClient::class, fn () => match (config('ai.provider')) {
+            'fake' => new FakeAiClient(configured: false),
+            default => new GeminiClient(
+                config('ai.api_key'),
+                (string) config('ai.model'),
+                (string) config('ai.base_url'),
+                (int) config('ai.timeout'),
+            ),
+        });
     }
 
     /**

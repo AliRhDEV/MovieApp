@@ -6,6 +6,7 @@ use App\Models\Movie;
 use App\Models\MovieList;
 use App\Services\DiscussionService;
 use App\Services\MovieApiService;
+use App\Services\ReviewSummaryService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Request;
@@ -179,7 +180,7 @@ class MovieController extends Controller
         return view('movies.upcoming', compact('movies', 'page', 'totalPages', 'error'));
     }
 
-    public function show(Request $request, int $id, MovieApiService $movieApiService, DiscussionService $discussions): Response
+    public function show(Request $request, int $id, MovieApiService $movieApiService, DiscussionService $discussions, ReviewSummaryService $reviewSummaries): Response
     {
         $options = $request->validate([
             'sort' => ['nullable', 'in:newest,helpful'],
@@ -263,6 +264,8 @@ class MovieController extends Controller
                 // Discussions section (S3-11).
                 'discussionRooms' => $discussionRooms,
                 'discussionCount' => $discussionCount,
+                // «What members say» (S4-21): null hides the card.
+                'reviewSummary' => $localMovie ? $reviewSummaries->forMoviePage($localMovie) : null,
                 // Where to watch (S3-37).
                 'region' => $region,
                 'regions' => config('movies.regions'),

@@ -46,6 +46,13 @@ steps:
         if missing:
             raise SystemExit("Missing variables: " + ", ".join(sorted(missing)))
 
+        # Optional settings (S4-21: the AI key) are sent only when the variable exists,
+        # so a deployment without them still works and the feature simply stays off.
+        optional_prefix = "OPTIONAL_APPSETTING_"
+        for key, value in os.environ.items():
+            if key.startswith(optional_prefix) and value and not (value.startswith("$(") and value.endswith(")")):
+                settings[key[len(optional_prefix):]] = value
+
         if settings["APP_ENV"] != os.environ["EXPECTED_ENV"]:
             raise SystemExit("APP_ENV does not match the deployment target.")
 
@@ -100,6 +107,7 @@ steps:
       APPSETTING_CACHE_STORE: $(CACHE_STORE)
       APPSETTING_QUEUE_CONNECTION: $(QUEUE_CONNECTION)
       APPSETTING_TMDB_READ_ACCESS_TOKEN: $(TMDB_READ_ACCESS_TOKEN)
+      OPTIONAL_APPSETTING_AI_API_KEY: $(AI_API_KEY)
       APPSETTING_GOOGLE_CLIENT_ID: $(GOOGLE_CLIENT_ID)
       APPSETTING_GOOGLE_CLIENT_SECRET: $(GOOGLE_CLIENT_SECRET)
       APPSETTING_GOOGLE_REDIRECT_URI: $(GOOGLE_REDIRECT_URI)
