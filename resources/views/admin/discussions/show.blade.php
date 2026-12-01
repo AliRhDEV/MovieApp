@@ -90,7 +90,12 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5">{{ __('No messages match your search.') }}</td></tr>
+                    <tr class="empty-row">
+                        <td colspan="5">
+                            <x-empty-state icon="search" :title="__('No messages match your search.')"
+                                :action="['label' => __('Clear filters'), 'url' => url()->current()]" />
+                        </td>
+                    </tr>
                 @endforelse
             </tbody>
         </table>

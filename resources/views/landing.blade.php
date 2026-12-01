@@ -16,7 +16,7 @@
 <head>
     @include('partials.head')
 
-    <title>MovieApplication | {{ $pageTitle }}</title>
+    <title>{{ $pageTitle }} · MovieApplication</title>
     <meta name="description" content="{{ $pageDescription }}">
     <link rel="canonical" href="{{ route('home') }}">
     <meta property="og:type" content="website">

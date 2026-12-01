@@ -282,14 +282,17 @@ class MovieController extends Controller
                 'error' => $notFound
                     ? __('This movie could not be found.')
                     : __('Movie details are temporarily unavailable. Please try again later.'),
-            ], $notFound ? 404 : 503);
+                // A TMDB outage is a normal page with a calm notice, not a server error (S4-18 FR-5).
+                'unavailable' => ! $notFound,
+            ], $notFound ? 404 : 200);
         } catch (ConnectionException|RuntimeException $e) {
             report($e);
 
             return response()->view('movies.show', [
                 'movie' => null,
                 'error' => __('Movie details are temporarily unavailable. Please try again later.'),
-            ], 503);
+                'unavailable' => true,
+            ]);
         }
     }
 

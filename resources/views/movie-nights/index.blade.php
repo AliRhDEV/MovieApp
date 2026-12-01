@@ -14,10 +14,6 @@
         </a>
     </header>
 
-    @if(session('status'))
-        <div class="alert alert-success" role="status">{{ session('status') }}</div>
-    @endif
-
     <nav class="tabs" aria-label="{{ __('Movie nights') }}">
         @foreach(['hosting' => __('Hosting'), 'invited' => __('Invited'), 'past' => __('Past')] as $value => $label)
             <a href="{{ route('movie-nights.index', ['tab' => $value]) }}"
@@ -26,16 +22,10 @@
     </nav>
 
     @if($nights->isEmpty())
-        <div class="empty-state">
-            <span class="empty-icon">@include('partials.icon', ['name' => 'calendar'])</span>
-            @if($tab === 'hosting')
-                <p>{{ __('You are not hosting any movie night yet.') }} <a href="{{ route('movie-nights.create') }}">{{ __('Create one!') }}</a></p>
-            @elseif($tab === 'invited')
-                <p>{{ __('Nobody has invited you yet.') }}</p>
-            @else
-                <p>{{ __('No past or cancelled movie nights.') }}</p>
-            @endif
-        </div>
+        <x-empty-state icon="calendar"
+            :title="match($tab) { 'hosting' => __('You are not hosting any movie night yet.'), 'invited' => __('Nobody has invited you yet.'), default => __('No past or cancelled movie nights.') }"
+            :text="__('Plan an evening and invite the members you follow.')"
+            :action="['label' => __('Create a movie night'), 'url' => route('movie-nights.create')]" />
     @else
         <div class="grid-cards">
             @foreach($nights as $night)

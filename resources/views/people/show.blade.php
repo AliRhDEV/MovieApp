@@ -14,10 +14,13 @@
         <span class="dir-arrow">@include('partials.icon', ['name' => 'arrow-left'])</span> {{ __('Back to movies') }}
     </a>
 
-    @include('people.partials.favorite-flash')
 
     @if($error)
-        <div class="alert alert-error" role="alert">{{ $error }}</div>
+        @if($unavailable ?? false)
+            <x-tmdb-unavailable :message="$error" />
+        @else
+            <div class="alert alert-error" role="alert">{{ $error }}</div>
+        @endif
     @elseif($person)
         @php
             $photoUrl = !empty($person['profile_path']) ? 'https://image.tmdb.org/t/p/w500'.$person['profile_path'] : null;

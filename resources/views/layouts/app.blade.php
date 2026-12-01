@@ -3,7 +3,7 @@
 <head>
     @include('partials.head')
 
-    <title>@yield('title', 'MovieApplication') | MovieApplication</title>
+    <title>@yield('title', 'MovieApplication') · MovieApplication</title>
 
     @stack('styles')
 </head>
@@ -13,6 +13,8 @@
 
     <main class="page" id="content" tabindex="-1">
         <div class="container @yield('container')">
+            <x-flash />
+
             @yield('content')
         </div>
     </main>

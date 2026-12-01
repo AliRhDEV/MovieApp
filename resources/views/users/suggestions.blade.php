@@ -20,18 +20,12 @@
         </div>
     </header>
 
-    @if(session('status'))
-        <div class="alert alert-success" role="status">{{ session('status') }}</div>
-    @endif
-
     <div class="stack">
         @forelse($suggestions as $suggestion)
             @include('users.partials.suggestion-row', ['suggestion' => $suggestion, 'return' => 'suggestions'])
         @empty
-            <div class="empty-state">
-                <span class="empty-icon">@include('partials.icon', ['name' => 'users'])</span>
-                <p>{{ __('No suggestions right now. You may already follow everyone!') }}</p>
-            </div>
+            <x-empty-state icon="users" :title="__('No suggestions right now. You may already follow everyone!')"
+                :action="['label' => __('Browse public lists'), 'url' => route('lists.public')]" />
         @endforelse
     </div>
 @endsection

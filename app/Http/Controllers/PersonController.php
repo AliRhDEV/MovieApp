@@ -25,14 +25,17 @@ class PersonController extends Controller
                 'error' => $notFound
                     ? __('This person could not be found.')
                     : __('This page is temporarily unavailable. Please try again later.'),
-            ], $notFound ? 404 : 503);
+                // A TMDB outage is a normal page with a calm notice, not a server error (S4-18 FR-5).
+                'unavailable' => ! $notFound,
+            ], $notFound ? 404 : 200);
         } catch (ConnectionException|RuntimeException $e) {
             report($e);
 
             return response()->view('people.show', [
                 'person' => null,
                 'error' => __('This page is temporarily unavailable. Please try again later.'),
-            ], 503);
+                'unavailable' => true,
+            ]);
         }
 
         return response()->view('people.show', [

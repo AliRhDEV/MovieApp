@@ -40,10 +40,6 @@
         </div>
     </header>
 
-    @if(session('status'))
-        <div class="alert alert-success" role="status">{{ session('status') }}</div>
-    @endif
-
     @if($room->closed_at)
         <div class="alert alert-info" role="status">{{ __('This room was closed by a moderator.') }}</div>
     @endif

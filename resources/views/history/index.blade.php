@@ -16,14 +16,9 @@
     </header>
 
     @if($entries->isEmpty())
-        <div class="empty-state">
-            <span class="empty-icon">@include('partials.icon', ['name' => 'history'])</span>
-            <p>
-                {{ __('You have not watched anything yet. Add movies to your') }}
-                <a href="{{ route('watchlist.index') }}">{{ __('watchlist') }}</a>
-                {{ __('and mark them as watched.') }}
-            </p>
-        </div>
+        <x-empty-state icon="history" :title="__('You have not watched anything yet.')"
+            :text="__('Movies you mark as watched in your watchlist appear here.')"
+            :action="['label' => __('Mark a movie as watched'), 'url' => route('watchlist.index')]" />
     @else
         <div class="stack">
             @foreach($entries as $entry)

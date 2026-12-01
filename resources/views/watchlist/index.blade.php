@@ -22,18 +22,10 @@
         </div>
     </header>
 
-    @if(session('status'))
-        <p class="alert alert-success" role="status">{{ session('status') }}</p>
-    @endif
-
     @if($items->isEmpty())
-        <div class="empty-state">
-            <span class="empty-icon">@include('partials.icon', ['name' => 'bookmark'])</span>
-            <p>
-                {{ __('Your watchlist is empty.') }} <a href="{{ route('movies.index') }}">{{ __('Browse movies') }}</a>
-                {{ __('to find something to watch.') }}
-            </p>
-        </div>
+        <x-empty-state icon="bookmark" :title="__('Your watchlist is empty.')"
+            :text="__('Save movies you want to see and they will wait for you here.')"
+            :action="['label' => __('Browse movies'), 'url' => route('movies.index')]" />
     @else
         <div class="stack">
             @foreach($items as $item)

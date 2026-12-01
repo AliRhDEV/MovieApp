@@ -29,10 +29,6 @@
         </div>
     </header>
 
-    @if(session('status'))
-        <div class="alert alert-success" role="status">{{ session('status') }}</div>
-    @endif
-    @error('night') <div class="alert alert-error" role="alert">{{ $message }}</div> @enderror
 
     @if($night->isCancelled())
         <div class="alert alert-error" role="status">

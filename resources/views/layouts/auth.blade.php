@@ -3,7 +3,7 @@
 <head>
     @include('partials.head')
 
-    <title>@yield('title') | MovieApplication</title>
+    <title>@yield('title') · MovieApplication</title>
 </head>
 <body>
     <a class="skip-link" href="#content">{{ __('Skip to content') }}</a>
@@ -41,21 +41,7 @@
                     <p class="auth-lead">@yield('lead')</p>
                 @endif
 
-                @if(session('status'))
-                    <p class="alert alert-success" role="status">
-                        {{ session('status') }}
-                    </p>
-                @endif
-
-                @if($errors->any())
-                    <div class="alert alert-error" role="alert">
-                        <ul>
-                            @foreach($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
+                <x-flash />
 
                 @yield('content')
             </div>

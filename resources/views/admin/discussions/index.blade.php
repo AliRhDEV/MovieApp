@@ -70,7 +70,12 @@
                         <td>{{ ($room->last_message_at ?? $room->created_at)?->translatedFormat('M j, Y H:i') ?? '—' }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="9">{{ __('No discussions match these filters.') }}</td></tr>
+                    <tr class="empty-row">
+                        <td colspan="9">
+                            <x-empty-state icon="search" :title="__('No discussions match these filters.')"
+                                :action="['label' => __('Clear filters'), 'url' => route('admin.discussions.index')]" />
+                        </td>
+                    </tr>
                 @endforelse
             </tbody>
         </table>
