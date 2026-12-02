@@ -56,6 +56,16 @@ class MovieApiService
         return $this->get('search/movie', $parameters);
     }
 
+    /** Search people (actors, directors) by name, for the global search (S4-16). */
+    public function searchPeople(string $name, int $page = 1): array
+    {
+        return $this->get('search/person', [
+            'query' => $name,
+            'include_adult' => 'false',
+            'page' => max(1, $page),
+        ]);
+    }
+
     /** Find movies using several filters together. */
     public function discoverMovies(array $filters = []): array
     {
