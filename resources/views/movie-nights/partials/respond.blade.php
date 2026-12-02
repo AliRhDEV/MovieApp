@@ -1,7 +1,7 @@
 @php $myResponse = $night->participants->firstWhere('user_id', auth()->id())?->response; @endphp
-<section class="panel" aria-labelledby="your-answer">
+<section class="panel night-respond" aria-labelledby="your-answer">
     <h2 id="your-answer">{{ __('Your answer') }}</h2>
-    <div class="actions" role="group" aria-label="{{ __('Respond to invitation') }}">
+    <div class="actions segmented" role="group" aria-label="{{ __('Respond to invitation') }}">
         @foreach(['accepted' => __('Going'), 'maybe' => __('Maybe'), 'declined' => __("Can't go")] as $value => $label)
             <form method="POST" action="{{ route('movie-nights.respond', $night) }}">
                 @csrf

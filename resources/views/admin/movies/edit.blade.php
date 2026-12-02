@@ -22,8 +22,7 @@
     </header>
 
     <form
-        class="panel movie-form"
-        style="max-width:760px;"
+        class="panel admin-form movie-form"
         method="POST"
         action="{{ route('admin.movies.update', ['movie' => $movie->id]) }}"
     >

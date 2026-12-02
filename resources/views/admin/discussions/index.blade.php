@@ -7,7 +7,7 @@
         <h1>{{ __('Moderate discussions') }}</h1>
     </header>
 
-    <form class="toolbar" method="GET" action="{{ route('admin.discussions.index') }}">
+    <form class="toolbar admin-toolbar" method="GET" action="{{ route('admin.discussions.index') }}">
         <label for="discussion-search">{{ __('Search by room, movie or creator') }}</label>
         <input id="discussion-search" type="search" name="q" value="{{ $search }}" maxlength="255">
 
@@ -67,7 +67,7 @@
                                 <span class="badge badge-success">{{ __('Open') }}</span>
                             @endif
                         </td>
-                        <td>{{ ($room->last_message_at ?? $room->created_at)?->translatedFormat('M j, Y H:i') ?? '—' }}</td>
+                        <td class="cell-nowrap">{{ ($room->last_message_at ?? $room->created_at)?->translatedFormat('M j, Y H:i') ?? '—' }}</td>
                     </tr>
                 @empty
                     <tr class="empty-row">
@@ -81,5 +81,5 @@
         </table>
     </div>
 
-    {{ $rooms->links() }}
+    @include('partials.simple-pager', ['paginator' => $rooms])
 @endsection

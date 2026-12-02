@@ -40,6 +40,35 @@
         }
     });
 
+    // Dark style (Noir or Midnight): kept in this browser only, never sent to the server.
+    function applyPalette(palette) {
+        if (palette === 'midnight') {
+            root.setAttribute('data-palette', 'midnight');
+        } else {
+            root.removeAttribute('data-palette');
+        }
+        try {
+            localStorage.setItem('palette', palette === 'midnight' ? 'midnight' : 'noir');
+        } catch (e) {}
+        document.querySelectorAll('[data-palette-set]').forEach(function (button) {
+            button.setAttribute('aria-pressed', String(button.getAttribute('data-palette-set') === (palette === 'midnight' ? 'midnight' : 'noir')));
+        });
+    }
+
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest && event.target.closest('[data-palette-set]');
+        if (button) {
+            applyPalette(button.getAttribute('data-palette-set'));
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('[data-palette-switcher]').forEach(function (group) {
+            group.hidden = false;
+        });
+        applyPalette(root.getAttribute('data-palette') === 'midnight' ? 'midnight' : 'noir');
+    });
+
     // Guests: tick the radio that matches the choice saved in this browser.
     document.addEventListener('DOMContentLoaded', function () {
         if (root.hasAttribute('data-theme-account')) {

@@ -2,15 +2,33 @@
 
 @section('title', __('Movies'))
 
+@php
+    // First page of "Popular right now": a billboard for #1, a Top 10 row, then the rest in a row.
+    // Search and filter results (and later pages) keep the plain grid.
+    $movieList = collect($movies)->values();
+    $showcase = $browsing && ! $error && (int) $page === 1 && $movieList->isNotEmpty();
+    $topTen = $showcase ? $movieList->take(10) : collect();
+    $morePopular = $showcase ? $movieList->slice(10)->values() : collect();
+@endphp
+
+@if($showcase)
+    @section('body-class', 'has-hero')
+    @section('hero')
+        @include('movies.partials.billboard', ['movie' => $movieList->first()])
+    @endsection
+@endif
+
 @section('content')
     @include('movies.partials.preferences-banner')
 
     {{-- One form: a title, filters, or both. Without a title, the filters use TMDB discover. --}}
     <form method="GET" action="{{ route('movies.index') }}" role="search" aria-label="{{ __('Search and filter movies') }}">
-        <section class="discover-hero">
-            <span class="eyebrow">@include('partials.icon', ['name' => 'film']) {{ __('Movie Search') }}</span>
-            <h1>{{ __('Find your next favourite film') }}</h1>
-            <p class="page-subtitle">{{ __('Search by title, add filters to narrow the results, or use the filters alone to discover movies.') }}</p>
+        <section class="discover-hero {{ $showcase ? 'is-compact' : '' }}">
+            <div class="discover-intro">
+                <span class="eyebrow">@include('partials.icon', ['name' => 'film']) {{ __('Movie Search') }}</span>
+                <h1>{{ __('Find your next favourite film') }}</h1>
+                <p class="page-subtitle">{{ __('Search by title, add filters to narrow the results, or use the filters alone to discover movies.') }}</p>
+            </div>
 
             <div class="search-bar search-bar-lg">
                 @include('partials.icon', ['name' => 'search', 'class' => 'search-icon'])
@@ -95,6 +113,41 @@
                     <p><a href="{{ request()->fullUrlWithQuery(['page' => $page + 1]) }}">{{ __('Check the next page of matching titles') }} <span class="dir-arrow" aria-hidden="true">&rarr;</span></a></p>
                 @endif
             </x-empty-state>
+        @elseif($showcase)
+            <section class="movie-row" aria-labelledby="row-popular">
+                <div class="row-head">
+                    <h2 id="row-popular">{{ __('Popular right now') }}</h2>
+                    <span class="top-badge top-badge-inline" aria-hidden="true">{{ __('Top 10') }}</span>
+                    <span class="muted text-sm">{{ __('Search for a title or use the filters to find something specific.') }}</span>
+                </div>
+                <div class="rail-wrap" data-rail>
+                    <button class="rail-btn prev" type="button" aria-label="{{ __('Scroll back') }}">@include('partials.icon', ['name' => 'chevron-left'])</button>
+                    <ol class="rail top-rail" role="list">
+                        @foreach($topTen as $movie)
+                            <li class="top-item">
+                                <span class="top-num" aria-hidden="true">{{ $loop->iteration }}</span>
+                                @include('movies.partials.movie-card', ['movie' => $movie])
+                            </li>
+                        @endforeach
+                    </ol>
+                    <button class="rail-btn next" type="button" aria-label="{{ __('Scroll forward') }}">@include('partials.icon', ['name' => 'chevron-right'])</button>
+                </div>
+            </section>
+
+            @if($morePopular->isNotEmpty())
+                <section class="movie-row" aria-labelledby="row-more-popular">
+                    <div class="row-head"><h2 id="row-more-popular">{{ __('More popular movies') }}</h2></div>
+                    <div class="rail-wrap" data-rail>
+                        <button class="rail-btn prev" type="button" aria-label="{{ __('Scroll back') }}">@include('partials.icon', ['name' => 'chevron-left'])</button>
+                        <div class="rail">
+                            @foreach($morePopular as $movie)
+                                @include('movies.partials.movie-card', ['movie' => $movie])
+                            @endforeach
+                        </div>
+                        <button class="rail-btn next" type="button" aria-label="{{ __('Scroll forward') }}">@include('partials.icon', ['name' => 'chevron-right'])</button>
+                    </div>
+                </section>
+            @endif
         @else
             <div class="results-header">
                 @if($browsing)
@@ -125,24 +178,27 @@
                 @endforeach
             </div>
 
-            {{-- Pagination keeps the current search or filters in the link. --}}
-            @if($totalPages > 1)
-                <nav class="pager" aria-label="{{ __('Pages') }}">
-                    @if($page > 1)
-                        <a href="{{ request()->fullUrlWithQuery(['page' => $page - 1]) }}" rel="prev"><span class="dir-arrow" aria-hidden="true">&larr;</span> {{ __('Previous') }}</a>
-                    @else
-                        <span class="disabled"><span class="dir-arrow" aria-hidden="true">&larr;</span> {{ __('Previous') }}</span>
-                    @endif
+        @endif
 
-                    <span class="page-status">{{ __('Page :current of :last', ['current' => $page, 'last' => $totalPages]) }}</span>
+        {{-- Pagination keeps the current search or filters in the link. --}}
+        @if(count($movies) > 0 && $totalPages > 1)
+            <nav class="pager" aria-label="{{ __('Pages') }}">
+                @if($page > 1)
+                    <a href="{{ request()->fullUrlWithQuery(['page' => $page - 1]) }}" rel="prev"><span class="dir-arrow" aria-hidden="true">&larr;</span> {{ __('Previous') }}</a>
+                @else
+                    <span class="disabled"><span class="dir-arrow" aria-hidden="true">&larr;</span> {{ __('Previous') }}</span>
+                @endif
 
-                    @if($page < $totalPages)
-                        <a href="{{ request()->fullUrlWithQuery(['page' => $page + 1]) }}" rel="next">{{ __('Next') }} <span class="dir-arrow" aria-hidden="true">&rarr;</span></a>
-                    @else
-                        <span class="disabled">{{ __('Next') }} <span class="dir-arrow" aria-hidden="true">&rarr;</span></span>
-                    @endif
-                </nav>
-            @endif
+                <span class="page-status">{{ __('Page :current of :last', ['current' => $page, 'last' => $totalPages]) }}</span>
+
+                @if($page < $totalPages)
+                    <a href="{{ request()->fullUrlWithQuery(['page' => $page + 1]) }}" rel="next">{{ __('Next') }} <span class="dir-arrow" aria-hidden="true">&rarr;</span></a>
+                @else
+                    <span class="disabled">{{ __('Next') }} <span class="dir-arrow" aria-hidden="true">&rarr;</span></span>
+                @endif
+            </nav>
         @endif
     @endif
+
+    @include('movies.partials.preview-dialog')
 @endsection

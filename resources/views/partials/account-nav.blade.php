@@ -3,22 +3,31 @@
     $unreadNotifications = $navUser->unreadNotificationsCount();
 
     // Primary destinations shown in the top bar (and in the menu on small screens).
+    // "Ask" is not in this list: it has its own pill on the right (Ctrl+K, ui.js).
     $primaryLinks = [
         ['route' => 'movies.index', 'match' => ['movies.index', 'movies.show', 'reviews.*'], 'label' => __('Movies'), 'icon' => 'film'],
         ['route' => 'for-you.index', 'match' => ['for-you.index'], 'label' => __('For you'), 'icon' => 'star'],
-        ['route' => 'assistant.index', 'match' => ['assistant.*'], 'label' => __('Ask'), 'icon' => 'message'],
         ['route' => 'movies.upcoming', 'match' => ['movies.upcoming'], 'label' => __('Upcoming'), 'icon' => 'calendar'],
         ['route' => 'watchlist.index', 'match' => ['watchlist.*'], 'label' => __('Watchlist'), 'icon' => 'bookmark'],
         ['route' => 'lists.index', 'match' => ['lists.index', 'lists.create'], 'label' => __('My lists'), 'icon' => 'list'],
         ['route' => 'lists.public', 'match' => ['lists.public'], 'label' => __('Public lists'), 'icon' => 'globe'],
         ['route' => 'feed.index', 'match' => ['feed.*'], 'label' => __('Feed'), 'icon' => 'activity'],
     ];
+
+    // Bottom bar on phones: the five most used destinations.
+    $bottomLinks = [
+        ['route' => 'movies.index', 'match' => ['movies.index', 'movies.show', 'reviews.*'], 'label' => __('Movies'), 'icon' => 'film'],
+        ['route' => 'for-you.index', 'match' => ['for-you.index'], 'label' => __('For you'), 'icon' => 'star'],
+        ['route' => 'assistant.index', 'match' => ['assistant.*'], 'label' => __('Ask'), 'icon' => 'sparkles'],
+        ['route' => 'watchlist.index', 'match' => ['watchlist.*'], 'label' => __('Watchlist'), 'icon' => 'bookmark'],
+        ['route' => 'feed.index', 'match' => ['feed.*'], 'label' => __('Feed'), 'icon' => 'activity'],
+    ];
 @endphp
 
-<header class="topbar">
+<header class="topbar" data-topbar>
     <nav class="container topbar-inner" aria-label="{{ __('Account') }}">
         <a class="brand" href="{{ route('movies.index') }}">
-            <span class="brand-mark">@include('partials.icon', ['name' => 'logo'])</span>
+            <span class="brand-mark">@include('partials.icon', ['name' => 'play'])</span>
             <span>Movie<em>App</em></span>
         </a>
 
@@ -33,6 +42,14 @@
 
         <div class="nav-actions">
             @include('partials.global-search')
+
+            <a class="ask-pill" href="{{ route('assistant.index') }}" data-ask-shortcut
+               title="{{ __('Ask MovieApp (Ctrl+K)') }}"
+               @if(request()->routeIs('assistant.*')) aria-current="page" @endif>
+                @include('partials.icon', ['name' => 'sparkles'])
+                <span>{{ __('Ask') }}</span>
+                <kbd aria-hidden="true">{{ __('Ctrl K') }}</kbd>
+            </a>
 
             <a href="{{ route('notifications.index') }}" data-feature="notification-bell"
                class="icon-button"
@@ -61,8 +78,15 @@
 
                 <div class="menu-panel">
                     <div class="menu-header">
-                        <strong>{{ $navUser->name }}</strong>
-                        <span>{{ $navUser->isAdmin() ? __('Administrator') : __('Member') }}</span>
+                        @if($navUser->avatar_path)
+                            <img class="avatar" src="{{ asset('storage/'.$navUser->avatar_path) }}" alt="">
+                        @else
+                            <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($navUser->name, 0, 1)) }}</span>
+                        @endif
+                        <div>
+                            <strong>{{ $navUser->name }}</strong>
+                            <span>{{ $navUser->isAdmin() ? __('Administrator') : __('Member') }}</span>
+                        </div>
                     </div>
 
                     <div class="menu-mobile-only">
@@ -72,6 +96,10 @@
                                 {{ $link['label'] }}
                             </a>
                         @endforeach
+                        <a class="menu-item" href="{{ route('assistant.index') }}">
+                            @include('partials.icon', ['name' => 'sparkles'])
+                            {{ __('Ask') }}
+                        </a>
                         <div class="menu-divider"></div>
                     </div>
 
@@ -134,3 +162,12 @@
         </div>
     </nav>
 </header>
+
+<nav class="bottom-nav" aria-label="{{ __('Quick links') }}">
+    @foreach($bottomLinks as $link)
+        <a href="{{ route($link['route']) }}" @if(request()->routeIs(...$link['match'])) aria-current="page" @endif>
+            @include('partials.icon', ['name' => $link['icon']])
+            <span>{{ $link['label'] }}</span>
+        </a>
+    @endforeach
+</nav>
