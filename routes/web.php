@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminCommentController;
+use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminDiscussionController;
 use App\Http\Controllers\AdminMovieController;
 use App\Http\Controllers\AdminReviewController;
@@ -38,8 +38,8 @@ use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\PreferencesController;
 use App\Http\Controllers\RandomPickController;
-use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewCommentController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewLikeController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ThemeController;
