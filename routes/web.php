@@ -32,6 +32,7 @@ use App\Http\Controllers\MovieNightController;
 use App\Http\Controllers\MovieNightInvitationController;
 use App\Http\Controllers\MovieNightVotingController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\RandomPickController;
@@ -51,6 +52,11 @@ use App\Http\Controllers\ThemeController;
 
 // Guest landing page; members are sent on to the app (S4-17).
 Route::get('/', LandingController::class)->name('home');
+
+// About, Privacy policy and Terms of use: public, no login (S4-19).
+Route::get('/about', [PageController::class, 'show'])->defaults('page', 'about')->name('pages.about');
+Route::get('/privacy', [PageController::class, 'show'])->defaults('page', 'privacy')->name('pages.privacy');
+Route::get('/terms', [PageController::class, 'show'])->defaults('page', 'terms')->name('pages.terms');
 
 // Installable app (S3-23): public page the service worker shows when the network is down.
 Route::view('/offline', 'offline')->name('offline');

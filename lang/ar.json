@@ -1036,5 +1036,10 @@
     "What members say": "ماذا يقول الأعضاء",
     "Liked": "أعجبهم",
     "Disliked": "لم يعجبهم",
-    "Based on :count review.|Based on :count reviews.": "استنادًا إلى :count مراجعة.|استنادًا إلى :count مراجعات."
+    "Based on :count review.|Based on :count reviews.": "استنادًا إلى :count مراجعة.|استنادًا إلى :count مراجعات.",
+    "By creating an account you agree to the :terms and the :privacy.": "بإنشاء حساب، فإنك توافق على :terms و:privacy.",
+    "Last updated: :date": "آخر تحديث: :date",
+    "On this page": "في هذه الصفحة",
+    "About this site": "عن الموقع",
+    "any member of the project team": "أي عضو في فريق المشروع"
 }

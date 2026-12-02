@@ -1036,5 +1036,10 @@
     "What members say": "What members say",
     "Liked": "Liked",
     "Disliked": "Disliked",
-    "Based on :count review.|Based on :count reviews.": "Based on :count review.|Based on :count reviews."
+    "Based on :count review.|Based on :count reviews.": "Based on :count review.|Based on :count reviews.",
+    "By creating an account you agree to the :terms and the :privacy.": "By creating an account you agree to the :terms and the :privacy.",
+    "Last updated: :date": "Last updated: :date",
+    "On this page": "On this page",
+    "About this site": "About this site",
+    "any member of the project team": "any member of the project team"
 }

@@ -1036,5 +1036,10 @@
     "What members say": "Ce qu’en disent les membres",
     "Liked": "Ont aimé",
     "Disliked": "N’ont pas aimé",
-    "Based on :count review.|Based on :count reviews.": "D’après :count critique.|D’après :count critiques."
+    "Based on :count review.|Based on :count reviews.": "D’après :count critique.|D’après :count critiques.",
+    "By creating an account you agree to the :terms and the :privacy.": "En créant un compte, vous acceptez les :terms et la :privacy.",
+    "Last updated: :date": "Dernière mise à jour : :date",
+    "On this page": "Sur cette page",
+    "About this site": "À propos du site",
+    "any member of the project team": "n’importe quel membre de l’équipe du projet"
 }

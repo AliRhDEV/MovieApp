@@ -143,6 +143,7 @@ class GitHubAuthController extends Controller
                     );
 
                     $user->email_verified_at = now();
+                    $user->terms_accepted_at = now();
                     $user->save();
                 }
 

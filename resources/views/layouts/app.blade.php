@@ -9,7 +9,11 @@
 </head>
 <body>
     <a class="skip-link" href="#content">{{ __('Skip to content') }}</a>
-    @include('partials.account-nav')
+    @auth
+        @include('partials.account-nav')
+    @else
+        @include('partials.guest-nav')
+    @endauth
 
     <main class="page" id="content" tabindex="-1">
         <div class="container @yield('container')">

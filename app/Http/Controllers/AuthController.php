@@ -42,7 +42,7 @@ class AuthController extends Controller
             Role::firstOrCreate(['name' => 'user'])
         );
 
-        $user->save();
+        $user->forceFill(['terms_accepted_at' => now()])->save();
 
         Auth::login($user);
 
