@@ -128,7 +128,10 @@
                     </tr>
                 @empty
                     <tr class="empty-row">
-                        <td colspan="5">{{ __('No reviews found.') }}</td>
+                        <td colspan="5">
+                            <x-empty-state icon="search" :title="__('No reviews found.')"
+                                :action="['label' => __('Clear filters'), 'url' => route('admin.reviews.index')]" />
+                        </td>
                     </tr>
                 @endforelse
             </tbody>

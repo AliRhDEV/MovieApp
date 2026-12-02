@@ -32,10 +32,10 @@
         @endforeach
     </nav>
 
-    @error('period') <div class="alert alert-error" role="alert">{{ $message }}</div> @enderror
 
     @if($topReviewers->isEmpty())
-        <div class="empty-state">{{ __('No visible reviews in this period yet.') }}</div>
+        <x-empty-state icon="star" :title="__('No visible reviews in this period yet.')"
+            :action="['label' => __('Review a movie'), 'url' => route('movies.index')]" />
     @else
         <div class="stack">
             @foreach($topReviewers as $index => $member)

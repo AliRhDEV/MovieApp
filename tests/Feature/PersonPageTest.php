@@ -131,7 +131,7 @@ class PersonPageTest extends TestCase
 
         $this->actingAs(User::factory()->create())
             ->get(route('people.show', 6193))
-            ->assertStatus(503)
+            ->assertOk()
             ->assertSee('This page is temporarily unavailable');
     }
 

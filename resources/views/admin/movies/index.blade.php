@@ -115,7 +115,10 @@
                     </tr>
                 @empty
                     <tr class="empty-row">
-                        <td colspan="5">{{ __('No movies found.') }}</td>
+                        <td colspan="5">
+                            <x-empty-state icon="search" :title="__('No movies found.')"
+                                :action="['label' => __('Clear filters'), 'url' => route('admin.movies.index')]" />
+                        </td>
                     </tr>
                 @endforelse
             </tbody>

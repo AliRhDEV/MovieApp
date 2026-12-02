@@ -10,10 +10,6 @@
         </a>
     @endcan
 
-    @if(session('status'))
-        <div class="alert alert-success" role="status">{{ session('status') }}</div>
-    @endif
-
     <header class="page-header">
         <div>
             <h1>
@@ -79,15 +75,9 @@
     @endcan
 
     @if($items->isEmpty())
-        <div class="empty-state">
-            <span class="empty-icon">@include('partials.icon', ['name' => 'film'])</span>
-            <p>
-                {{ __('This list has no movies yet.') }}
-                @can('update', $list)
-                    {{ __('Open any movie\'s details page to add it here.') }}
-                @endcan
-            </p>
-        </div>
+        <x-empty-state icon="film" :title="__('This list has no movies yet.')"
+            :text="auth()->user()?->can('update', $list) ? __('Add a movie from its details page.') : null"
+            :action="['label' => __('Browse movies'), 'url' => route('movies.index')]" />
     @else
         <div class="stack">
             @foreach($items as $item)

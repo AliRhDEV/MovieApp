@@ -4,13 +4,6 @@
 @section('container', 'container-narrow')
 
 @section('content')
-    @if(session('status'))
-        <p class="alert alert-success" role="status">{{ session('status') }}</p>
-    @endif
-
-    @if(session('error'))
-        <p class="alert alert-error" role="alert">{{ session('error') }}</p>
-    @endif
 
     <section class="profile-hero">
         <div class="cover" aria-hidden="true"></div>

@@ -11,14 +11,6 @@
         </span>
     </div>
 
-    @if($errors->any())
-        <div class="alert alert-error" role="alert">
-            @foreach($errors->all() as $message)
-                <p>{{ $message }}</p>
-            @endforeach
-        </div>
-    @endif
-
     @if($hint)
         <div class="alert alert-info" role="status">
             {{ $hint }} &middot; <a href="{{ route('preferences.edit') }}">{{ __('Go to preferences') }}</a>
@@ -26,12 +18,11 @@
     @endif
 
     @if($unavailable)
-        <p class="alert alert-error" role="alert">{{ __('Suggestions are temporarily unavailable.') }}</p>
+        <x-tmdb-unavailable :message="__('Suggestions are temporarily unavailable.')" />
     @elseif(count($movies) === 0)
-        <div class="empty-state">
-            <span class="empty-icon">@include('partials.icon', ['name' => 'star'])</span>
-            <p>{{ __('No suggestions yet. Favourite some genres and people, or write a review, to get started.') }}</p>
-        </div>
+        <x-empty-state icon="star" :title="__('No suggestions yet.')"
+            :text="__('Favourite some genres and people, or write a review, to get started.')"
+            :action="['label' => __('Choose your preferences'), 'url' => route('preferences.edit')]" />
     @else
         <div class="movie-grid">
             @foreach($movies as $movie)

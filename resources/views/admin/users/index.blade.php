@@ -141,7 +141,10 @@
                     </tr>
                 @empty
                     <tr class="empty-row">
-                        <td colspan="5">{{ __('No users found.') }}</td>
+                        <td colspan="5">
+                            <x-empty-state icon="search" :title="__('No users found.')"
+                                :action="['label' => __('Clear filters'), 'url' => route('admin.users.index')]" />
+                        </td>
                     </tr>
                 @endforelse
             </tbody>

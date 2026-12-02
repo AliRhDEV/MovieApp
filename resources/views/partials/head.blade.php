@@ -25,3 +25,5 @@
 {{-- Confirmation questions for data-confirm forms; inline onsubmit handlers are blocked by the CSP (S3-34). --}}
 <script src="{{ asset('js/confirm.js') }}" defer></script>
 <script src="{{ asset('js/theme.js') }}" defer></script>
+{{-- Submitting state on every form button (S4-18 FR-4); loaded after confirm.js. --}}
+<script src="{{ asset('js/forms.js') }}" data-saving="{{ __('Saving…') }}" defer></script>

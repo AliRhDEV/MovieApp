@@ -85,28 +85,16 @@
             </div>
         </details>
     </form>
-    @include('movies.partials.watchlist-flash')
-    @if($errors->any())
-        <div class="alert alert-error" role="alert">
-            <div>
-                @foreach($errors->all() as $message)
-                    <p>{{ $message }}</p>
-                @endforeach
-            </div>
-        </div>
-    @endif
-
     @if($error)
-        <p class="alert alert-error" role="alert">{{ $error }}</p>
+        <x-tmdb-unavailable :message="$error" />
     @else
         @if(count($movies) === 0)
-            <div class="empty-state">
-                <span class="empty-icon">@include('partials.icon', ['name' => 'search'])</span>
-                <p>{{ __('No movies found. Try different search terms or filters.') }}</p>
+            <x-empty-state icon="search" :title="__('No movies found. Try different search terms or filters.')"
+                :action="['label' => __('Clear search and filters'), 'url' => route('movies.index')]">
                 @if($filteredLocally && $page < $totalPages)
                     <p><a href="{{ request()->fullUrlWithQuery(['page' => $page + 1]) }}">{{ __('Check the next page of matching titles') }} <span class="dir-arrow" aria-hidden="true">&rarr;</span></a></p>
                 @endif
-            </div>
+            </x-empty-state>
         @else
             <div class="results-header">
                 @if($browsing)

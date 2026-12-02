@@ -14,16 +14,11 @@
         </a>
     </header>
 
-    @if(session('status'))
-        <div class="alert alert-success" role="status">{{ session('status') }}</div>
-    @endif
-
     <h2>{{ __('Owned by me') }}</h2>
     @if($lists->isEmpty())
-        <div class="empty-state">
-            <span class="empty-icon">@include('partials.icon', ['name' => 'list'])</span>
-            <p>{{ __('You have no lists yet. Create your first one with "New list".') }}</p>
-        </div>
+        <x-empty-state icon="list" :title="__('You have no lists yet.')"
+            :text="__('Group movies into lists to keep or to share.')"
+            :action="['label' => __('Create a list'), 'url' => route('lists.create')]" />
     @else
         <div class="grid-cards">
             @foreach($lists as $list)
@@ -49,10 +44,9 @@
     {{-- Lists shared with me as an editor (S3-36 FR-5). --}}
     <h2 style="margin-top:36px;">{{ __('Shared with me') }}</h2>
     @if($sharedLists->isEmpty())
-        <div class="empty-state">
-            <span class="empty-icon">@include('partials.icon', ['name' => 'users'])</span>
-            <p>{{ __('No one has shared a list with you yet.') }}</p>
-        </div>
+        <x-empty-state icon="users" :title="__('No one has shared a list with you yet.')"
+            :text="__('Lists that other members share with you appear here.')"
+            :action="['label' => __('Browse public lists'), 'url' => route('lists.public')]" />
     @else
         <div class="grid-cards">
             @foreach($sharedLists as $list)

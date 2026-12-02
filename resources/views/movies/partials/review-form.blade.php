@@ -1,11 +1,3 @@
-@if(session('status'))
-    <p class="review-message success" role="status">{{ session('status') }}</p>
-@endif
-
-@if($errors->has('review') || $errors->has('movie'))
-    <p class="review-message error" role="alert">{{ $errors->first('review') ?: $errors->first('movie') }}</p>
-@endif
-
 @if($hasReviewed)
     <article class="review-form">
         <p class="review-message">{{ __('You have already reviewed this movie.') }}</p>

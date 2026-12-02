@@ -177,7 +177,7 @@ class LandingPageTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('<title>MovieApplication | Discover, review and watch movies with your friends</title>', false)
+            ->assertSee('<title>Discover, review and watch movies with your friends · MovieApplication</title>', false)
             ->assertSee('<meta name="description" content="', false)
             ->assertSee('<meta property="og:title" content="MovieApplication | Discover, review and watch movies with your friends">', false)
             ->assertSee('<meta property="og:description" content="', false)

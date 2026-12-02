@@ -66,7 +66,7 @@ class FeedTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get(route('feed.index'))
             ->assertOk()
-            ->assertSee('You are not following anyone yet');
+            ->assertSee('Your feed is empty');
     }
 
     public function test_followed_members_without_activity_show_a_different_message(): void
@@ -77,7 +77,7 @@ class FeedTest extends TestCase
             ->get(route('feed.index'))
             ->assertOk()
             ->assertSee('Nothing to show yet')
-            ->assertDontSee('You are not following anyone yet');
+            ->assertDontSee('Your feed is empty');
     }
 
     public function test_feed_shows_reviews_and_public_lists_of_followed_members(): void

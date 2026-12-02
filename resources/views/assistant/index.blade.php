@@ -22,12 +22,6 @@
             &middot; <a href="{{ route('for-you.index') }}">{{ __('For you') }}</a>
         </div>
     @else
-        @if (session('assistant_error'))
-            <p class="alert alert-error" role="alert">{{ session('assistant_error') }}</p>
-        @endif
-        @if (session('assistant_status'))
-            <p class="alert alert-info" role="status">{{ session('assistant_status') }}</p>
-        @endif
         @if ($expired)
             <p class="alert alert-info" role="status">{{ __('This answer has expired. Please ask again.') }}</p>
         @endif

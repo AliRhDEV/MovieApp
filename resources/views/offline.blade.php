@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#07080c">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <style>.offline-mark svg { width: 28px; height: 28px; }</style>
-    <title>{{ __('You are offline') }} | MovieApplication</title>
+    <title>{{ __('You are offline') }} · MovieApplication</title>
 </head>
 <body>
     <a class="skip-link" href="#content">{{ __('Skip to content') }}</a>

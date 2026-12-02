@@ -6,15 +6,6 @@
     <h1>{{ __('Preferences') }}</h1>
     <p class="page-subtitle">{{ __('Pick your favourite genres and see the actors and directors you\'ve favourited. These stay private to you.') }}</p>
 
-    @if(session('status'))
-        <div class="alert alert-success" role="status">{{ session('status') }}</div>
-    @endif
-    @if(session('favorite_status'))
-        <div class="alert alert-success" role="status">{{ session('favorite_status') }}</div>
-    @endif
-    @if(session('favorite_error'))
-        <div class="alert alert-error" role="alert">{{ session('favorite_error') }}</div>
-    @endif
     @error('genres')
         <div class="alert alert-error" role="alert">{{ $message }}</div>
     @enderror
