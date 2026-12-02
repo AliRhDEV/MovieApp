@@ -32,6 +32,8 @@
         </div>
 
         <div class="nav-actions">
+            @include('partials.global-search')
+
             <a href="{{ route('notifications.index') }}" data-feature="notification-bell"
                class="icon-button"
                aria-label="{{ __('Notifications, :count unread', ['count' => $unreadNotifications]) }}"
