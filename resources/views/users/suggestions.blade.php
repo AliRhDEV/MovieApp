@@ -20,11 +20,11 @@
         </div>
     </header>
 
-    <div class="stack">
+    <div class="stack person-grid-cards suggestion-grid">
         @forelse($suggestions as $suggestion)
             @include('users.partials.suggestion-row', ['suggestion' => $suggestion, 'return' => 'suggestions'])
         @empty
-            <x-empty-state icon="users" :title="__('No suggestions right now. You may already follow everyone!')"
+            <x-empty-state style="grid-column:1/-1;" icon="users" :title="__('No suggestions right now. You may already follow everyone!')"
                 :action="['label' => __('Browse public lists'), 'url' => route('lists.public')]" />
         @endforelse
     </div>

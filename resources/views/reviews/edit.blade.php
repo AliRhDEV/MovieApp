@@ -8,12 +8,21 @@
         <span class="dir-arrow">@include('partials.icon', ['name' => 'arrow-left'])</span> {{ __('Back to movie') }}
     </a>
 
-    <header class="page-header">
-        <div>
-            <span class="eyebrow">@include('partials.icon', ['name' => 'edit']) {{ __('Your review') }}</span>
-            <h1>{{ __('Edit your review of :title', ['title' => $review->movie->title]) }}</h1>
+    <div class="edit-review-head">
+        <div class="thumb" aria-hidden="true">
+            @if($review->movie->poster_path)
+                <img src="https://image.tmdb.org/t/p/w342{{ $review->movie->poster_path }}" alt="" loading="lazy">
+            @else
+                <div class="poster-fallback">@include('partials.icon', ['name' => 'film'])</div>
+            @endif
         </div>
-    </header>
+        <header class="page-header">
+            <div>
+                <span class="eyebrow">@include('partials.icon', ['name' => 'edit']) {{ __('Your review') }}</span>
+                <h1>{{ __('Edit your review of :title', ['title' => $review->movie->title]) }}</h1>
+            </div>
+        </header>
+    </div>
 
     <form class="panel" action="{{ route('reviews.update', $review) }}" method="POST">
         @csrf

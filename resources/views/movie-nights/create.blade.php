@@ -15,7 +15,7 @@
         </div>
     </header>
 
-    <form class="panel" method="POST" action="{{ route('movie-nights.store') }}">
+    <form class="panel form-card" method="POST" action="{{ route('movie-nights.store') }}">
         @include('movie-nights.partials.form')
         <div class="form-actions">
             <button class="btn btn-primary" type="submit">{{ __('Create movie night') }}</button>

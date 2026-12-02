@@ -27,7 +27,7 @@
             :text="__('Plan an evening and invite the members you follow.')"
             :action="['label' => __('Create a movie night'), 'url' => route('movie-nights.create')]" />
     @else
-        <div class="grid-cards">
+        <div class="grid-cards night-grid">
             @foreach($nights as $night)
                 @include('movie-nights.partials.night-card', ['night' => $night])
             @endforeach

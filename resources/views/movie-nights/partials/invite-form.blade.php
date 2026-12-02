@@ -1,6 +1,6 @@
-<section class="panel" aria-labelledby="invite-members">
+<section class="panel night-invite" aria-labelledby="invite-members">
     <h2 id="invite-members">{{ __('Invite members') }}</h2>
-    <form method="GET" action="{{ route('movie-nights.show', $night) }}">
+    <form class="inline-search" method="GET" action="{{ route('movie-nights.show', $night) }}">
         <label for="invite-q">{{ __('Search people you follow or who follow you') }}</label>
         <div class="actions">
             <input id="invite-q" type="search" name="invite_q" maxlength="50" value="{{ $search }}" @error('invite_q') aria-invalid="true" aria-describedby="error-invite-q" @enderror>
@@ -14,10 +14,10 @@
         @if($invitees->isEmpty())
             <p class="meta">{{ __('No eligible members found.') }}</p>
         @else
-            <ul class="participant-list">
+            <ul class="participant-list person-picks">
                 @foreach($invitees as $member)
                     <li>
-                        <label class="checkbox">
+                        <label class="checkbox person-pick">
                             <input type="checkbox" name="user_ids[]" value="{{ $member->id }}" @checked(in_array($member->id, old('user_ids', [])))>
                             @if($member->avatar_path)
                                 <img class="avatar avatar-sm" src="{{ asset('storage/'.$member->avatar_path) }}" alt="">

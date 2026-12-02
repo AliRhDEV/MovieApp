@@ -1,6 +1,6 @@
 # AI movie assistant and review summaries (S4-21)
 
-Two features use a large language model (Google Gemini by default):
+Two features use a large language model (OpenAI by default, Google Gemini as an alternative):
 
 - **Ask MovieApp** (`/assistant`, «Ask» in the top bar): a member describes what they feel
   like watching in their own words and gets 6 real movies, each with a one-line reason.
@@ -12,17 +12,19 @@ search filters, and ranks and explains movies that TMDB returned.
 
 ## Set-up
 
-1. Create a free API key in Google AI Studio: <https://aistudio.google.com/apikey>.
+1. Create an API key on the OpenAI platform: <https://platform.openai.com/api-keys>.
 2. Put it in `.env` (never in the code, never in a commit):
 
    ```env
-   AI_PROVIDER=gemini
+   AI_PROVIDER=openai
    AI_API_KEY=your-key
-   AI_MODEL=gemini-flash-latest
+   AI_MODEL=gpt-4.1-mini
    ```
 
-   `GEMINI_API_KEY` is accepted too. `AI_MODEL` can be any model name from AI Studio; the
-   default alias always points to Google's current small «Flash» model.
+   `OPENAI_API_KEY` is accepted too. `AI_MODEL` can be any chat model that supports JSON mode.
+
+   To use Google Gemini instead, take a free key from <https://aistudio.google.com/apikey> and set
+   `AI_PROVIDER=gemini`, `AI_MODEL=gemini-flash-latest` (`GEMINI_API_KEY` is accepted too).
 3. `php artisan migrate` (tables `ai_requests` and `movie_review_summaries`), then `php artisan config:clear`.
 
 On Azure, add a **secret** variable `AI_API_KEY` to the pipeline's variable group. The deployment
@@ -91,7 +93,7 @@ data and review texts are sent.
 | Part | File |
 |---|---|
 | Provider interface | `app/Contracts/AiClient.php` |
-| Gemini, fake (tests) | `app/Services/Ai/GeminiClient.php`, `app/Services/Ai/FakeAiClient.php` |
+| OpenAI, Gemini, fake (tests) | `app/Services/Ai/OpenAiClient.php`, `app/Services/Ai/GeminiClient.php`, `app/Services/Ai/FakeAiClient.php` |
 | Limits, log, JSON retry | `app/Services/Ai/AiGateway.php` |
 | Assistant | `app/Services/AiMovieAssistant.php`, `app/Http/Controllers/AssistantController.php` |
 | Summaries | `app/Services/ReviewSummaryService.php`, `app/Jobs/GenerateReviewSummary.php` |

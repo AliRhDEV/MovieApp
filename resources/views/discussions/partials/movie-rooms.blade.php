@@ -1,8 +1,9 @@
 {{-- "Discussions" section on the movie page (S3-11). --}}
-<div class="section-title"><h2 id="discussions">{{ __('Discussions') }}</h2></div>
+<section class="title-section movie-rooms" aria-labelledby="discussions">
+<div class="row-head"><h2 id="discussions">{{ __('Discussions') }}</h2></div>
 
 
-<div class="discussions-layout">
+<div class="discussions-layout movie-rooms-layout">
     <div>
         @forelse($discussionRooms as $room)
             @include('discussions.partials.room-card', ['room' => $room])
@@ -15,9 +16,9 @@
         @endif
     </div>
 
-    <form class="card" method="POST" action="{{ route('discussions.store', ['id' => $movie['id']]) }}">
+    <form class="card room-create" method="POST" action="{{ route('discussions.store', ['id' => $movie['id']]) }}">
         @csrf
-        <h3 style="margin-top:0;">{{ __('Start a discussion') }}</h3>
+        <h3 class="card-heading">{{ __('Start a discussion') }}</h3>
         <div class="field">
             <label for="room-name">{{ __('Room name') }}</label>
             <input id="room-name" type="text" name="name" value="{{ old('name') }}" minlength="3" maxlength="80" required
@@ -33,3 +34,4 @@
         <button class="btn btn-primary" type="submit">@include('partials.icon', ['name' => 'plus']) {{ __('Create room') }}</button>
     </form>
 </div>
+</section>

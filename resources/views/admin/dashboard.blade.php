@@ -16,25 +16,26 @@
         </a>
     </header>
 
-    <div class="stats-grid">
+    <div class="stats-grid admin-kpis">
         @foreach ([
-            'users' => __('Total users'),
-            'blocked_users' => __('Blocked users'),
-            'reviews' => __('Total reviews'),
-            'hidden_reviews' => __('Hidden reviews'),
-            'lists' => __('Total lists'),
-            'movies' => __('Total movies'),
-            'open_discussion_rooms' => __('Open discussion rooms'),
-            'hidden_discussion_messages' => __('Hidden discussion messages'),
-        ] as $key => $label)
-            <section class="stat-card" aria-label="{{ $label }}">
+            'users' => [__('Total users'), 'users', ''],
+            'blocked_users' => [__('Blocked users'), 'lock', 'is-alert'],
+            'reviews' => [__('Total reviews'), 'star', ''],
+            'hidden_reviews' => [__('Hidden reviews'), 'eye-off', 'is-alert'],
+            'lists' => [__('Total lists'), 'list', ''],
+            'movies' => [__('Total movies'), 'film', ''],
+            'open_discussion_rooms' => [__('Open discussion rooms'), 'message', ''],
+            'hidden_discussion_messages' => [__('Hidden discussion messages'), 'eye-off', 'is-alert'],
+        ] as $key => [$label, $statIcon, $statTone])
+            <section class="stat-card{{ $statTone !== '' ? ' '.$statTone : '' }}" aria-label="{{ $label }}">
+                <span class="stat-icon" aria-hidden="true">@include('partials.icon', ['name' => $statIcon])</span>
                 <h2>{{ $label }}</h2>
                 <p>{{ number_format($stats[$key]) }}</p>
             </section>
         @endforeach
     </div>
 
-    <p class="muted text-sm">
+    <p class="muted text-sm admin-note">
         {{ __('Rankings use visible user reviews only.') }}
         {{ __('Movies without visible reviews are excluded.') }}
     </p>

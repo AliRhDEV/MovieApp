@@ -7,7 +7,7 @@
         <span class="dir-arrow">@include('partials.icon', ['name' => 'arrow-left'])</span> {{ $room->movie?->title ?? __('General') }}
     </a>
 
-    <header class="page-header">
+    <header class="page-header chat-header">
         <div>
             <span class="eyebrow">@include('partials.icon', ['name' => 'message']) {{ __('Discussion') }}</span>
             <h1>{{ $room->name }}</h1>
@@ -45,7 +45,7 @@
     @endif
 
     {{-- data-i18n: the texts discussions.js writes itself, in the page language (S3-31). --}}
-    <section class="chat"
+    <section class="chat chat-frame"
              data-discussion-room
              data-poll-url="{{ route('discussions.messages.index', $room) }}"
              data-delete-url="{{ route('discussions.messages.destroy', [$room, '__ID__']) }}"
@@ -109,14 +109,14 @@
     </section>
 
     @if($candidates->isNotEmpty())
-        <section class="card" style="margin-top:24px;">
-            <h2 style="margin-top:0; font-size:18px;">{{ __('Add members') }}</h2>
+        <section class="card s-card chat-add-members">
+            <h2>{{ __('Add members') }}</h2>
             <p class="muted text-sm">{{ __('You can add members you follow or who follow you.') }}</p>
             <form method="POST" action="{{ route('discussions.members.store', $room) }}">
                 @csrf
-                <div class="chips" style="margin-bottom:12px;">
+                <div class="chips person-picks" style="margin-bottom:12px;">
                     @foreach($candidates as $candidate)
-                        <label class="checkbox">
+                        <label class="checkbox person-pick">
                             <input type="checkbox" name="user_ids[]" value="{{ $candidate->id }}" @error('user_ids') aria-invalid="true" aria-describedby="error-user-ids" @enderror> {{ $candidate->name }}
                         </label>
                     @endforeach

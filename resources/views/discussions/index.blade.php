@@ -22,7 +22,7 @@
             :text="$movie ? __('Start the first room from the movie page.') : __('Open a movie to join or start a room.')"
             :action="$movie ? ['label' => __('Open the movie'), 'url' => route('movies.show', ['id' => $movie->tmdb_id])] : ['label' => __('Open a movie'), 'url' => route('movies.index')]" />
     @else
-        <div class="grid-cards">
+        <div class="grid-cards room-grid">
             @foreach($rooms as $room)
                 @include('discussions.partials.room-card', ['room' => $room, 'showMovie' => ! $movie])
             @endforeach

@@ -7,8 +7,14 @@
         <span class="dir-arrow">@include('partials.icon', ['name' => 'arrow-left'])</span> {{ __('Movie nights') }}
     </a>
 
-    <header class="page-header">
-        <div>
+    @php $nightStart = $night->starts_at->timezone(config('app.timezone')); @endphp
+    <header class="page-header night-hero">
+        <span class="night-date night-date-lg" aria-hidden="true">
+            <span class="night-date-month">{{ $nightStart->translatedFormat('M') }}</span>
+            <strong>{{ $nightStart->format('j') }}</strong>
+            <span class="night-date-day">{{ $nightStart->format('H:i') }}</span>
+        </span>
+        <div class="night-hero-info">
             <span class="eyebrow">@include('partials.icon', ['name' => 'calendar']) {{ __('Movie night') }}</span>
             <h1>{{ $night->title }}</h1>
             <p class="meta">
@@ -45,13 +51,18 @@
     @endif
 
     @if($night->status === \App\Support\MovieNightStatus::CONFIRMED && $night->selectedMovie)
-        <section class="panel" aria-label="{{ __('We are watching') }}">
-            <h2>{{ __('We are watching') }}</h2>
-            <a href="{{ route('movies.show', $night->selectedMovie->tmdb_id) }}">{{ $night->selectedMovie->title }}</a>
+        {{-- The selected movie's poster comes from its candidate row, which already has the artwork loaded. --}}
+        @php $watchingMovie = $candidates->firstWhere('movie_id', $night->selectedMovie->id)?->movie ?? $night->selectedMovie; @endphp
+        <section class="panel night-watching" aria-label="{{ __('We are watching') }}">
+            <span class="night-watching-poster" aria-hidden="true">@include('users.partials.poster', ['movie' => $watchingMovie, 'size' => 'w342'])</span>
+            <div>
+                <h2>@include('partials.icon', ['name' => 'play']) {{ __('We are watching') }}</h2>
+                <a href="{{ route('movies.show', $night->selectedMovie->tmdb_id) }}">{{ $night->selectedMovie->title }}</a>
+            </div>
         </section>
     @endif
 
-    <section class="panel">
+    <section class="panel night-facts">
         <div class="fact-grid facts">
             <p class="fact">
                 <strong>{{ __('When:') }}</strong>
@@ -88,7 +99,9 @@
     @include('movie-nights.partials.candidates')
 
     <div class="section-title"><h2 id="participants">{{ __('Participants (:count)', ['count' => $night->participants->count()]) }}</h2></div>
-    @include('movie-nights.partials.participants')
+    <div class="participant-groups">
+        @include('movie-nights.partials.participants')
+    </div>
 
     @can('respond', $night)
         @if(in_array($night->status, \App\Support\MovieNightStatus::EDITABLE, true) && ! $night->hasStarted())
@@ -104,7 +117,7 @@
 
     @can('cancel', $night)
         {{-- A <details> confirmation like «Delete movie» (S2-29), never a JS confirm(). --}}
-        <details class="delete-confirmation" @if($errors->has('confirm_cancel')) open @endif>
+        <details class="delete-confirmation night-cancel" @if($errors->has('confirm_cancel')) open @endif>
             <summary>{{ __('Cancel this movie night') }}</summary>
             <form method="POST" action="{{ route('movie-nights.cancel', $night) }}">
                 @csrf

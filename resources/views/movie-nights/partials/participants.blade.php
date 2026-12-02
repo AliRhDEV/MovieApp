@@ -12,7 +12,7 @@
 
 @foreach($groups as $response => $group)
     @php $members = $night->participants->where('response', $response)->sortBy(fn ($member) => $member->user?->name); @endphp
-    <section class="panel" aria-label="{{ $group['label'] }}">
+    <section class="panel participant-group participant-{{ $response }}" aria-label="{{ $group['label'] }}">
         <h3><span class="badge {{ $group['badge'] }}">{{ $group['label'] }} ({{ $members->count() }})</span></h3>
         @if($members->isEmpty())
             <p class="meta">{{ __('No members yet.') }}</p>

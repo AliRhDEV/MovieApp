@@ -1,5 +1,5 @@
 @if($hasReviewed)
-    <article class="review-form">
+    <article class="review-form own-review">
         <p class="review-message">{{ __('You have already reviewed this movie.') }}</p>
         <h3>{{ __('Your review') }}</h3>
         <p>
@@ -46,14 +46,16 @@
         @enderror
 
         <input type="hidden" name="has_spoilers" value="0">
-        <label for="review-has-spoilers">
-            <input id="review-has-spoilers" type="checkbox" name="has_spoilers" value="1" @checked(old('has_spoilers', false)) @error('has_spoilers') aria-invalid="true" aria-describedby="error-review-has-spoilers" @enderror>
-            {{ __('Contains spoilers') }}
-        </label>
-        @error('has_spoilers')
-            <p class="review-message error" role="alert" id="error-review-has-spoilers">{{ $message }}</p>
-        @enderror
+        <div class="review-form-foot">
+            <label class="checkbox" for="review-has-spoilers">
+                <input id="review-has-spoilers" type="checkbox" name="has_spoilers" value="1" @checked(old('has_spoilers', false)) @error('has_spoilers') aria-invalid="true" aria-describedby="error-review-has-spoilers" @enderror>
+                {{ __('Contains spoilers') }}
+            </label>
+            @error('has_spoilers')
+                <p class="review-message error" role="alert" id="error-review-has-spoilers">{{ $message }}</p>
+            @enderror
 
-        <button class="btn btn-primary btn-block" type="submit">{{ __('Post review') }}</button>
+            <button class="btn btn-primary btn-block" type="submit">{{ __('Post review') }}</button>
+        </div>
     </form>
 @endif

@@ -1,0 +1,158 @@
+<?php
+
+// Discussion rooms. "movie" is a TMDB id (null for a general room). Private rooms list their members.
+// Each message: [member key, text]. Messages are spread over the last days, oldest first.
+// "hidden" lists message positions (0-based) hidden by the admin; "closed" rooms were closed by the admin.
+
+return [
+    [
+        'name' => 'Interstellar: the science and the feelings',
+        'creator' => 'karim', 'movie' => 157336, 'public' => true,
+        'messages' => [
+            ['karim', 'Rewatched it last night on a big screen. The docking scene still gets me every time. What is your favourite moment?'],
+            ['lucas', 'The Miller planet waves. And then the 23 years of messages. That is where physics and emotion meet perfectly.'],
+            ['rami', 'For me it is the organ in the docking scene. Zimmer recorded it in a real church in London.'],
+            ['karim', 'Did not know that! That explains why it sounds so huge.'],
+            ['lea', 'I am not a sci-fi person but the father-daughter story made me cry twice.'],
+            ['lucas', 'Fun fact: Kip Thorne, the physicist, wrote real papers based on the black hole simulation they made for the film.'],
+            ['ines', 'The tesseract is beautiful as a space. Pure architecture of time.'],
+            ['karim', '"Love is the one thing we\'re capable of perceiving that transcends dimensions of time and space." Cheesy or brilliant?'],
+            ['lucas', 'Cheesy. But I still love it.'],
+            ['nadim', 'Brilliant. The film earns it.'],
+        ],
+    ],
+    [
+        'name' => 'Dune Part Two in IMAX: worth it?',
+        'creator' => 'ines', 'movie' => 693134, 'public' => true,
+        'messages' => [
+            ['ines', 'Is it worth paying for IMAX for Dune Part Two? I say yes, a hundred times yes.'],
+            ['karim', 'Absolutely. The sound in the sandworm ride scene made the seats shake.'],
+            ['nadim', 'The black and white arena scene in IMAX is something else. Infrared cameras, I think.'],
+            ['karim', 'Yes, they shot it with infrared. Feyd-Rautha\'s planet looks alien in the best way.'],
+            ['daniel', 'Went in for the action, came out thinking about religion and power. Not what I expected.'],
+            ['ines', 'That is Villeneuve for you. When do we get part three?'],
+            ['karim', 'Not soon enough. I made a rewatch list in the meantime.'],
+        ],
+    ],
+    [
+        'name' => 'Inception ending: did the top fall?',
+        'creator' => 'lucas', 'movie' => 27205, 'public' => true,
+        'messages' => [
+            ['lucas', 'Spoilers obviously. My theory: the top does not matter, Cobb walks away from it. That is the real ending.'],
+            ['karim', 'Agree. He does not even look at it. He chose his kids over the question.'],
+            ['aisha', 'But the wedding ring! He only wears it in the dreams. In the last scene, no ring.'],
+            ['lucas', 'Exactly, the ring is the real totem. So he is awake.'],
+            ['youssef', 'Or Nolan is just trolling all of us since 2010.'],
+            ['karim', 'Both can be true.'],
+        ],
+    ],
+    [
+        'name' => 'Ghibli fans corner',
+        'creator' => 'sofia', 'movie' => 129, 'public' => true,
+        'messages' => [
+            ['sofia', 'A room for everyone who loves Miyazaki. Which Ghibli film did you see first?'],
+            ['hana', 'Spirited Away, in a cinema in Osaka with my grandmother. I was seven.'],
+            ['nour', 'Howl\'s Moving Castle. Calcifer is still my favourite character.'],
+            ['sofia', 'I love the food scenes. Ghibli food always looks better than real food.'],
+            ['julia', 'The bento in Spirited Away when Chihiro cries while eating. Gets me every time.'],
+            ['hana', 'That scene! Haku\'s onigiri.'],
+            ['karim', 'Not my usual genre, but Princess Mononoke is a masterpiece. The forest spirit scene is wild.'],
+            ['sofia', 'Welcome, Karim! You are always welcome in the Ghibli corner.'],
+        ],
+    ],
+    [
+        'name' => 'La La Land: was the ending happy or sad?',
+        'creator' => 'lea', 'movie' => 313369, 'public' => true,
+        'messages' => [
+            ['lea', 'Let\'s settle this. They both got their dreams. Is that a happy ending?'],
+            ['chloe', 'Sad. They lost each other. The epilogue is a dream of what could have been.'],
+            ['rami', 'Bittersweet. That last smile says "it was worth it".'],
+            ['sami', 'Sad because there was no explosion.'],
+            ['lea', 'Sami, please leave.'],
+            ['yara', 'I was told there would be no sad endings in musicals. I feel betrayed.'],
+        ],
+    ],
+    [
+        'name' => 'Hereditary: scariest scene?',
+        'creator' => 'maya', 'movie' => 493922, 'public' => true,
+        'messages' => [
+            ['maya', 'Spoilers inside. For me it is not the jump scares, it is the dinner table argument.'],
+            ['aisha', 'The ceiling corner. When you see who is up there. I paused the film.'],
+            ['yara', 'I refuse to talk about this film. It still haunts me.'],
+            ['maya', 'Yara, I am so sorry about the movie night trick.'],
+            ['victor', 'Watch Hereditary and every new movie FREE at my site!! link in my bio'],
+        ],
+        'hidden' => [4],
+    ],
+    [
+        'name' => 'Friday film club',
+        'creator' => 'emma', 'movie' => null, 'public' => false,
+        'members' => ['emma', 'thomas', 'omar', 'clara', 'mateo'],
+        'messages' => [
+            ['emma', 'Next Friday we are doing 12 Angry Men with the students. Anyone wants to help with discussion questions?'],
+            ['thomas', 'Ask them why the camera gets closer to the actors as the film goes on. Lumet changed the lenses on purpose.'],
+            ['omar', 'From a legal point of view: what is "reasonable doubt"? That question alone takes an hour.'],
+            ['emma', 'Perfect, both questions are going in the worksheet. Thank you!'],
+            ['clara', 'After that, Life Is Beautiful? I can bring Italian snacks.'],
+            ['mateo', 'And 1917 for the history teacher in the group, please.'],
+            ['emma', 'Noted. Planning December now.'],
+        ],
+    ],
+    [
+        'name' => 'Movie night crew',
+        'creator' => 'karim', 'movie' => null, 'public' => false,
+        'members' => ['karim', 'lea', 'sami', 'lucas', 'ines', 'daniel'],
+        'messages' => [
+            ['karim', 'Room for organising our monthly movie nights. Post ideas here.'],
+            ['daniel', 'Mad Max Fury Road. Loud speakers. Nothing else to say.'],
+            ['lea', 'Can we do one musical? Just one.'],
+            ['sami', 'Terminator 2 or I am not coming.'],
+            ['karim', 'I opened a vote for the next one. Go to the movie night page and choose.'],
+            ['ines', 'Voted for Blade Runner 2049. Big screen, please.'],
+            ['lucas', 'I will bring the projector.'],
+            ['karim', 'Legend.'],
+        ],
+    ],
+    [
+        'name' => 'Avengers: Endgame time travel rules',
+        'creator' => 'jad', 'movie' => 299534, 'public' => true,
+        'closed' => true,
+        'messages' => [
+            ['jad', 'Can someone explain the time travel rules? The Hulk and the Ancient One say different things.'],
+            ['karim', 'The writers and the directors also say different things, so you are not alone.'],
+            ['daniel', 'I stopped caring when the portals opened.'],
+            ['jad', 'Fair.'],
+            ['rita', 'Closing this room since the conversation continues in the general Marvel threads. Thanks everyone!'],
+        ],
+    ],
+    [
+        'name' => 'Recommendations for a first date',
+        'creator' => 'yara', 'movie' => null, 'public' => true,
+        'messages' => [
+            ['yara', 'I have a first date next week and we are watching a movie at home. Ideas? Nothing scary!'],
+            ['chloe', 'Amélie. Charming, funny, and you can talk about it after.'],
+            ['priya', 'The Grand Budapest Hotel. Funny, short, beautiful, no awkward scenes.'],
+            ['maya', 'Hereditary.'],
+            ['yara', 'MAYA.'],
+            ['karim', 'Back to the Future. Nobody has ever disliked it.'],
+            ['yara', 'Going with Amélie. Thank you all (except Maya).'],
+        ],
+    ],
+    [
+        'name' => 'Talk about anything',
+        'creator' => 'karim', 'movie' => null, 'public' => true,
+        'messages' => [
+            ['karim', 'General room for anything movies. What did you watch this weekend?'],
+            ['thomas', 'The Good, the Bad and the Ugly, again. Still perfect.'],
+            ['karim', 'Blade Runner 2049 for the third time. I notice something new every time.'],
+            ['adam', 'Up. Exam season, needed something short and sweet.'],
+            ['karim', 'Good luck with the exams, Adam!'],
+            ['nadim', 'Rewatched 1917 to study the lighting. Still unbelievable.'],
+            ['karim', 'Anyone excited about upcoming releases this month?'],
+            ['jad', 'Always. Marvel, always.'],
+            ['karim', 'Of course.'],
+            ['sofia', 'I am hoping for a new Ghibli announcement soon.'],
+            ['karim', 'Same. That would make my year.'],
+        ],
+    ],
+];
