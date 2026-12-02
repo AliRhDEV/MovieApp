@@ -36,6 +36,11 @@
                                 <span class="badge badge-accent">{{ $item->rating }}/5</span>
                             </h2>
                             <x-review-body :review="$item" :limit="300" body-class="text" />
+                            <p class="meta">
+                                <span>{{ __(':count helpful', ['count' => $item->likes_count]) }}</span>
+                                <span class="dot"></span>
+                                <a href="{{ route('comments.index', $item) }}">{{ __('Comments: :count', ['count' => $item->comments_count]) }}</a>
+                            </p>
                         </div>
                     @else
                         <span class="activity-icon blue">@include('partials.icon', ['name' => 'list'])</span>

@@ -101,6 +101,8 @@ The table lists every route the app registers, generated from the real router, s
 | Method | Path | Middleware | Throttle | Policy / check | Action |
 |---|---|---|---|---|---|
 | GET | `/` | — | — | — | Closure |
+| PATCH | `/admin/comments/{comment}/hide` | auth, admin, admin.two-factor | — | moderate | AdminCommentController@hide |
+| PATCH | `/admin/comments/{comment}/restore` | auth, admin, admin.two-factor | — | moderate | AdminCommentController@restore |
 | GET | `/admin/dashboard` | auth, admin, admin.two-factor | — | — | AdminDashboardController@index |
 | GET | `/admin/discussions` | auth, admin, admin.two-factor | — | — | AdminDiscussionController@index |
 | PATCH | `/admin/discussions/messages/{message}/hide` | auth, admin, admin.two-factor | — | — | AdminDiscussionController@hide |
@@ -124,6 +126,8 @@ The table lists every route the app registers, generated from the real router, s
 | GET | `/auth/google` | guest | — | — | GoogleAuthController@redirect |
 | GET | `/auth/google/callback` | guest | — | — | GoogleAuthController@callback |
 | GET | `/digest/unsubscribe/{user}` | signed | — | — | DigestController@unsubscribe |
+| DELETE | `/comments/{comment}` | auth | — | delete | ReviewCommentController@destroy |
+| PUT | `/comments/{comment}` | auth | — | update | ReviewCommentController@update |
 | GET | `/discussions` | auth | — | — | DiscussionRoomController@index |
 | GET | `/discussions/{room}` | auth | — | view, post, manageMembers | DiscussionRoomController@show |
 | POST | `/discussions/{room}/join` | auth | — | join | DiscussionRoomController@join |
@@ -211,6 +215,8 @@ The table lists every route the app registers, generated from the real router, s
 | GET | `/reviews/{review}/edit` | auth | — | update | ReviewController@edit |
 | DELETE | `/reviews/{review}/likes` | auth | — | — | ReviewLikeController@destroy |
 | POST | `/reviews/{review}/likes` | auth | — | — | ReviewLikeController@store |
+| GET | `/reviews/{review}/comments` | auth | — | check in controller (hidden review → 404) | ReviewCommentController@index |
+| POST | `/reviews/{review}/comments` | auth | review-comments | rule (StoreCommentRequest) + hidden review → 404 | ReviewCommentController@store |
 | GET | `/two-factor-challenge` | guest | — | — | TwoFactorChallengeController@show |
 | POST | `/two-factor-challenge` | guest | two-factor | — | TwoFactorChallengeController@store |
 | GET | `/users/{user}` | auth | — | — | UserProfileController@show |
