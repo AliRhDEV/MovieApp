@@ -26,7 +26,7 @@
             <p>{{ $movie ? __('No rooms for this movie yet.') : __('You have not joined any discussion yet. Open a movie and join or start a room.') }}</p>
         </div>
     @else
-        <div class="grid-cards">
+        <div class="grid-cards room-grid">
             @foreach($rooms as $room)
                 @include('discussions.partials.room-card', ['room' => $room, 'showMovie' => ! $movie])
             @endforeach

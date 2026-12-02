@@ -24,11 +24,11 @@
         <div class="alert alert-success" role="status">{{ session('status') }}</div>
     @endif
 
-    <div class="stack">
+    <div class="stack person-grid-cards suggestion-grid">
         @forelse($suggestions as $suggestion)
             @include('users.partials.suggestion-row', ['suggestion' => $suggestion, 'return' => 'suggestions'])
         @empty
-            <div class="empty-state">
+            <div class="empty-state" style="grid-column:1/-1;">
                 <span class="empty-icon">@include('partials.icon', ['name' => 'users'])</span>
                 <p>{{ __('No suggestions right now. You may already follow everyone!') }}</p>
             </div>

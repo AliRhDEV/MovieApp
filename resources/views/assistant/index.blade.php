@@ -7,9 +7,9 @@
 @endpush
 
 @section('content')
-    <header class="page-header">
+    <header class="page-header page-intro">
         <div>
-            <span class="eyebrow">@include('partials.icon', ['name' => 'message']) {{ __('AI assistant') }}</span>
+            <span class="eyebrow">@include('partials.icon', ['name' => 'sparkles']) {{ __('AI assistant') }}</span>
             <h1>{{ __('Ask MovieApp') }}</h1>
             <p class="page-subtitle">{{ __('Describe what you feel like watching, in your own words.') }}</p>
         </div>
@@ -35,7 +35,7 @@
         <form class="panel assistant-form" method="POST" action="{{ route('assistant.ask') }}" data-assistant-form>
             @csrf
             <label for="assistant-prompt">{{ __('What do you feel like watching?') }}</label>
-            <textarea id="assistant-prompt" name="prompt" rows="3" minlength="5" maxlength="300" required dir="auto"
+            <textarea id="assistant-prompt" data-ask-input name="prompt" rows="3" minlength="5" maxlength="300" required dir="auto"
                 aria-describedby="assistant-prompt-help" @error('prompt') aria-invalid="true" @enderror>{{ old('prompt', $result['prompt'] ?? '') }}</textarea>
             <p class="hint" id="assistant-prompt-help">
                 {{ __('5 to 300 characters.') }}
@@ -100,6 +100,8 @@
             </section>
         @endif
     @endif
+
+    @include('movies.partials.preview-dialog')
 @endsection
 
 @push('scripts')

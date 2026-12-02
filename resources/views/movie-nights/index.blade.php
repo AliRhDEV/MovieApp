@@ -37,7 +37,7 @@
             @endif
         </div>
     @else
-        <div class="grid-cards">
+        <div class="grid-cards night-grid">
             @foreach($nights as $night)
                 @include('movie-nights.partials.night-card', ['night' => $night])
             @endforeach

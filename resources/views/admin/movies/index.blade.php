@@ -13,7 +13,7 @@
     </header>
 
     <form
-        class="toolbar movie-search"
+        class="toolbar admin-toolbar movie-search"
         method="GET"
         action="{{ route('admin.movies.index') }}"
     >
@@ -34,7 +34,7 @@
         @endif
     </form>
 
-    <p class="muted text-sm">{{ __(':count matching movie(s).', ['count' => $movies->total()]) }}</p>
+    <p class="muted text-sm admin-count">{{ __(':count matching movie(s).', ['count' => $movies->total()]) }}</p>
 
     <div class="table-wrap">
         <table class="table">
@@ -55,8 +55,8 @@
                                 {{ $movie->title }}
                             </a>
                         </td>
-                        <td class="muted">{{ $movie->tmdb_id }}</td>
-                        <td class="muted" style="white-space:nowrap;">{{ $movie->release_date?->translatedFormat('M j, Y') ?? __('Unknown') }}</td>
+                        <td class="muted cell-num">{{ $movie->tmdb_id }}</td>
+                        <td class="muted cell-nowrap">{{ $movie->release_date?->translatedFormat('M j, Y') ?? __('Unknown') }}</td>
                         <td class="usage">
                             {{ trans_choice(':count review|:count reviews', $movie->reviews_count) }}<br>
                             {{ trans_choice(':count list entry|:count list entries', $movie->movie_list_items_count) }}<br>

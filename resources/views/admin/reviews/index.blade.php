@@ -13,7 +13,7 @@
     </header>
 
     <form
-        class="toolbar review-filters"
+        class="toolbar admin-toolbar review-filters"
         method="GET"
         action="{{ route('admin.reviews.index') }}"
     >
@@ -40,7 +40,7 @@
         @endif
     </form>
 
-    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+    <div class="admin-tabs-row">
         <nav class="tabs status-tabs" aria-label="{{ __('Review status') }}">
             @foreach (['all' => __('All'), 'visible' => __('Visible'), 'hidden' => __('Hidden')] as $key => $label)
                 <a
@@ -52,7 +52,7 @@
             @endforeach
         </nav>
 
-        <p class="muted text-sm">{{ __(':count matching review(s).', ['count' => $reviews->total()]) }}</p>
+        <p class="muted text-sm admin-count">{{ __(':count matching review(s).', ['count' => $reviews->total()]) }}</p>
     </div>
 
     <div class="table-wrap">
@@ -69,7 +69,7 @@
             <tbody>
                 @forelse ($reviews as $review)
                     <tr>
-                        <td style="min-width:260px;">
+                        <td class="cell-review">
                             <a href="{{ route('movies.show', ['id' => $review->movie->tmdb_id]) }}">
                                 {{ $review->movie->title }}
                             </a>
@@ -86,7 +86,7 @@
                                 {{ $review->user->name }}
                             </a>
                         </td>
-                        <td class="muted" style="white-space:nowrap;">{{ $review->created_at->translatedFormat('M j, Y') }}</td>
+                        <td class="muted cell-nowrap">{{ $review->created_at->translatedFormat('M j, Y') }}</td>
                         <td>
                             @if ($review->is_hidden)
                                 <span class="badge badge-danger review-hidden">{{ __('Hidden') }}</span>

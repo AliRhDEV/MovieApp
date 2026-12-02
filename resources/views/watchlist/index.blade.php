@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', __('My Watchlist'))
-@section('container', 'container-narrow')
+@section('container', 'container-social')
 
 @section('content')
     <header class="page-header">
@@ -35,19 +35,22 @@
             </p>
         </div>
     @else
-        <div class="stack">
+        <div class="stack poster-tiles">
             @foreach($items as $item)
                 @php($movie = $item->movie)
-                <article class="media-row">
-                    <div class="thumb">
+                <article class="media-row poster-tile">
+                    <a class="thumb" href="{{ route('movies.show', ['id' => $movie->tmdb_id]) }}" tabindex="-1" aria-hidden="true">
                         @if($movie->poster_path)
                             <img loading="lazy"
-                                 src="https://image.tmdb.org/t/p/w185{{ $movie->poster_path }}"
+                                 src="https://image.tmdb.org/t/p/w342{{ $movie->poster_path }}"
                                  alt="{{ __('Poster for :title', ['title' => $movie->title]) }}">
                         @else
-                            <div class="poster-fallback">{{ __('No poster') }}</div>
+                            <div class="poster-fallback s-titlecard">
+                                @include('partials.icon', ['name' => 'film'])
+                                <span class="s-titlecard-title">{{ $movie->title }}</span>
+                            </div>
                         @endif
-                    </div>
+                    </a>
 
                     <div class="body">
                         <h2><a href="{{ route('movies.show', ['id' => $movie->tmdb_id]) }}">{{ $movie->title }}</a></h2>

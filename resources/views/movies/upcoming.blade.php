@@ -3,7 +3,7 @@
 @section('title', __('Upcoming Movies'))
 
 @section('content')
-    <header class="page-header">
+    <header class="page-header page-intro">
         <div>
             <span class="eyebrow">@include('partials.icon', ['name' => 'calendar']) {{ __('Coming soon') }}</span>
             <h1>{{ __('Upcoming Movies') }}</h1>
@@ -29,7 +29,7 @@
             <p>{{ __('No upcoming movies found. Please check back later.') }}</p>
         </div>
     @else
-        <div class="movie-grid">
+        <div class="movie-grid upcoming-grid">
             @foreach($movies as $movie)
                 @php
                     $releaseDate = \Illuminate\Support\Carbon::parse($movie['release_date']);

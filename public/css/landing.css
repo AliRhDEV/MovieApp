@@ -1,40 +1,361 @@
-/* S4-17: guest landing page. Uses the shared theme variables from app.css. */
-.landing-top { border-bottom: 1px solid var(--border); background: var(--bg-elevated); }
-.landing-top-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 12px; }
-.landing-top-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.landing-top .locale-switcher { margin: 0; }
+/* S4-17: guest landing page, "Cinema" design. Colours come from the app.css tokens only;
+   the language / theme menu and the footer live in ui-shell.css because the sign-in pages use them too. */
 
-.landing-hero { padding-block: 64px 48px; background: radial-gradient(ellipse at top, var(--accent-soft), transparent 70%); }
-.landing-hero-inner { max-width: 780px; margin-inline: auto; text-align: center; }
-.landing-hero h1 { font-family: var(--font-display); font-size: clamp(30px, 6vw, 52px); line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 16px; }
-.landing-pitch { color: var(--text-muted); font-size: clamp(15px, 2.4vw, 18px); margin: 0 auto 28px; max-width: 620px; }
-.landing-cta { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-.landing-social { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-.landing-social .social-btn { width: auto; }
+.landing { display: flex; flex-direction: column; min-height: 100vh; }
+.landing > main { flex: 1; }
+.landing > main:focus { outline: none; }
 
-.landing-section { padding-block: 36px; }
-.landing-section h2 { font-family: var(--font-display); font-size: 22px; margin: 0 0 18px; }
+/* ---------- Top bar ---------- */
+.landing-top-inner { gap: 16px; }
+.landing-top-actions { gap: 10px; }
+.landing-login { padding-inline: 18px; }
+/* Once the bar turns solid (or without the billboard behind it) the button takes the accent colour. */
+.landing .brand span em { color: var(--accent); }
+.has-hero .topbar:not(.is-solid) .brand span em { color: var(--accent-on-scrim); }
+.landing-top.is-solid .landing-login { background: var(--accent); color: var(--accent-ink); }
+.landing-top.is-solid .landing-login:hover { background: var(--accent-strong); }
+.has-hero .topbar:not(.is-solid) :focus-visible { outline-color: var(--art-ink); }
 
-.landing-posters { list-style: none; margin: 0; padding: 0 0 8px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(120px, 150px); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; }
-.landing-posters li { scroll-snap-align: start; }
-.landing-posters img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--radius); background: var(--surface-2); }
+/* ---------- Billboard ---------- */
+/* Always dark, like a cinema screen: the artwork and its veils use the "on artwork" colours in every theme. */
+.landing-billboard {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    min-height: min(92vh, 820px);
+    color: var(--art-ink);
+    background:
+        radial-gradient(900px 560px at 78% 28%, rgba(var(--accent-rgb), 0.2), transparent 65%),
+        radial-gradient(700px 520px at 100% 100%, rgba(var(--info-rgb), 0.16), transparent 60%),
+        rgb(var(--scrim-rgb));
+}
 
-.landing-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-.landing-feature h3 { font-size: 16px; margin: 12px 0 6px; }
-.landing-feature p { color: var(--text-muted); margin: 0; font-size: 14px; }
-.landing-feature-icon { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
-.landing-feature-icon svg { width: 20px; height: 20px; }
+/* Left vignette (right in Arabic) so the headline always reads, and a fade into the page below. */
+.landing-billboard::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg,
+        rgba(var(--scrim-rgb), 0.94) 0%,
+        rgba(var(--scrim-rgb), 0.78) 34%,
+        rgba(var(--scrim-rgb), 0.18) 70%,
+        rgba(var(--scrim-rgb), 0.3) 100%);
+}
 
-.landing-reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-.landing-review { display: flex; gap: 14px; margin: 0; }
-.landing-review img { flex: none; width: 60px; height: 90px; object-fit: cover; border-radius: var(--radius-sm); background: var(--surface-2); }
-.landing-review-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin: 0 0 6px; }
-.landing-review blockquote { margin: 0 0 8px; color: var(--text-muted); font-size: 14px; overflow-wrap: anywhere; }
-.landing-review figcaption { color: var(--text-faint); font-size: 13px; }
+[dir="rtl"] .landing-billboard::before {
+    background: linear-gradient(270deg,
+        rgba(var(--scrim-rgb), 0.94) 0%,
+        rgba(var(--scrim-rgb), 0.78) 34%,
+        rgba(var(--scrim-rgb), 0.18) 70%,
+        rgba(var(--scrim-rgb), 0.3) 100%);
+}
 
-.landing-final { text-align: center; }
+.landing-billboard::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 120px;
+    z-index: -1;
+    background: linear-gradient(0deg, var(--bg), transparent);
+}
 
-@media (max-width: 420px) {
-    .landing-hero { padding-block: 40px 32px; }
-    .landing-cta .btn { flex: 1 1 100%; }
+/* Poster wall behind the copy: this week's trending posters, or tinted tiles when TMDB is not available. */
+.billboard-wall {
+    position: absolute;
+    z-index: -2;
+    inset-block: -14% -20%;
+    inset-inline: 36% -12%;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-content: center;
+    gap: 16px;
+    transform: rotate(-8deg);
+    animation: wall-drift 48s ease-in-out infinite alternate;
+}
+
+[dir="rtl"] .billboard-wall { transform: rotate(8deg); }
+
+.billboard-wall > * {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: linear-gradient(160deg, var(--art-glass), rgba(var(--scrim-rgb), 0.9));
+    box-shadow: 0 18px 40px -18px rgba(var(--scrim-rgb), 0.9), inset 0 0 0 1px color-mix(in srgb, var(--art-ink) 10%, transparent);
+}
+
+/* Every other column sits lower, like posters pinned on a wall. */
+.billboard-wall > :nth-child(5n+2),
+.billboard-wall > :nth-child(5n+4) { translate: 0 22%; }
+
+/* Tiles without artwork get a title and a subtitle line, so they still read as posters. */
+.billboard-wall.is-fallback > span { position: relative; overflow: hidden; }
+.billboard-wall.is-fallback > span::after {
+    content: "";
+    position: absolute;
+    inset: auto 14% 9% 12%;
+    height: 20px;
+    border-radius: 3px;
+    background:
+        linear-gradient(color-mix(in srgb, var(--art-ink) 30%, transparent) 0 0) 0 0 / 72% 8px no-repeat,
+        linear-gradient(color-mix(in srgb, var(--art-ink) 16%, transparent) 0 0) 0 100% / 44% 6px no-repeat;
+}
+
+.billboard-wall.is-fallback > :nth-child(3n) { background: linear-gradient(160deg, rgba(var(--accent-rgb), 0.55), rgba(var(--accent-deep-rgb), 0.12)); }
+.billboard-wall.is-fallback > :nth-child(4n+1) { background: linear-gradient(160deg, rgba(var(--info-rgb), 0.5), rgba(var(--info-rgb), 0.06)); }
+.billboard-wall.is-fallback > :nth-child(5n) { background: linear-gradient(160deg, rgba(var(--danger-rgb), 0.5), rgba(var(--danger-rgb), 0.06)); }
+
+@keyframes wall-drift {
+    from { translate: 0 -3%; }
+    to { translate: 0 3%; }
+}
+
+.billboard-inner { width: 100%; }
+
+.billboard-copy {
+    display: grid;
+    justify-items: start;
+    gap: 18px;
+    max-width: 640px;
+    padding-block: calc(var(--topbar-h) + 80px) clamp(124px, 16vh, 176px);
+}
+
+.billboard-title {
+    margin: 0;
+    color: var(--art-ink);
+    font-size: clamp(40px, 3.4vw + 20px, 78px);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    text-shadow: 0 4px 30px rgba(var(--scrim-rgb), 0.45);
+}
+
+.landing-pitch {
+    max-width: 52ch;
+    margin: 0;
+    color: var(--art-ink-muted);
+    font-size: clamp(15.5px, 0.6vw + 13px, 18.5px);
+    line-height: 1.55;
+    text-shadow: 0 2px 12px rgba(var(--scrim-rgb), 0.5);
+}
+
+.landing-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.landing-cta .btn-lg { padding: 14px 28px; font-size: 16px; }
+.landing-cta .btn-lg svg { width: 20px; height: 20px; }
+
+.landing-social { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.landing-billboard .social-btn {
+    width: auto;
+    padding: 9px 16px;
+    border-color: color-mix(in srgb, var(--art-ink) 28%, transparent);
+    background: rgba(var(--scrim-rgb), 0.35);
+    color: var(--art-ink);
+    font-size: 14px;
+    font-weight: 600;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.landing-billboard .social-btn:hover { background: var(--art-glass-hover); border-color: var(--art-line); color: var(--art-ink); }
+.landing-billboard :focus-visible { outline-color: var(--art-ink); }
+
+/* ---------- Sections ---------- */
+.landing-section { padding-block: 4px 12px; }
+.landing-section .row-head { margin: 40px 0 14px; }
+.landing-section .row-head h2 { font-size: clamp(20px, 0.6vw + 16px, 24px); }
+
+/* Trending: a "top 10" row with large outlined numbers beside each poster. */
+.landing-trending .row-head { margin-bottom: 4px; }
+
+.rail.landing-posters {
+    list-style: none;
+    margin: 0;
+    padding-inline: 2px;
+    grid-auto-columns: clamp(168px, 17vw, 236px);
+    gap: 10px;
+}
+
+.landing-poster { display: grid; grid-template-columns: 32% 68%; align-items: end; }
+
+.landing-rank {
+    position: relative;
+    z-index: 0;
+    margin-inline-end: -16px;
+    color: var(--bg);
+    font-size: clamp(96px, 8vw + 20px, 160px);
+    font-weight: 800;
+    line-height: 0.78;
+    letter-spacing: -0.08em;
+    text-align: end;
+    -webkit-text-stroke: 2px rgba(var(--ink-rgb), 0.4);
+    user-select: none;
+}
+
+.landing-poster:nth-child(n+10) .landing-rank { letter-spacing: -0.14em; font-size: clamp(84px, 7vw + 16px, 140px); }
+
+.landing-poster img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(160deg, var(--cover-from), var(--cover-to));
+    box-shadow: var(--shadow);
+    transition: transform .3s var(--ease);
+}
+
+.landing-poster:hover img { transform: scale(1.04); }
+
+/* Feature grid */
+.landing-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+.landing-feature {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 22px;
+    transition: border-color .2s ease, transform .25s var(--ease);
+}
+
+.landing-feature:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+.landing-feature h3 { margin: 6px 0 0; font-size: 16.5px; font-weight: 800; }
+.landing-feature p { margin: 0; color: var(--text-muted); font-size: 14.5px; line-height: 1.55; }
+
+.landing-feature-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.landing-feature-icon svg { width: 22px; height: 22px; }
+
+/* Community reviews */
+.landing-reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.landing-review { display: flex; gap: 16px; margin: 0; padding: 18px; }
+.landing-review img,
+.landing-review-cover {
+    flex: none;
+    width: 60px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(160deg, var(--cover-from), var(--cover-to));
+    box-shadow: var(--shadow-sm);
+}
+.landing-review-cover { display: grid; place-items: center; color: var(--text-faint); border: 1px solid var(--border); }
+.landing-review-cover svg { width: 22px; height: 22px; }
+.landing-review-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 6px; }
+.landing-review-head strong { font-weight: 800; }
+.landing-review blockquote { margin: 0 0 8px; color: var(--text-body); font-size: 14.5px; line-height: 1.55; overflow-wrap: anywhere; }
+.landing-review figcaption { color: var(--text-muted); font-size: 13px; font-weight: 600; }
+
+/* Closing banner */
+.landing-final-banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 28px;
+    margin-top: 48px;
+    padding: clamp(24px, 4vw, 44px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+}
+
+.landing-final-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(60% 130% at 100% 50%, var(--accent-soft), transparent 70%);
+}
+
+[dir="rtl"] .landing-final-banner::before { background: radial-gradient(60% 130% at 0% 50%, var(--accent-soft), transparent 70%); }
+
+.landing-final-copy h2 { margin: 0 0 8px; font-size: clamp(24px, 1.4vw + 16px, 34px); }
+.landing-final-copy p { margin: 0 0 22px; color: var(--text-muted); font-size: 15.5px; }
+
+.landing-final-posters { display: flex; padding-inline-end: 12px; }
+
+.landing-final-posters > * {
+    display: block;
+    width: clamp(80px, 7vw + 20px, 116px);
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border: 3px solid var(--surface);
+    border-radius: 10px;
+    background: linear-gradient(160deg, var(--cover-from), var(--cover-to));
+    box-shadow: var(--shadow);
+}
+
+.landing-final-posters > * + * { margin-inline-start: -30px; }
+.landing-final-posters > :nth-child(1) { rotate: -7deg; }
+.landing-final-posters > :nth-child(2) { position: relative; z-index: 1; translate: 0 -8px; }
+.landing-final-posters > :nth-child(3) { rotate: 7deg; }
+.landing-final-posters.is-fallback > :nth-child(1) { background: linear-gradient(160deg, rgba(var(--accent-rgb), 0.55), rgba(var(--accent-deep-rgb), 0.15)); }
+.landing-final-posters.is-fallback > :nth-child(2) { background: linear-gradient(160deg, rgba(var(--info-rgb), 0.5), rgba(var(--info-rgb), 0.1)); }
+.landing-final-posters.is-fallback > :nth-child(3) { background: linear-gradient(160deg, rgba(var(--danger-rgb), 0.5), rgba(var(--danger-rgb), 0.1)); }
+
+.landing .site-footer { margin-top: 56px; }
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 960px) {
+    .landing-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+    .landing-billboard { min-height: 640px; }
+
+    /* The wall fills the background and the veil comes from below, under the copy. */
+    .billboard-wall { inset-block: -8% 24%; inset-inline: -30%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; opacity: 0.8; }
+    .billboard-wall > :nth-child(5n+2),
+    .billboard-wall > :nth-child(5n+4) { translate: none; }
+    .billboard-wall > :nth-child(4n+2),
+    .billboard-wall > :nth-child(4n+4) { translate: 0 22%; }
+
+    .landing-billboard::before,
+    [dir="rtl"] .landing-billboard::before {
+        background: linear-gradient(0deg,
+            rgba(var(--scrim-rgb), 0.96) 0%,
+            rgba(var(--scrim-rgb), 0.82) 46%,
+            rgba(var(--scrim-rgb), 0.3) 100%);
+    }
+
+    .landing-billboard::after { height: 48px; }
+    .billboard-copy { gap: 14px; padding-block: calc(var(--topbar-h) + 150px) 64px; }
+    .landing-cta { width: 100%; }
+    .landing-cta .btn { flex: 1 1 auto; }
+    .landing-final-banner { grid-template-columns: minmax(0, 1fr); }
+    .landing-final-posters { display: none; }
+}
+
+@media (max-width: 560px) {
+    .landing-features { grid-template-columns: minmax(0, 1fr); }
+    .landing-social .social-btn { flex: 1 1 100%; justify-content: center; }
+}
+
+/* Arabic script needs normal tracking and more line height than the Latin display style. */
+html:lang(ar) .billboard-title { line-height: 1.25; letter-spacing: 0; }
+html:lang(ar) .landing-final-copy h2 { letter-spacing: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+    .billboard-wall { animation: none; }
+    .landing-poster:hover img,
+    .landing-feature:hover { transform: none; }
 }

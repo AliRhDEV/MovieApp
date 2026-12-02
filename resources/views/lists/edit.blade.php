@@ -14,7 +14,7 @@
         </div>
     </header>
 
-    <form class="panel" method="POST" action="{{ route('lists.update', $list) }}">
+    <form class="panel form-card" method="POST" action="{{ route('lists.update', $list) }}">
         @method('PUT')
         @include('lists.partials.form')
         <div class="form-actions">

@@ -1,4 +1,4 @@
-{{-- Theme switch: System · Light · Dark (S3-32 FR-2, UI-1). A radio group with icons and text.
+{{-- Theme switch (S3-32 FR-2, UI-1). A radio group with icons and text.
      Members: saved to their account (POST /theme; theme.js saves without reloading).
      Guests: theme.js keeps the choice in this browser only. --}}
 @php($currentTheme = auth()->user()?->theme ?? 'system')
@@ -18,3 +18,10 @@
         @endauth
     </fieldset>
 </form>
+{{-- Dark style: Noir (default) or Midnight. Only in this browser (theme.js, localStorage "palette"),
+     so it needs JavaScript and is hidden without it. --}}
+<div class="palette-switcher" role="group" aria-label="{{ __('Dark style') }}" data-palette-switcher hidden>
+    <span>{{ __('Dark style') }}</span>
+    <button type="button" data-palette-set="noir" aria-pressed="true"><i class="sw-noir" aria-hidden="true"></i>{{ __('Noir') }}</button>
+    <button type="button" data-palette-set="midnight" aria-pressed="false"><i class="sw-midnight" aria-hidden="true"></i>{{ __('Midnight') }}</button>
+</div>

@@ -25,35 +25,49 @@
             </p>
         </div>
     @else
-        <div class="stack">
-            @foreach($entries as $entry)
-                @php($movie = $entry->movie)
-                <article class="media-row">
-                    <div class="thumb">
-                        @if($movie->poster_path)
-                            <img loading="lazy"
-                                 src="https://image.tmdb.org/t/p/w185{{ $movie->poster_path }}"
-                                 alt="{{ __('Poster for :title', ['title' => $movie->title]) }}">
-                        @else
-                            <div class="poster-fallback">{{ __('No poster') }}</div>
-                        @endif
-                    </div>
+        {{-- Grouped by month on this page (newest first, as the controller sorts it). --}}
+        <div class="history-timeline">
+            @foreach($entries->groupBy(fn ($entry) => $entry->watched_at->format('Y-m')) as $monthEntries)
+                <section class="history-month" aria-labelledby="history-month-{{ $loop->index }}">
+                    <h2 class="history-month-title" id="history-month-{{ $loop->index }}">{{ $monthEntries->first()->watched_at->translatedFormat('F Y') }}</h2>
+                    <div class="stack">
+                        @foreach($monthEntries as $entry)
+                            @php($movie = $entry->movie)
+                            <article class="media-row history-row">
+                                <span class="history-day" aria-hidden="true">
+                                    <strong>{{ $entry->watched_at->format('j') }}</strong>
+                                    <span>{{ $entry->watched_at->translatedFormat('D') }}</span>
+                                </span>
+                                <a class="thumb" href="{{ route('movies.show', ['id' => $movie->tmdb_id]) }}" tabindex="-1" aria-hidden="true">
+                                    @if($movie->poster_path)
+                                        <img loading="lazy"
+                                             src="https://image.tmdb.org/t/p/w185{{ $movie->poster_path }}"
+                                             alt="{{ __('Poster for :title', ['title' => $movie->title]) }}">
+                                    @else
+                                        <div class="poster-fallback s-titlecard">
+                                            @include('partials.icon', ['name' => 'film'])
+                                        </div>
+                                    @endif
+                                </a>
 
-                    <div class="body">
-                        <h2><a href="{{ route('movies.show', ['id' => $movie->tmdb_id]) }}">{{ $movie->title }}</a></h2>
-                        <p class="meta">
-                            <span>{{ $movie->release_date?->format('Y') ?? __('Release date unknown') }}</span>
-                            <span class="dot"></span>
-                            <span>{{ $movie->runtime ? __(':minutes min', ['minutes' => $movie->runtime]) : __('Runtime unknown') }}</span>
-                        </p>
-                        <p class="meta faint">
-                            {{ __('Watched on :date', ['date' => $entry->watched_at->translatedFormat('j M Y, H:i')]) }}
-                            ({{ $entry->watched_at->diffForHumans() }})
-                        </p>
-                    </div>
+                                <div class="body">
+                                    <h3><a href="{{ route('movies.show', ['id' => $movie->tmdb_id]) }}">{{ $movie->title }}</a></h3>
+                                    <p class="meta">
+                                        <span>{{ $movie->release_date?->format('Y') ?? __('Release date unknown') }}</span>
+                                        <span class="dot"></span>
+                                        <span>{{ $movie->runtime ? __(':minutes min', ['minutes' => $movie->runtime]) : __('Runtime unknown') }}</span>
+                                    </p>
+                                    <p class="meta faint">
+                                        {{ __('Watched on :date', ['date' => $entry->watched_at->translatedFormat('j M Y, H:i')]) }}
+                                        ({{ $entry->watched_at->diffForHumans() }})
+                                    </p>
+                                </div>
 
-                    <span class="badge badge-success">@include('partials.icon', ['name' => 'check']) {{ __('Watched') }}</span>
-                </article>
+                                <span class="badge badge-success">@include('partials.icon', ['name' => 'check']) {{ __('Watched') }}</span>
+                            </article>
+                        @endforeach
+                    </div>
+                </section>
             @endforeach
         </div>
 

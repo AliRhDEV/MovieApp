@@ -2,7 +2,7 @@
     $highest = $candidates->max('votes_count');
     $tied = $candidates->where('votes_count', $highest);
 @endphp
-<form method="POST" action="{{ route('movie-nights.voting.close', $night) }}">
+<form class="night-close-voting" method="POST" action="{{ route('movie-nights.voting.close', $night) }}">
     @csrf
     @if($tied->count() > 1)
         <label for="winner-candidate-id">

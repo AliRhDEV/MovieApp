@@ -11,36 +11,40 @@
     <a class="skip-link" href="#content">{{ __('Skip to content') }}</a>
     @include('partials.account-nav')
 
-    <main class="page" id="content" tabindex="-1">
+    <main class="page admin-page" id="content" tabindex="-1">
         <div class="container">
-            <span class="eyebrow">@include('partials.icon', ['name' => 'shield']) {{ __('Administration') }}</span>
+            <div class="admin-head">
+                <span class="eyebrow">@include('partials.icon', ['name' => 'shield']) {{ __('Administration') }}</span>
 
-            <nav class="tabs admin-tabs" aria-label="{{ __('Administration') }}" style="display:flex; width:max-content; max-width:100%;">
-                <a
-                    href="{{ route('admin.dashboard') }}"
-                    @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif
-                >
-                    {{ __('Dashboard') }}
-                </a>
+                <nav class="tabs admin-tabs" aria-label="{{ __('Administration') }}">
+                    <a
+                        href="{{ route('admin.dashboard') }}"
+                        @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif
+                    >
+                        @include('partials.icon', ['name' => 'grid'])
+                        {{ __('Dashboard') }}
+                    </a>
 
-                @foreach ([
-                    'admin.users.index' => __('Users'),
-                    'admin.reviews.index' => __('Reviews'),
-                    'admin.movies.index' => __('Movies'),
-                    'admin.discussions.index' => __('Discussions'),
-                ] as $routeName => $label)
-                    @if (\Illuminate\Support\Facades\Route::has($routeName))
-                        <a
-                            href="{{ route($routeName) }}"
-                            @if(request()->routeIs(str_replace('.index', '.*', $routeName))) aria-current="page" @endif
-                        >
-                            {{ $label }}
-                        </a>
-                    @else
-                        <span class="faint" style="padding:7px 14px;">{{ __(':label (coming soon)', ['label' => $label]) }}</span>
-                    @endif
-                @endforeach
-            </nav>
+                    @foreach ([
+                        'admin.users.index' => [__('Users'), 'users'],
+                        'admin.reviews.index' => [__('Reviews'), 'star'],
+                        'admin.movies.index' => [__('Movies'), 'film'],
+                        'admin.discussions.index' => [__('Discussions'), 'message'],
+                    ] as $routeName => [$label, $tabIcon])
+                        @if (\Illuminate\Support\Facades\Route::has($routeName))
+                            <a
+                                href="{{ route($routeName) }}"
+                                @if(request()->routeIs(str_replace('.index', '.*', $routeName))) aria-current="page" @endif
+                            >
+                                @include('partials.icon', ['name' => $tabIcon])
+                                {{ $label }}
+                            </a>
+                        @else
+                            <span class="faint admin-tab-soon">{{ __(':label (coming soon)', ['label' => $label]) }}</span>
+                        @endif
+                    @endforeach
+                </nav>
+            </div>
 
             @if (session('status'))
                 <p class="alert alert-success" role="status">{{ session('status') }}</p>
@@ -61,9 +65,11 @@
     </main>
 
     <footer class="site-footer">
-        <div class="container">
-            <span>&copy; {{ date('Y') }} MovieApplication &middot; {{ __('Admin') }}</span>
-            <span>{{ __('This product uses the TMDB API but is not endorsed or certified by TMDB.') }}</span>
+        <div class="container site-footer-inner">
+            <div class="site-footer-bottom">
+                <span>&copy; {{ date('Y') }} MovieApplication &middot; {{ __('Admin') }}</span>
+                <span class="site-footer-tmdb">{{ __('This product uses the TMDB API but is not endorsed or certified by TMDB.') }}</span>
+            </div>
         </div>
     </footer>
 

@@ -16,21 +16,21 @@
         </div>
     </header>
 
-    <nav class="tabs" aria-label="{{ __('Profile connections') }}">
-        <a href="{{ route('users.followers', ['user' => $profileUser->id]) }}"
-           @if($kind === 'followers') aria-current="page" @endif>{{ __('Followers') }}</a>
-        <a href="{{ route('users.following', ['user' => $profileUser->id]) }}"
-           @if($kind !== 'followers') aria-current="page" @endif>{{ __('Following') }}</a>
-    </nav>
+    @include('users.partials.profile-tabs', ['profileUser' => $profileUser, 'current' => $kind === 'followers' ? 'followers' : 'following'])
 
-    <div class="stack">
+    <div class="stack person-grid-cards">
         @forelse ($users as $member)
             <article class="person-row">
-                <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($member->name, 0, 1)) }}</span>
+                @if($member->is_profile_public && $member->avatar_path)
+                    <img class="avatar" src="{{ asset('storage/'.$member->avatar_path) }}" alt="">
+                @else
+                    <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($member->name, 0, 1)) }}</span>
+                @endif
                 <a class="name" href="{{ route('users.show', ['user' => $member->id]) }}">{{ $member->name }}</a>
+                <span class="person-row-go dir-arrow" aria-hidden="true">@include('partials.icon', ['name' => 'chevron-right'])</span>
             </article>
         @empty
-            <div class="empty-state">
+            <div class="empty-state" style="grid-column:1/-1;">
                 <span class="empty-icon">@include('partials.icon', ['name' => 'users'])</span>
                 <p>{{ $kind === 'followers' ? __('No followers yet.') : __('Not following anyone yet.') }}</p>
             </div>

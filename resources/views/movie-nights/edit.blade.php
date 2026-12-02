@@ -14,7 +14,7 @@
         </div>
     </header>
 
-    <form class="panel" method="POST" action="{{ route('movie-nights.update', $night) }}">
+    <form class="panel form-card" method="POST" action="{{ route('movie-nights.update', $night) }}">
         @method('PUT')
         @include('movie-nights.partials.form')
         <div class="form-actions">

@@ -3,8 +3,13 @@
 @section('title', __('Preferences'))
 
 @section('content')
-    <h1>{{ __('Preferences') }}</h1>
-    <p class="page-subtitle">{{ __('Pick your favourite genres and see the actors and directors you\'ve favourited. These stay private to you.') }}</p>
+    <header class="page-header">
+        <div>
+            <span class="eyebrow">@include('partials.icon', ['name' => 'sliders']) {{ __('Account') }}</span>
+            <h1>{{ __('Preferences') }}</h1>
+            <p class="page-subtitle">{{ __('Pick your favourite genres and see the actors and directors you\'ve favourited. These stay private to you.') }}</p>
+        </div>
+    </header>
 
     @if(session('status'))
         <div class="alert alert-success" role="status">{{ session('status') }}</div>
@@ -23,16 +28,17 @@
         @csrf
         @method('PUT')
 
-        <section class="card">
+        <section class="card s-card prefs-genres">
             <h2>{{ __('Favourite genres') }}</h2>
             <p class="hint">{{ __('Choose up to 8. We\'ll use these to suggest movies you might like.') }}</p>
 
-            <div class="chips" role="group" aria-label="{{ __('Favourite genres') }}">
+            <div class="chips genre-chips" role="group" aria-label="{{ __('Favourite genres') }}">
                 {{-- Genre names come from config/movies.php in English; each one is a key in lang/*.json. --}}
                 @foreach(collect($genres)->map(fn ($label) => __($label))->sort() as $tmdbId => $label)
                     @php $checked = in_array((string) $tmdbId, array_map('strval', $myGenreIds)); @endphp
                     <label class="chip chip-toggle" aria-pressed="{{ $checked ? 'true' : 'false' }}">
                         <input type="checkbox" name="genres[]" value="{{ $tmdbId }}" @checked($checked)>
+                        <span class="chip-check" aria-hidden="true">@include('partials.icon', ['name' => 'check'])</span>
                         {{ $label }}
                     </label>
                 @endforeach
@@ -44,7 +50,7 @@
         </section>
     </form>
 
-    <section class="card" style="margin-top: 20px;">
+    <section class="card s-card prefs-people">
         <h2>{{ __('Favourite people') }}</h2>
 
         @if($favoritePeople->isEmpty())
@@ -52,7 +58,7 @@
         @else
             <div class="movie-grid person-grid">
                 @foreach($favoritePeople as $person)
-                    <div class="person-card">
+                    <div class="person-card card">
                         <a href="{{ route('people.show', $person->tmdb_id) }}" class="card-link person-photo-link">
                             @if($person->profile_path)
                                 <img class="person-photo" src="https://image.tmdb.org/t/p/w185{{ $person->profile_path }}" alt="{{ __('Photo of :name', ['name' => $person->name]) }}">

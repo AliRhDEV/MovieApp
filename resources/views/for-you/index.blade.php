@@ -3,7 +3,7 @@
 @section('title', __('For you'))
 
 @section('content')
-    <div class="results-header">
+    <div class="results-header page-intro">
         <h1>{{ __('For you') }}</h1>
         <span class="muted">
             {{ __('Based on your favourite genres, people and reviews') }}
@@ -57,4 +57,6 @@
             </nav>
         @endif
     @endif
+
+    @include('movies.partials.preview-dialog')
 @endsection

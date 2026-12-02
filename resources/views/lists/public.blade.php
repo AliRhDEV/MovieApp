@@ -9,13 +9,13 @@
             <h1>{{ __('Public lists') }}</h1>
             <p class="page-subtitle">{{ __('Movie lists shared by members of the community.') }}</p>
         </div>
-        <div class="page-actions">
-            <a class="btn btn-secondary" href="{{ route('leaderboard.index') }}">{{ __('Top reviewers') }}</a>
-            <a class="btn btn-secondary" href="{{ route('lists.index') }}">{{ __('My lists') }}</a>
+        <div class="page-actions btn-group">
+            <a class="btn btn-secondary" href="{{ route('leaderboard.index') }}">@include('partials.icon', ['name' => 'star']) {{ __('Top reviewers') }}</a>
+            <a class="btn btn-secondary" href="{{ route('lists.index') }}">@include('partials.icon', ['name' => 'list']) {{ __('My lists') }}</a>
         </div>
     </header>
 
-    <form method="GET" action="{{ route('lists.public') }}" class="search-bar" role="search" style="margin-bottom:28px;">
+    <form method="GET" action="{{ route('lists.public') }}" class="search-bar lists-search" role="search">
         @include('partials.icon', ['name' => 'search', 'class' => 'search-icon'])
         <input type="text" name="search" value="{{ $search }}" maxlength="100"
                placeholder="{{ __('Search lists by title') }}" aria-label="{{ __('Search lists by title') }}">
@@ -38,19 +38,9 @@
             </p>
         </div>
     @else
-        <div class="grid-cards">
+        <div class="grid-cards list-grid">
             @foreach($lists as $list)
-                <article class="card card-link">
-                    <h2 class="card-title"><a href="{{ route('lists.show', $list) }}">{{ $list->title }}</a></h2>
-                    <p class="meta">
-                        <span>{{ __('By') }} <a href="{{ route('users.show', $list->user) }}">{{ $list->user->name }}</a></span>
-                        <span class="dot"></span>
-                        <span>{{ trans_choice(':count movie|:count movies', $list->movies_count) }}</span>
-                    </p>
-                    @if($list->description)
-                        <p class="muted" style="margin:0;">{{ \Illuminate\Support\Str::limit($list->description, 120) }}</p>
-                    @endif
-                </article>
+                @include('lists.partials.list-card', ['list' => $list, 'owner' => 'link'])
             @endforeach
         </div>
 

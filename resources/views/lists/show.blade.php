@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $list->title)
-@section('container', 'container-narrow')
+@section('container', 'container-social')
 
 @section('content')
     @can('update', $list)
@@ -14,8 +14,29 @@
         <div class="alert alert-success" role="status">{{ session('status') }}</div>
     @endif
 
-    <header class="page-header">
-        <div>
+    @php
+        // Header collage from the posters on this page; the fanned stack from tokens when there are none.
+        $headerPosters = $items->getCollection()->pluck('movie')->filter(fn ($movie) => $movie?->poster_path)->take(4);
+    @endphp
+
+    <header class="page-header list-hero">
+        <div class="list-hero-art list-tone-{{ ['gold', 'blue', 'red', 'plain'][$list->id % 4] }}" aria-hidden="true">
+            @if($headerPosters->count() >= 2)
+                <span class="list-card-strip">
+                    @foreach($headerPosters as $headerMovie)
+                        <img loading="lazy" src="https://image.tmdb.org/t/p/w185{{ $headerMovie->poster_path }}" alt="">
+                    @endforeach
+                </span>
+            @else
+                <span class="list-card-fan">
+                    <span></span><span></span>
+                    <span>{{ mb_strtoupper(mb_substr($list->title, 0, 1)) }}</span>
+                </span>
+            @endif
+        </div>
+
+        <div class="list-hero-info">
+            <span class="eyebrow">@include('partials.icon', ['name' => 'list']) {{ __('Collections') }}</span>
             <h1>
                 {{ $list->title }}
                 <span class="badge {{ $list->is_public ? 'badge-public' : 'badge-private' }}">{{ $list->is_public ? __('Public') : __('Private') }}</span>
@@ -40,37 +61,37 @@
                     @endforeach
                 </div>
             @endif
-        </div>
 
-        <div class="btn-group">
-            @if($items->isNotEmpty())
-                <a class="btn btn-primary" href="{{ route('pick.show', ['source' => 'list', 'list_id' => $list->id]) }}">
-                    @include('partials.icon', ['name' => 'film']) {{ __('Pick for me') }}
-                </a>
-            @endif
+            <div class="btn-group list-hero-actions">
+                @if($items->isNotEmpty())
+                    <a class="btn btn-primary" href="{{ route('pick.show', ['source' => 'list', 'list_id' => $list->id]) }}">
+                        @include('partials.icon', ['name' => 'film']) {{ __('Pick for me') }}
+                    </a>
+                @endif
 
-            @can('manage', $list)
-                <a class="btn btn-secondary" href="{{ route('lists.edit', $list) }}">
-                    @include('partials.icon', ['name' => 'edit']) {{ __('Edit') }}
-                </a>
-                <form method="POST" action="{{ route('lists.destroy', $list) }}"
-                      data-confirm="{{ __('Delete this list? This cannot be undone.') }}">
-                    @csrf
-                    @method('DELETE')
-                    <button class="btn btn-danger" type="submit">
-                        @include('partials.icon', ['name' => 'trash']) {{ __('Delete') }}
-                    </button>
-                </form>
-            @elsecan('leave', $list)
-                <form method="POST" action="{{ route('lists.leave', $list) }}"
-                      data-confirm="{{ __('Leave this list? You will lose editor access.') }}">
-                    @csrf
-                    @method('DELETE')
-                    <button class="btn btn-secondary" type="submit">
-                        @include('partials.icon', ['name' => 'logout']) {{ __('Leave') }}
-                    </button>
-                </form>
-            @endcan
+                @can('manage', $list)
+                    <a class="btn btn-secondary" href="{{ route('lists.edit', $list) }}">
+                        @include('partials.icon', ['name' => 'edit']) {{ __('Edit') }}
+                    </a>
+                    <form method="POST" action="{{ route('lists.destroy', $list) }}"
+                          data-confirm="{{ __('Delete this list? This cannot be undone.') }}">
+                        @csrf
+                        @method('DELETE')
+                        <button class="btn btn-danger" type="submit">
+                            @include('partials.icon', ['name' => 'trash']) {{ __('Delete') }}
+                        </button>
+                    </form>
+                @elsecan('leave', $list)
+                    <form method="POST" action="{{ route('lists.leave', $list) }}"
+                          data-confirm="{{ __('Leave this list? You will lose editor access.') }}">
+                        @csrf
+                        @method('DELETE')
+                        <button class="btn btn-secondary" type="submit">
+                            @include('partials.icon', ['name' => 'logout']) {{ __('Leave') }}
+                        </button>
+                    </form>
+                @endcan
+            </div>
         </div>
     </header>
 
@@ -89,19 +110,22 @@
             </p>
         </div>
     @else
-        <div class="stack">
+        <div class="stack poster-tiles">
             @foreach($items as $item)
                 @php $movie = $item->movie; @endphp
-                <article class="media-row">
-                    <div class="thumb">
+                <article class="media-row poster-tile">
+                    <a class="thumb" href="{{ route('movies.show', ['id' => $movie->tmdb_id]) }}" tabindex="-1" aria-hidden="true">
                         @if($movie->poster_path)
                             <img loading="lazy"
-                                 src="https://image.tmdb.org/t/p/w185{{ $movie->poster_path }}"
+                                 src="https://image.tmdb.org/t/p/w342{{ $movie->poster_path }}"
                                  alt="{{ __('Poster for :title', ['title' => $movie->title]) }}">
                         @else
-                            <div class="poster-fallback">{{ __('No poster') }}</div>
+                            <div class="poster-fallback s-titlecard">
+                                @include('partials.icon', ['name' => 'film'])
+                                <span class="s-titlecard-title">{{ $movie->title }}</span>
+                            </div>
                         @endif
-                    </div>
+                    </a>
                     <div class="body">
                         <h3><a href="{{ route('movies.show', ['id' => $movie->tmdb_id]) }}">{{ $movie->title }}</a></h3>
                         <p class="meta">{{ $movie->release_date ? \Illuminate\Support\Carbon::parse($movie->release_date)->format('Y') : __('Year not available') }}</p>

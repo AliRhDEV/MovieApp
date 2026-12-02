@@ -5,18 +5,20 @@
 @section('content')
     <header class="page-header">
         <div>
-            <a href="{{ route('admin.discussions.index') }}">{{ __('Back to discussions') }}</a>
+            <a class="back-link" href="{{ route('admin.discussions.index') }}">
+                <span class="dir-arrow">@include('partials.icon', ['name' => 'arrow-left'])</span> {{ __('Back to discussions') }}
+            </a>
             <h1>{{ $room->name }}</h1>
             <p class="page-subtitle">
                 {{ $room->movie?->title ?? __('General') }} · {{ $room->is_public ? __('Public') : __('Private') }}
             </p>
 
             @if ($room->closed_at)
-                <span class="badge badge-danger">
+                <span class="badge badge-danger room-status">
                     {{ __('Closed by :name on :date', ['name' => $room->closer?->name ?? __('a removed admin'), 'date' => $room->closed_at->translatedFormat('M j, Y')]) }}
                 </span>
             @else
-                <span class="badge badge-success">{{ __('Open') }}</span>
+                <span class="badge badge-success room-status">{{ __('Open') }}</span>
             @endif
         </div>
 
@@ -29,7 +31,7 @@
         </form>
     </header>
 
-    <form class="toolbar" method="GET" action="{{ route('admin.discussions.show', $room) }}">
+    <form class="toolbar admin-toolbar" method="GET" action="{{ route('admin.discussions.show', $room) }}">
         <label for="message-search">{{ __('Search by message text or author') }}</label>
         <input id="message-search" type="search" name="q" value="{{ $search }}" maxlength="255">
         <button class="btn btn-primary" type="submit">{{ __('Search') }}</button>
@@ -61,7 +63,7 @@
                             @endif
                         </td>
                         <td>{{ $message->user?->name ?? __('Removed member') }}</td>
-                        <td>{{ $message->created_at->translatedFormat('M j, Y H:i') }}</td>
+                        <td class="cell-nowrap">{{ $message->created_at->translatedFormat('M j, Y H:i') }}</td>
                         <td>
                             <span class="badge {{ $message->is_hidden ? 'badge-danger' : 'badge-success' }}">
                                 {{ $message->is_hidden ? __('Hidden') : __('Visible') }}
@@ -83,18 +85,18 @@
                             <form method="POST" action="{{ route($message->is_hidden ? 'admin.discussions.messages.restore' : 'admin.discussions.messages.hide', $message) }}">
                                 @csrf
                                 @method('PATCH')
-                                <button class="btn {{ $message->is_hidden ? 'btn-secondary' : 'btn-danger' }}" type="submit">
+                                <button class="btn btn-sm {{ $message->is_hidden ? 'btn-secondary' : 'btn-danger' }}" type="submit">
                                     {{ $message->is_hidden ? __('Restore') : __('Hide') }}
                                 </button>
                             </form>
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5">{{ __('No messages match your search.') }}</td></tr>
+                    <tr class="empty-row"><td colspan="5">{{ __('No messages match your search.') }}</td></tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 
-    {{ $messages->links() }}
+    @include('partials.simple-pager', ['paginator' => $messages])
 @endsection
