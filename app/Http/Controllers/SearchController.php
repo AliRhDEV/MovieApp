@@ -25,9 +25,11 @@ class SearchController extends Controller
 
         $validated = $request->validate([
             'q' => ['required', 'string', 'min:'.self::MIN, 'max:'.self::MAX],
+            // The actor connections pickers (S4-24) ask for a few more people than the top bar does.
+            'limit' => ['nullable', 'integer', 'min:1', 'max:8'],
         ]);
 
-        return response()->json($search->suggest($request->user(), $validated['q']));
+        return response()->json($search->suggest($request->user(), $validated['q'], (int) ($validated['limit'] ?? 3)));
     }
 
     /** GET /search?q=&type=&page= : full results, one tab per type (FR-3). */

@@ -47,6 +47,11 @@
                     <div class="person-favorite-action">
                         @include('people.partials.favorite-button', ['person' => $person, 'isFavorite' => $isFavorite])
                     </div>
+                    <p class="person-connections-link">
+                        <a class="btn btn-secondary" href="{{ route('connections.index', ['from' => $person['id']]) }}">
+                            @include('partials.icon', ['name' => 'users']) {{ __('See connections') }}
+                        </a>
+                    </p>
 
                     <div class="fact-grid facts">
                         <p class="fact"><strong>{{ __('Known for:') }}</strong> {{ ($person['known_for_department'] ?? '') ?: __('Not available') }}</p>
