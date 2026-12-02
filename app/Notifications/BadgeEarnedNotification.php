@@ -7,9 +7,7 @@ use Illuminate\Notifications\Notification;
 
 class BadgeEarnedNotification extends Notification
 {
-    public function __construct(private Badge $badge)
-    {
-    }
+    public function __construct(private Badge $badge) {}
 
     public function via(object $notifiable): array
     {

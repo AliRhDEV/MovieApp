@@ -59,6 +59,13 @@
             >
         </div>
 
+        <p class="hint terms-note">
+            {!! __('By creating an account you agree to the :terms and the :privacy.', [
+                'terms' => '<a href="'.e(route('pages.terms')).'" target="_blank" rel="noopener">'.e(__('Terms of use')).'</a>',
+                'privacy' => '<a href="'.e(route('pages.privacy')).'" target="_blank" rel="noopener">'.e(__('Privacy policy')).'</a>',
+            ]) !!}
+        </p>
+
         <button class="btn btn-primary" type="submit">{{ __('Register') }}</button>
     </form>
 

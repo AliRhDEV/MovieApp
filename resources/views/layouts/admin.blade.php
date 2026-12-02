@@ -48,12 +48,7 @@
         </div>
     </main>
 
-    <footer class="site-footer">
-        <div class="container">
-            <span>&copy; {{ date('Y') }} MovieApplication &middot; {{ __('Admin') }}</span>
-            <span>{{ __('This product uses the TMDB API but is not endorsed or certified by TMDB.') }}</span>
-        </div>
-    </footer>
+    @include('partials.footer', ['area' => __('Admin')])
 
     @stack('scripts')
 </body>

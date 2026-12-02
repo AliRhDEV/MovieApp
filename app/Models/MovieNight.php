@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use App\Observers\MovieNightObserver;
-use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use App\Support\MovieNightStatus;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
