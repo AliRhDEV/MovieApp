@@ -4,7 +4,5 @@ namespace App\Events;
 
 class BadgeActivityOccurred
 {
-    public function __construct(public int $userId, public string $trigger)
-    {
-    }
+    public function __construct(public int $userId, public string $trigger) {}
 }

@@ -35,20 +35,20 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PersonController;
+use App\Http\Controllers\PreferencesController;
 use App\Http\Controllers\RandomPickController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ReviewLikeController;
+use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\TwoFactorChallengeController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\UserBadgesController;
-use App\Http\Controllers\PreferencesController;
-use App\Http\Controllers\ReviewController;
-use App\Http\Controllers\ReviewLikeController;
 use App\Http\Controllers\UserConnectionsController;
 use App\Http\Controllers\UserProfileController;
 use App\Http\Controllers\WatchHistoryController;
 use App\Http\Controllers\WatchlistController;
 use App\Http\Controllers\YearInMoviesController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ThemeController;
 
 // Guest landing page; members are sent on to the app (S4-17).
 Route::get('/', LandingController::class)->name('home');

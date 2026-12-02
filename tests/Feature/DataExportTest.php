@@ -166,7 +166,7 @@ class DataExportTest extends TestCase
     {
         $path = tempnam(sys_get_temp_dir(), 'export-test-');
         file_put_contents($path, $content);
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
 
         try {
             $this->assertTrue($zip->open($path) === true);

@@ -20,7 +20,7 @@ class UserDataExportService
         }
 
         $zipPath = $this->temporaryFile();
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
 
         if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
             $this->cleanup();
