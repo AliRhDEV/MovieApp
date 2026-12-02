@@ -254,6 +254,7 @@ stages:
                   parameters:
                     appName: movieapp-g5-prod
                     environmentName: production
+                    backupDatabase: true
 
   - ${{ if eq(parameters.deployMonitoring, true) }}:
       - stage: Deploy_Monitoring

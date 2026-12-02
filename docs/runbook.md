@@ -93,7 +93,7 @@ AppServiceHTTPLogs
 | Area | First | Then |
 |---|---|---|
 | Hosting, pipeline, monitoring | Ali RAHAL | Ahmad DBOUK |
-| Database, backups | Ahmad DBOUK | Hussein HEJAZI |
+| Database, backups ([backup-and-restore.md](backup-and-restore.md)) | Ahmad DBOUK | Hussein HEJAZI |
 | TMDB, recommendations, search | Mohamadmehdi CHAMAS | Ali RAHAL |
 | Accounts, security | Ahmad DBOUK | Ali RAHAL |
 

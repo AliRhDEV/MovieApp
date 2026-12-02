@@ -1,0 +1,82 @@
+# S4-08 FR-3: restore drill. Run manually only. Restores a db-backup artifact from a production run
+# of "CI - Laravel tests" into a throw-away PostgreSQL container on the build agent, checks the
+# migrations and counts rows, and prints how long it took. The data never leaves Azure (BR-1):
+# the agent and the container are deleted when the run ends, and only counts are logged.
+#
+# How to run: Pipelines → "DB restore drill" → Run pipeline → Resources → ci → pick the
+# production run whose backup you want (it must have the db-backup artifact) → Run.
+trigger: none
+pr: none
+
+resources:
+  pipelines:
+    - pipeline: ci
+      source: CI - Laravel tests
+      branch: main
+
+pool:
+  vmImage: ubuntu-24.04
+
+variables:
+  DRILL_PORT: 55432
+  DRILL_PASSWORD: drill-only-not-secret
+
+steps:
+  - checkout: self
+
+  - download: ci
+    artifact: db-backup
+    displayName: Download db-backup from the chosen run
+
+  - bash: |
+      set -euo pipefail
+      echo "##vso[task.setvariable variable=DRILL_START]$(date +%s)"
+      ls -lh "$(Pipeline.Workspace)/ci/db-backup"
+      docker run -d --name restore-drill \
+        -e POSTGRES_PASSWORD="$DRILL_PASSWORD" \
+        -p "$DRILL_PORT:5432" \
+        -v "$(Pipeline.Workspace)/ci/db-backup:/backup:ro" \
+        postgres:17-alpine
+      for i in $(seq 1 30); do
+        docker exec restore-drill pg_isready -U postgres && break
+        sleep 2
+      done
+    displayName: Start an empty PostgreSQL 17
+
+  - bash: |
+      set -euo pipefail
+      file=$(ls "$(Pipeline.Workspace)"/ci/db-backup/*.dump | tail -n 1)
+      docker exec restore-drill pg_restore --clean --if-exists --no-owner --no-privileges \
+        --exit-on-error -U postgres -d postgres "/backup/$(basename "$file")"
+    displayName: Restore the backup
+
+  - bash: |
+      set -euo pipefail
+      php -m | grep -qi pdo_pgsql
+      composer install --no-interaction --no-progress --prefer-dist
+      cp .env.example .env
+      php artisan key:generate
+      php artisan migrate:status
+    displayName: Check migrations against the restored copy
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: $(DRILL_PORT)
+      DB_DATABASE: postgres
+      DB_USERNAME: postgres
+      DB_PASSWORD: $(DRILL_PASSWORD)
+      DB_SSLMODE: disable
+      DB_URL: ''
+
+  - bash: |
+      set -euo pipefail
+      for table in users reviews movie_lists movie_nights discussion_messages; do
+        count=$(docker exec restore-drill psql -U postgres -d postgres -tAc "select count(*) from public.$table")
+        echo "$table: $count"
+      done
+      echo "Drill duration: $(( $(date +%s) - DRILL_START )) s"
+    displayName: Count rows and time the drill
+
+  - bash: docker rm -f restore-drill || true
+    displayName: Remove the drill database
+    condition: always()
