@@ -751,8 +751,8 @@ button.btn {
 .empty-state .empty-icon {
     display: grid;
     place-items: center;
-    width: 52px;
-    height: 52px;
+    width: 48px;
+    height: 48px;
     margin-bottom: 6px;
     border-radius: 50%;
     background: var(--accent-soft);
@@ -761,6 +761,27 @@ button.btn {
 
 .empty-state .empty-icon svg { width: 24px; height: 24px; }
 .empty-state p { margin: 0; max-width: 52ch; }
+.empty-state .empty-title { font-weight: 600; color: var(--text); }
+.empty-state .empty-action { margin-top: 10px; }
+
+/* Submitting state (S4-18 FR-4, UI-2). */
+.spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-inline-end: 6px;
+    vertical-align: -2px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+/* Reduced motion: static dots instead of a spinning ring. */
+@media (prefers-reduced-motion: reduce) {
+    .spinner { width: auto; height: auto; border: 0; animation: none; }
+    .spinner::before { content: "•••"; letter-spacing: 1px; }
+}
 
 /* ---------- Forms ---------- */
 

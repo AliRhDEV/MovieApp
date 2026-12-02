@@ -20,10 +20,6 @@
         </div>
     </header>
 
-    @if (session('status'))
-        <p class="alert alert-success" role="status">{{ session('status') }}</p>
-    @endif
-
     {{-- UI-1: the plain token is shown once, right after it was created. --}}
     @if ($plainToken)
         <section class="panel api-token-new" data-feature="api-token-plain">
@@ -77,9 +73,8 @@
 
     <div class="section-title"><h2>{{ __('Your tokens') }}</h2></div>
     @if ($tokens->isEmpty())
-        <div class="empty-state">
-            <p>{{ __('You have no API tokens.') }}</p>
-        </div>
+        <x-empty-state icon="lock" :title="__('You have no API tokens.')"
+            :action="['label' => __('Create a token'), 'url' => '#token-name']" />
     @else
         <div class="table-wrap">
             <table class="table" data-feature="api-token-list">

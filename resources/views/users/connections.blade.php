@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', ($kind === 'followers' ? __('Followers') : __('Following')).' | '.$profileUser->name)
+@section('title', ($kind === 'followers' ? __('Followers') : __('Following')).' · '.$profileUser->name)
 @section('container', 'container-narrow')
 
 @section('content')
@@ -30,10 +30,8 @@
                 <a class="name" href="{{ route('users.show', ['user' => $member->id]) }}">{{ $member->name }}</a>
             </article>
         @empty
-            <div class="empty-state">
-                <span class="empty-icon">@include('partials.icon', ['name' => 'users'])</span>
-                <p>{{ $kind === 'followers' ? __('No followers yet.') : __('Not following anyone yet.') }}</p>
-            </div>
+            <x-empty-state icon="users" :title="$kind === 'followers' ? __('No followers yet.') : __('Not following anyone yet.')"
+                :action="['label' => __('Find people to follow'), 'url' => route('users.suggestions')]" />
         @endforelse
     </div>
 

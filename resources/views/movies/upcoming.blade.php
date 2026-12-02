@@ -11,23 +11,11 @@
         </div>
     </header>
 
-    @if($errors->any())
-        <div class="alert alert-error" role="alert">
-            <div>
-                @foreach($errors->all() as $message)
-                    <p>{{ $message }}</p>
-                @endforeach
-            </div>
-        </div>
-    @endif
-
     @if($error)
-        <p class="alert alert-error" role="alert">{{ $error }}</p>
+        <x-tmdb-unavailable :message="$error" />
     @elseif(count($movies) === 0)
-        <div class="empty-state">
-            <span class="empty-icon">@include('partials.icon', ['name' => 'calendar'])</span>
-            <p>{{ __('No upcoming movies found. Please check back later.') }}</p>
-        </div>
+        <x-empty-state icon="calendar" :title="__('No upcoming movies found. Please check back later.')"
+            :action="['label' => __('Browse movies'), 'url' => route('movies.index')]" />
     @else
         <div class="movie-grid">
             @foreach($movies as $movie)

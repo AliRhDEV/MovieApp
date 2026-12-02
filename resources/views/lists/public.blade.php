@@ -24,19 +24,12 @@
         @endif
         <button class="btn btn-primary" type="submit">{{ __('Search') }}</button>
     </form>
-    @error('search') <div class="alert alert-error" role="alert">{{ $message }}</div> @enderror
 
     @if($lists->isEmpty())
-        <div class="empty-state">
-            <span class="empty-icon">@include('partials.icon', ['name' => 'globe'])</span>
-            <p>
-                @if($search !== '')
-                    {{ __('No public lists match ":search".', ['search' => $search]) }}
-                @else
-                    {{ __('No public lists yet. Make one of your lists public to share it here.') }}
-                @endif
-            </p>
-        </div>
+        <x-empty-state icon="globe"
+            :title="$search !== '' ? __('No public lists match :search.', ['search' => '«'.$search.'»']) : __('No public lists yet.')"
+            :text="$search !== '' ? __('Try a different search.') : __('Make one of your lists public to share it here.')"
+            :action="$search !== '' ? ['label' => __('Clear search'), 'url' => route('lists.public')] : ['label' => __('Create a list'), 'url' => route('lists.create')]" />
     @else
         <div class="grid-cards">
             @foreach($lists as $list)

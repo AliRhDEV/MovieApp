@@ -12,26 +12,13 @@
         </div>
     </header>
 
-    @if(session('status'))
-        <div class="alert alert-success" role="status">{{ session('status') }}</div>
-    @endif
-
     @include('feed.partials.who-to-follow')
 
     @if($activities->isEmpty())
-        <div class="empty-state">
-            <span class="empty-icon">@include('partials.icon', ['name' => 'users'])</span>
-            @if($followingCount === 0)
-                <p>
-                    {{ __('You are not following anyone yet. Open a member\'s profile and press Follow, for example from the') }}
-                    <a href="{{ route('lists.public') }}">{{ __('public lists') }}</a> {{ __('page, and their activity will appear here.') }}
-                </p>
-            @else
-                <p>
-                    {{ __('Nothing to show yet. The members you follow have not shared any public reviews or lists.') }}
-                </p>
-            @endif
-        </div>
+        <x-empty-state icon="users"
+            :title="$followingCount === 0 ? __('Your feed is empty') : __('Nothing to show yet')"
+            :text="$followingCount === 0 ? __('Follow people to see their reviews and lists here.') : __('The members you follow have not shared any public reviews or lists.')"
+            :action="['label' => __('Find people to follow'), 'url' => route('users.suggestions')]" />
     @else
         <div class="timeline">
             @foreach($activities as $activity)

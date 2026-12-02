@@ -16,15 +16,11 @@
         </div>
     </header>
 
-    @if(session('status'))
-        <div class="alert alert-success" role="status">{{ session('status') }}</div>
-    @endif
-
     @if($rooms->isEmpty())
-        <div class="empty-state">
-            <span class="empty-icon">@include('partials.icon', ['name' => 'message'])</span>
-            <p>{{ $movie ? __('No rooms for this movie yet.') : __('You have not joined any discussion yet. Open a movie and join or start a room.') }}</p>
-        </div>
+        <x-empty-state icon="message"
+            :title="$movie ? __('No rooms for this movie yet.') : __('You have not joined any discussion yet.')"
+            :text="$movie ? __('Start the first room from the movie page.') : __('Open a movie to join or start a room.')"
+            :action="$movie ? ['label' => __('Open the movie'), 'url' => route('movies.show', ['id' => $movie->tmdb_id])] : ['label' => __('Open a movie'), 'url' => route('movies.index')]" />
     @else
         <div class="grid-cards">
             @foreach($rooms as $room)

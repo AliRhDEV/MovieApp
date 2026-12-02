@@ -124,6 +124,8 @@ class Sprint2AliCrossFeatureTest extends TestCase
             ->delete(route('admin.movies.destroy', $movie), ['confirm_delete' => 1])
             ->assertRedirect(route('admin.movies.index'));
 
+        // The test shares one session: drop the admin's «deleted» flash before the author looks.
+        $this->flushSession();
         $this->actingAs($author)->get(route('history.index'))
             ->assertOk()->assertDontSee('New Cross Test Title');
         $this->actingAs($viewer)->get(route('feed.index'))

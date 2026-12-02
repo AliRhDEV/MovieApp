@@ -2,12 +2,6 @@
 @php $myLists = $myLists ?? collect(); @endphp
 
 <div class="add-to-list" data-feature="add-to-list">
-    @if(session('list_status'))
-        <p class="list-message success">{{ session('list_status') }}</p>
-    @endif
-    @if(session('list_error'))
-        <p class="list-message error">{{ session('list_error') }}</p>
-    @endif
     @error('list_id')
         <p class="list-message error">{{ __('Please choose a list.') }}</p>
     @enderror

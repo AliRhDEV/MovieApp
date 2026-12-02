@@ -3,7 +3,7 @@
 <head>
     @include('partials.head')
 
-    <title>@yield('title', __('Admin')) | MovieApplication</title>
+    <title>@yield('title', __('Admin')) · MovieApplication</title>
 
     @stack('styles')
 </head>
@@ -42,19 +42,7 @@
                 @endforeach
             </nav>
 
-            @if (session('status'))
-                <p class="alert alert-success" role="status">{{ session('status') }}</p>
-            @endif
-
-            @if ($errors->any())
-                <div class="alert alert-error" role="alert">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+            <x-flash />
 
             @yield('content')
         </div>

@@ -20,15 +20,10 @@
         @endif
     </header>
 
-    @if(session('status'))
-        <div class="alert alert-success" role="status">{{ session('status') }}</div>
-    @endif
-
     @if($notifications->isEmpty())
-        <div class="empty-state">
-            <span class="empty-icon">@include('partials.icon', ['name' => 'bell'])</span>
-            <p>{{ __('No notifications yet. You will see new followers and likes on your reviews here.') }}</p>
-        </div>
+        <x-empty-state icon="bell" :title="__('No notifications yet.')"
+            :text="__('You will see new followers and likes on your reviews here.')"
+            :action="['label' => __('Find people to follow'), 'url' => route('users.suggestions')]" />
     @else
         <ul class="notif-list">
             @foreach($notifications as $notification)

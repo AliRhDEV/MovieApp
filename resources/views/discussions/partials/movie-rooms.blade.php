@@ -1,19 +1,13 @@
 {{-- "Discussions" section on the movie page (S3-11). --}}
 <div class="section-title"><h2 id="discussions">{{ __('Discussions') }}</h2></div>
 
-@if(session('discussion_error'))
-    <div class="alert alert-error" role="alert">{{ session('discussion_error') }}</div>
-@endif
 
 <div class="discussions-layout">
     <div>
         @forelse($discussionRooms as $room)
             @include('discussions.partials.room-card', ['room' => $room])
         @empty
-            <div class="empty-state">
-                <span class="empty-icon">@include('partials.icon', ['name' => 'message'])</span>
-                <p>{{ __('No discussions yet. Start the first one.') }}</p>
-            </div>
+            <x-empty-state icon="message" :title="__('No discussions yet. Start the first one.')" />
         @endforelse
 
         @if($discussionCount > 0)

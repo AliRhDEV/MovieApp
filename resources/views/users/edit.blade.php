@@ -16,20 +16,6 @@
         </div>
     </header>
 
-    @if(session('status'))
-        <p class="alert alert-success" role="status">{{ session('status') }}</p>
-    @endif
-
-    @if($errors->any())
-        <div class="alert alert-error" role="alert">
-            <ul>
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     <form
         class="panel"
         method="POST"
@@ -167,7 +153,7 @@
     <div class="panel">
         <p>{{ __('Save a copy of your profile, reviews, lists, watchlist, watch history, follows, movie nights, messages and preferences.') }}</p>
         <p class="hint">{{ __('Your download is a ZIP containing JSON and CSV files. You may be asked to confirm your password first.') }}</p>
-        <form method="POST" action="{{ route('profile.export') }}">
+        <form data-no-lock method="POST" action="{{ route('profile.export') }}">
             @csrf
             <button class="btn btn-secondary" type="submit">{{ __('Download my data (.zip)') }}</button>
         </form>
