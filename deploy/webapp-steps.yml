@@ -3,6 +3,10 @@ parameters:
     type: string
   - name: environmentName
     type: string
+  # S4-08: dump the database before the new version starts (startup.sh runs migrate --force).
+  - name: backupDatabase
+    type: boolean
+    default: false
 
 steps:
   - download: none
@@ -13,6 +17,54 @@ steps:
       buildType: current
       artifactName: app
       targetPath: $(Pipeline.Workspace)/app
+
+  - ${{ if eq(parameters.backupDatabase, true) }}:
+      # S4-08 FR-2: logical backup before anything changes. set -e: a failed dump stops the deploy,
+      # so the new version (and its migrations) never starts without a backup (AC-2).
+      # pg_dump runs in the official postgres:17 image, so no client install is needed and the
+      # client is never older than the Supabase server. Nothing secret is printed.
+      - bash: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$BACKUP_DIR"
+          file="backup-${BUILD_NUMBER}.dump"
+          start=$SECONDS
+
+          docker run --rm \
+            -e PGPASSWORD -e PGSSLMODE \
+            -v "$BACKUP_DIR:/backup" \
+            postgres:17-alpine \
+            pg_dump --format=custom --no-owner --no-privileges --schema=public \
+              --host="$DB_HOST" --port="$DB_PORT" --username="$DB_USERNAME" --dbname="$DB_DATABASE" \
+              --file="/backup/$file"
+
+          # A dump that pg_restore cannot read, or one without table data, counts as a failure.
+          tables=$(docker run --rm -v "$BACKUP_DIR:/backup" postgres:17-alpine \
+            pg_restore --list "/backup/$file" | grep -c "TABLE DATA" || true)
+          if [ "$tables" -lt 10 ]; then
+            echo "##vso[task.logissue type=error]Backup has only $tables tables with data."
+            exit 1
+          fi
+
+          echo "Backup $file: $(du -h "$BACKUP_DIR/$file" | cut -f1), $tables tables, $((SECONDS - start)) s"
+        displayName: Back up database (pg_dump)
+        env:
+          BACKUP_DIR: $(Pipeline.Workspace)/db-backup
+          BUILD_NUMBER: $(Build.BuildNumber)
+          DB_HOST: $(DB_HOST)
+          DB_PORT: $(DB_PORT)
+          DB_DATABASE: $(DB_DATABASE)
+          DB_USERNAME: $(DB_USERNAME)
+          PGPASSWORD: $(DB_PASSWORD)
+          PGSSLMODE: require
+
+      # Kept with the pipeline run (Project settings → Pipelines → Settings → retention, 30 days).
+      # Contains personal data: it stays in this restricted project, never on laptops (BR-1).
+      - task: PublishPipelineArtifact@1
+        displayName: Publish database backup
+        inputs:
+          targetPath: $(Pipeline.Workspace)/db-backup
+          artifact: db-backup
 
   - task: AzureCLI@2
     displayName: Configure website
