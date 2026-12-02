@@ -45,6 +45,8 @@
                         <span class="activity-icon blue">@include('partials.icon', ['name' => 'user'])</span>
                     @elseif($kind === 'review_liked')
                         <span class="activity-icon red">@include('partials.icon', ['name' => 'heart'])</span>
+                    @elseif(in_array($kind, ['review_commented', 'comment_replied'], true))
+                        <span class="activity-icon blue">@include('partials.icon', ['name' => 'message'])</span>
                     @elseif($kind === 'badge_earned')
                         <span class="activity-icon">@include('partials.icon', ['name' => 'star'])</span>
                     @elseif($kind === 'movie_night_invited')
@@ -76,6 +78,19 @@
                                     : $movieTitle;
                             @endphp
                             {!! __(':actor liked your review of :movie.', ['actor' => $actorHtml, 'movie' => $movieHtml]) !!}
+                        @elseif(in_array($kind, ['review_commented', 'comment_replied'], true))
+                            @php
+                                // S4-01: the movie title links to the comments of that review.
+                                $movieTitle = e($data['movie_title'] ?? __('a movie'));
+                                $movieHtml = !empty($data['review_id'])
+                                    ? '<a href="'.e(route('comments.index', ['review' => $data['review_id']]).'#comment-'.($data['comment_id'] ?? '')).'">'.$movieTitle.'</a>'
+                                    : $movieTitle;
+                            @endphp
+                            @if($kind === 'review_commented')
+                                {!! __(':actor commented on your review of :movie.', ['actor' => $actorHtml, 'movie' => $movieHtml]) !!}
+                            @else
+                                {!! __(':actor replied to your comment on :movie.', ['actor' => $actorHtml, 'movie' => $movieHtml]) !!}
+                            @endif
                         @elseif($kind === 'badge_earned' && $badgeName)
                             {{ __('You earned the :badge badge!', ['badge' => __($badgeName)]) }}
                         @elseif(in_array($kind, $newKinds, true))

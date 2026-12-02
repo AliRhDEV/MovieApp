@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminCommentController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminDiscussionController;
 use App\Http\Controllers\AdminMovieController;
@@ -38,6 +39,7 @@ use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\PreferencesController;
 use App\Http\Controllers\RandomPickController;
+use App\Http\Controllers\ReviewCommentController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewLikeController;
 use App\Http\Controllers\SearchController;
@@ -235,6 +237,24 @@ Route::middleware('auth')->group(function () {
     Route::delete('/reviews/{review}/likes', [ReviewLikeController::class, 'destroy'])
         ->whereNumber('review')
         ->name('reviews.unlike');
+
+    // Comments on reviews (S4-01). Posting: 20 a minute for each member (NFR-2).
+    Route::get('/reviews/{review}/comments', [ReviewCommentController::class, 'index'])
+        ->whereNumber('review')
+        ->name('comments.index');
+
+    Route::post('/reviews/{review}/comments', [ReviewCommentController::class, 'store'])
+        ->whereNumber('review')
+        ->middleware('throttle:review-comments')
+        ->name('comments.store');
+
+    Route::put('/comments/{comment}', [ReviewCommentController::class, 'update'])
+        ->whereNumber('comment')
+        ->name('comments.update');
+
+    Route::delete('/comments/{comment}', [ReviewCommentController::class, 'destroy'])
+        ->whereNumber('comment')
+        ->name('comments.destroy');
 
     Route::get('/watchlist', [WatchlistController::class, 'index'])
         ->name('watchlist.index');
@@ -518,6 +538,14 @@ Route::middleware('auth')->group(function () {
             Route::patch('/reviews/{review}/restore', [AdminReviewController::class, 'restore'])
                 ->whereNumber('review')
                 ->name('reviews.restore');
+
+            Route::patch('/comments/{comment}/hide', [AdminCommentController::class, 'hide'])
+                ->whereNumber('comment')
+                ->name('comments.hide');
+
+            Route::patch('/comments/{comment}/restore', [AdminCommentController::class, 'restore'])
+                ->whereNumber('comment')
+                ->name('comments.restore');
 
             Route::get('/discussions', [AdminDiscussionController::class, 'index'])
                 ->name('discussions.index');

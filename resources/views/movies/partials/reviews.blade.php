@@ -17,6 +17,7 @@
         <x-review-body :review="$review" body-class="review-body" />
         <div class="helpful-action">
             <span>{{ __(':count helpful', ['count' => $review->likes_count]) }}</span>
+            <span>{{ __('Comments: :count', ['count' => $review->comments_count]) }}</span>
             @if($review->user_id !== auth()->id())
                 <form action="{{ route($review->liked_by_me ? 'reviews.unlike' : 'reviews.like', $review) }}" method="POST">
                     @csrf
@@ -31,6 +32,12 @@
                 </form>
             @endif
         </div>
+        @include('reviews.partials.comments', [
+            'review' => $review,
+            'comments' => $review->relationLoaded('previewComments') ? $review->previewComments : collect(),
+            'total' => (int) $review->comments_count,
+            'showAllLink' => true,
+        ])
     </article>
 @empty
     <div class="empty-state">

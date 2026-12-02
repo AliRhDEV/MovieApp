@@ -2,13 +2,6 @@
 
 @section('title', $person['name'] ?? __('Person'))
 
-@push('styles')
-    <style>
-        .person-bio { white-space: pre-line; max-width: 760px; }
-        .person-bio-more summary { cursor: pointer; color: var(--accent); font-weight: 600; margin-top: 8px; }
-    </style>
-@endpush
-
 @section('content')
     <a class="back-link" href="{{ route('movies.index') }}">
         <span class="dir-arrow">@include('partials.icon', ['name' => 'arrow-left'])</span> {{ __('Back to movies') }}
@@ -28,7 +21,7 @@
             $bioShort = \Illuminate\Support\Str::limit($bio, 700);
         @endphp
 
-        <section class="movie-hero">
+        <section class="movie-hero person-hero">
             <div class="hero-inner">
                 <div class="hero-poster">
                     @if($photoUrl)
@@ -79,18 +72,26 @@
             </div>
         </section>
 
-        <div class="section-title"><h2>{{ __('Known for') }}</h2></div>
-        @if(count($knownFor))
-            <div class="movie-grid">
-                @foreach($knownFor as $movie)
-                    @include('movies.partials.movie-card', [
-                        'movie' => $movie,
-                        'subtitle' => $movie['role'],
-                    ])
-                @endforeach
-            </div>
-        @else
-            <p class="empty-state">{{ __('Not available') }}</p>
-        @endif
+        <section class="movie-row" aria-labelledby="known-for">
+            <div class="row-head"><h2 id="known-for">{{ __('Known for') }}</h2></div>
+            @if(count($knownFor))
+                <div class="rail-wrap" data-rail>
+                    <button class="rail-btn prev" type="button" aria-label="{{ __('Scroll back') }}">@include('partials.icon', ['name' => 'chevron-left'])</button>
+                    <div class="rail">
+                        @foreach($knownFor as $movie)
+                            @include('movies.partials.movie-card', [
+                                'movie' => $movie,
+                                'subtitle' => $movie['role'],
+                            ])
+                        @endforeach
+                    </div>
+                    <button class="rail-btn next" type="button" aria-label="{{ __('Scroll forward') }}">@include('partials.icon', ['name' => 'chevron-right'])</button>
+                </div>
+            @else
+                <p class="empty-state">{{ __('Not available') }}</p>
+            @endif
+        </section>
+
+        @include('movies.partials.preview-dialog')
     @endif
 @endsection

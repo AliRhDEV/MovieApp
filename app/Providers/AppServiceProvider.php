@@ -11,6 +11,7 @@ use App\Models\WatchHistory;
 use App\Services\ActivityHeatmapService;
 use App\Services\Ai\FakeAiClient;
 use App\Services\Ai\GeminiClient;
+use App\Services\Ai\OpenAiClient;
 use App\Services\MovieApiService;
 use App\Services\YearStatsService;
 use App\Support\MovieNightStatus;
@@ -38,7 +39,13 @@ class AppServiceProvider extends ServiceProvider
         // AI provider for the assistant and the review summaries (S4-21 NFR-1).
         $this->app->singleton(AiClient::class, fn () => match (config('ai.provider')) {
             'fake' => new FakeAiClient(configured: false),
-            default => new GeminiClient(
+            'gemini' => new GeminiClient(
+                config('ai.api_key'),
+                (string) config('ai.model'),
+                (string) config('ai.base_url'),
+                (int) config('ai.timeout'),
+            ),
+            default => new OpenAiClient(
                 config('ai.api_key'),
                 (string) config('ai.model'),
                 (string) config('ai.base_url'),
@@ -55,6 +62,10 @@ class AppServiceProvider extends ServiceProvider
         // Two-factor code step (S3-34 FR-2): 5 tries a minute for each pending login, the 6th gets 429.
         RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)
             ->by('two-factor|'.$request->session()->get('login.id').'|'.$request->ip()));
+
+        // Comments on reviews (S4-01 NFR-2): 20 a minute for each member, the 21st gets 429.
+        RateLimiter::for('review-comments', fn (Request $request) => Limit::perMinute(20)
+            ->by('review-comments|'.($request->user()?->id ?? $request->ip())));
 
         // Public API (S4-06 FR-2): 60 requests a minute for each token, the 61st gets 429.
         RateLimiter::for('api-token', fn (Request $request) => Limit::perMinute(60)

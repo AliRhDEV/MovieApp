@@ -15,7 +15,7 @@
         </div>
     </header>
 
-    <form class="panel" method="POST" action="{{ route('lists.store') }}">
+    <form class="panel form-card" method="POST" action="{{ route('lists.store') }}">
         @include('lists.partials.form')
         <div class="form-actions">
             <button class="btn btn-primary" type="submit">{{ __('Create list') }}</button>

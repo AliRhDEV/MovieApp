@@ -11,7 +11,7 @@
     </header>
 
     <form
-        class="toolbar user-search"
+        class="toolbar admin-toolbar user-search"
         method="GET"
         action="{{ route('admin.users.index') }}"
     >
@@ -47,7 +47,7 @@
                 @forelse ($users as $user)
                     <tr>
                         <td>
-                            <div style="display:flex; align-items:center; gap:10px;">
+                            <div class="user-cell">
                                 <span class="avatar avatar-sm" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
                                 <span>
                                     <a href="{{ route('users.show', ['user' => $user->id]) }}">
@@ -72,7 +72,7 @@
                         </td>
                         <td>
                             @if (auth()->user()->is($user))
-                                <span class="faint text-sm">{{ __('Your own account is protected.') }}</span>
+                                <span class="faint text-sm protected-note">@include('partials.icon', ['name' => 'lock']) {{ __('Your own account is protected.') }}</span>
                             @else
                                 <div class="cell-actions">
                                     @if ($user->is_blocked)

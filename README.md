@@ -78,6 +78,32 @@ data. The S2-04 seeder adds records without resetting the database.
 
 To check the seed data in MySQL Workbench, run `docs/verify-sprint2-seed.sql`.
 
+### Showcase data (full demo)
+
+For demos and screenshots, `ShowcaseSeeder` fills every feature with realistic
+data. It includes 30 members with names, bios, languages and themes, and 68 real
+movies with posters, trailers, directors and cast. It also adds follows, a busy
+feed, reviews and likes, watch history, watchlists, shared lists, movie nights in
+every status, discussion rooms, badges, notifications and AI review summaries.
+
+    php artisan db:seed --class=ShowcaseSeeder
+
+It runs only in `local`, `testing` and `staging`, inside one transaction, and it
+can run again without duplicating anything. Coordinate with the team before
+running it against shared Development. The content lives in
+`database/seeders/Showcase/data/`. Every account uses the password `password`.
+
+| Account | Email | What it shows |
+|---|---|---|
+| Admin | `rita.azar@example.test` | Moderation, hidden review and message, AI usage |
+| Power user | `karim.nassar@example.test` | All 10 badges, 25 followers, hosts movie nights |
+| Busy feed | `lea.haddad@example.test` | Feed, shared lists, planning a movie night |
+| New member | `elias.saad@example.test` | Onboarding, empty feed, follow suggestions |
+| Private profile | `zeina.khoury@example.test` | Hidden profile, large watchlist |
+| Blocked | `victor.hale@example.test` | Blocked spam account |
+
+Test: `php artisan test --filter=ShowcaseSeederTest`.
+
 ### Run Locally
 
     php artisan serve
@@ -566,11 +592,11 @@ Full reference with curl examples: [docs/api.md](docs/api.md).
 
 **Ask MovieApp** (`/assistant`) turns a sentence such as «a short sci-fi movie with a twist ending»
 into 6 real TMDB movies with a reason each, and the movie page shows **What members say**, a short
-AI summary of the reviews. The model (Google Gemini) never invents movies: it only parses the
+AI summary of the reviews. The model (OpenAI by default, Gemini optional) never invents movies: it only parses the
 request and explains TMDB results. 20 questions per member per day, every call logged in
 `ai_requests`.
 
-Set `AI_API_KEY` in `.env` (free key from Google AI Studio) and run `php artisan migrate`; without
+Set `AI_API_KEY` in `.env` (an OpenAI key; `AI_PROVIDER=gemini` takes a Google AI Studio key) and run `php artisan migrate`; without
 a key both features switch themselves off. Details: [docs/ai-assistant.md](docs/ai-assistant.md).
 
 ## End-to-end browser tests (S3-14)

@@ -48,6 +48,12 @@ class Review extends Model
         return $this->hasMany(ReviewLike::class);
     }
 
+    /** Comments and replies (S4-01). */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(ReviewComment::class);
+    }
+
     public function likedByUsers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'review_likes')->withTimestamps();

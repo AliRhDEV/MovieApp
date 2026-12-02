@@ -6,17 +6,23 @@
  * With no key the features switch themselves off: the assistant shows a fallback
  * message and the movie page hides the summary card (FR-9).
  */
+
+// openai (OpenAI API), gemini (Google Gemini API) or fake (tests and e2e).
+// Adding a provider needs one new AiClient class.
+$provider = env('AI_PROVIDER', 'openai');
+
 return [
 
-    // gemini (Google Gemini API) or fake (tests and e2e). Adding a provider needs one new AiClient class.
-    'provider' => env('AI_PROVIDER', 'gemini'),
+    'provider' => $provider,
 
-    'api_key' => env('AI_API_KEY', env('GEMINI_API_KEY')),
+    'api_key' => env('AI_API_KEY', $provider === 'gemini' ? env('GEMINI_API_KEY') : env('OPENAI_API_KEY')),
 
-    // A small, fast model for every call (NFR-3). Any model name from Google AI Studio works here.
-    'model' => env('AI_MODEL', 'gemini-flash-latest'),
+    // A small, fast model for every call (NFR-3). Any model name of the chosen provider works here.
+    'model' => env('AI_MODEL', $provider === 'gemini' ? 'gemini-flash-latest' : 'gpt-4.1-mini'),
 
-    'base_url' => env('AI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
+    'base_url' => env('AI_BASE_URL', $provider === 'gemini'
+        ? 'https://generativelanguage.googleapis.com/v1beta'
+        : 'https://api.openai.com/v1'),
 
     'timeout' => (int) env('AI_TIMEOUT', 15),
 

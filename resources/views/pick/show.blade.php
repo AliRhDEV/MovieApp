@@ -14,20 +14,8 @@
 @endphp
 
 @section('content')
-    @push('styles')
-        <style>
-            /* A short "shuffle" flourish when a new pick lands (UI-1), skipped for reduced motion. */
-            @media (prefers-reduced-motion: no-preference) {
-                .pick-card { animation: pick-shuffle 0.4s ease-out; }
-                @keyframes pick-shuffle {
-                    0% { opacity: 0; transform: translateY(8px) scale(0.98); }
-                    100% { opacity: 1; transform: translateY(0) scale(1); }
-                }
-            }
-        </style>
-    @endpush
-
-    <header class="page-header">
+    {{-- The short "shuffle" flourish when a new pick lands (UI-1) lives in ui-movies.css (.pick-card). --}}
+    <header class="page-header page-intro">
         <div>
             <span class="eyebrow">@include('partials.icon', ['name' => 'film']) {{ __('Pick for me') }}</span>
             <h1>{{ $source === 'list' ? __('From ":title"', ['title' => $list->title]) : __('From your watchlist') }}</h1>

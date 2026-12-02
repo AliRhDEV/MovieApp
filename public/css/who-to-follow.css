@@ -1,7 +1,15 @@
-/* S3-24: «Who to follow» card and page. Kept in its own file so it never conflicts with other app.css changes. */
+/* S3-24: «Who to follow» card and page. Kept in its own file so it never conflicts with other app.css changes.
+   Theme tokens only (ThemeColoursTest). The Cinema layout of the feed lives in ui-social.css. */
 .who-to-follow { margin-bottom: 20px; }
-.who-to-follow-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
-.who-to-follow-head h2 { font-size: 17px; margin: 0; }
+.who-to-follow-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.who-to-follow-head h2 { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; margin: 0; }
+.who-to-follow-head h2 svg { width: 18px; height: 18px; color: var(--accent); }
+.who-to-follow-head a { font-size: 13.5px; font-weight: 700; }
+.who-to-follow .stack { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.who-to-follow .suggestion-row { padding: 10px 8px; background: transparent; border-color: transparent; }
+.who-to-follow .suggestion-row:hover { background: var(--surface-2); border-color: transparent; }
 .suggestion-row { align-items: center; }
 .suggestion-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
-.suggestion-row form { margin: 0; }
+.suggestion-text .name { overflow-wrap: anywhere; line-height: 1.3; }
+.suggestion-text .muted { line-height: 1.4; }
+.suggestion-row form { margin: 0; flex: none; }

@@ -5,9 +5,9 @@
     $hasAnyProvider = !empty($whereToWatch['stream']) || !empty($whereToWatch['rent']) || !empty($whereToWatch['buy']);
 @endphp
 
-<div class="section-title"><h2 id="where-to-watch">{{ __('Where to watch') }}</h2></div>
+<section class="card where-to-watch" aria-labelledby="where-to-watch">
+    <h2 class="card-heading" id="where-to-watch">@include('partials.icon', ['name' => 'play']) {{ __('Where to watch') }}</h2>
 
-<div class="where-to-watch">
     <form class="where-to-watch-region" method="GET" action="{{ route('movies.show', ['id' => $movie['id']]) }}">
         <label for="where-to-watch-region-select">{{ __('Country') }}</label>
         <select id="where-to-watch-region-select" name="region">
@@ -28,7 +28,7 @@
             @if(!empty($whereToWatch[$group]))
                 <div class="where-to-watch-row">
                     <span class="where-to-watch-label muted text-sm">{{ $label }}</span>
-                    <div class="chips">
+                    <div class="chips provider-list">
                         @foreach($whereToWatch[$group] as $provider)
                             <a class="chip provider-chip"
                                href="{{ $whereToWatch['link'] ?? '#' }}"
@@ -36,7 +36,7 @@
                                 @if(!empty($provider['logo_path']))
                                     <img class="provider-logo"
                                          src="https://image.tmdb.org/t/p/w92{{ $provider['logo_path'] }}"
-                                         alt="{{ $provider['provider_name'] ?? '' }}" loading="lazy">
+                                         alt="" loading="lazy">
                                 @endif
                                 {{ $provider['provider_name'] ?? '' }}
                             </a>
@@ -50,4 +50,4 @@
     <p class="attribution muted text-sm">
         {{ __('Streaming data by') }} <a href="https://www.justwatch.com/" target="_blank" rel="noopener">JustWatch</a>.
     </p>
-</div>
+</section>

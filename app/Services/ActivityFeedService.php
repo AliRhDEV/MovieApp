@@ -40,6 +40,7 @@ class ActivityFeedService
             ->whereIn('user_id', $authorIds)
             ->where('is_hidden', false)
             ->with('movie')
+            ->withCount(['likes', 'comments'])
             ->latest()
             ->limit(self::SOURCE_LIMIT)
             ->get();
