@@ -198,6 +198,7 @@ class UserProfileController extends Controller
             $reviews = $user->reviews()
                 ->where('is_hidden', false)
                 ->with('movie')
+                ->withCount(['likes', 'comments'])
                 ->latest()
                 ->limit(10)
                 ->get();

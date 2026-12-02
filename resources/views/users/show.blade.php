@@ -121,6 +121,9 @@
                                         <span>{{ __('Rating: :value', ['value' => $review->rating]) }}</span>
                                         <span class="dot"></span>
                                         <span>{{ $review->created_at->diffForHumans() }}</span>
+                                        <span class="dot"></span>
+                                        <span>{{ __(':count helpful', ['count' => $review->likes_count]) }}</span>
+                                        <a href="{{ route('comments.index', $review) }}">{{ __('Comments: :count', ['count' => $review->comments_count]) }}</a>
                                     </p>
                                     <x-review-body :review="$review" :limit="300" />
                                 </div>

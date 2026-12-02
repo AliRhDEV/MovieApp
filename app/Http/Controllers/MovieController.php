@@ -6,6 +6,7 @@ use App\Models\Movie;
 use App\Models\MovieList;
 use App\Services\DiscussionService;
 use App\Services\MovieApiService;
+use App\Services\ReviewCommentService;
 use App\Services\ReviewSummaryService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -228,7 +229,7 @@ class MovieController extends Controller
                 ->where('is_hidden', false)
                 ->when($sentiment, fn ($query) => $query->where('sentiment', $sentiment))
                 ->with('user')
-                ->withCount('likes')
+                ->withCount(['likes', 'comments'])
                 ->withExists(['likes as liked_by_me' => fn ($query) => $query->where('user_id', auth()->id())]);
 
             if ($reviewSort === 'helpful') {
@@ -242,6 +243,10 @@ class MovieController extends Controller
                 ->orderByDesc('id')
                 ->paginate(10, ['*'], 'page', null, $reviewTotal)
                 ->appends(array_filter(['sort' => $reviewSort, 'sentiment' => $sentiment]));
+
+            if ($reviews) {
+                app(ReviewCommentService::class)->attachPreview($reviews->getCollection());
+            }
 
             return response()->view('movies.show', [
                 'movie' => $movie,

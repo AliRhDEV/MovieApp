@@ -54,6 +54,11 @@
                                     </h2>
                                     <p class="feed-stars stars" aria-hidden="true">{{ str_repeat('★', (int) $item->rating) }}<span class="off">{{ str_repeat('★', max(0, 5 - (int) $item->rating)) }}</span></p>
                                     <x-review-body :review="$item" :limit="300" body-class="text" />
+                                    <p class="meta">
+                                        <span>{{ __(':count helpful', ['count' => $item->likes_count]) }}</span>
+                                        <span class="dot"></span>
+                                        <a href="{{ route('comments.index', $item) }}">{{ __('Comments: :count', ['count' => $item->comments_count]) }}</a>
+                                    </p>
                                 </div>
                                 <a class="feed-poster" href="{{ route('movies.show', ['id' => $item->movie->tmdb_id]) }}" tabindex="-1" aria-hidden="true">
                                     @include('users.partials.poster', ['movie' => $item->movie])
