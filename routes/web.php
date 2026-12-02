@@ -39,6 +39,7 @@ use App\Http\Controllers\PreferencesController;
 use App\Http\Controllers\RandomPickController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewLikeController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\TwoFactorChallengeController;
 use App\Http\Controllers\TwoFactorController;
@@ -127,6 +128,14 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    // Global search (S4-16): suggestions for the top bar and the full results page.
+    Route::get('/search', [SearchController::class, 'index'])
+        ->name('search.index');
+
+    Route::get('/search/suggest', [SearchController::class, 'suggest'])
+        ->middleware('throttle:60,1')
+        ->name('search.suggest');
+
     Route::get('/leaderboard', [LeaderboardController::class, 'index'])
         ->name('leaderboard.index');
 
