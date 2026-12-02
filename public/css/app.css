@@ -615,6 +615,78 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
     }
 }
 
+/* ---------- Actor connections (S4-24) ---------- */
+
+.person-connections-link { margin: 0 0 14px; }
+
+.cx-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.cx-tabs .chip { cursor: pointer; }
+.cx-tabs .chip[aria-selected="true"] { border-color: var(--accent); color: var(--text); background: var(--accent-soft); }
+
+.cx-panel { padding: 20px; margin-bottom: 18px; }
+.cx-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
+.cx-picker { position: relative; flex: 1 1 240px; min-width: 0; }
+.cx-picker label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--text-muted); }
+.cx-picker input[type="text"] { width: 100%; }
+
+.cx-picker-list {
+    position: absolute; z-index: 20; inset-inline: 0; top: calc(100% + 4px);
+    max-height: 320px; overflow-y: auto;
+    background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius);
+    box-shadow: var(--shadow-lg); padding: 4px;
+}
+.cx-option { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: var(--radius-sm); cursor: pointer; }
+.cx-option img { width: 32px; height: 32px; border-radius: var(--radius-pill); object-fit: cover; background: var(--surface-3); flex: none; }
+.cx-option:hover, .cx-option[aria-selected="true"] { background: var(--surface-3); }
+.cx-option-text { display: flex; flex-direction: column; min-width: 0; }
+.cx-option-title { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-option-sub { color: var(--text-faint); font-size: 12.5px; }
+.cx-option-note { margin: 0; padding: 10px; color: var(--text-muted); font-size: 13.5px; }
+
+.cx-message { margin: 14px 0 0; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text-muted); }
+
+.cx-result { margin-top: 18px; }
+.cx-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.cx-badge {
+    display: inline-block; padding: 6px 14px; border-radius: var(--radius-pill);
+    background: var(--accent-soft); color: var(--accent); font-weight: 600; border: 1px solid var(--accent);
+}
+
+.cx-graph { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elevated); }
+.cx-graph svg { display: block; min-width: 100%; }
+
+.cx-edge { stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; fill: none; opacity: 0.8; }
+.cx-node { cursor: pointer; outline: none; }
+.cx-shape { fill: var(--surface-3); stroke: var(--border-strong); stroke-width: 2; }
+.cx-node:hover .cx-shape { stroke: var(--accent); }
+.cx-node:focus-visible .cx-shape, .cx-node.is-selected .cx-shape { stroke: var(--accent-strong); stroke-width: 4; }
+.cx-node.is-center .cx-shape { stroke: var(--accent); stroke-width: 3; }
+.cx-label { fill: var(--text); font-size: 12px; pointer-events: none; }
+.cx-initial { fill: var(--text-muted); font-size: 18px; font-weight: 600; pointer-events: none; }
+
+.cx-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.cx-list-item { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.cx-list-item img { object-fit: cover; background: var(--surface-3); flex: none; }
+.cx-list-person img { border-radius: var(--radius-pill); }
+.cx-list-movie img { border-radius: 4px; }
+.cx-list-item > span { display: flex; flex-direction: column; min-width: 0; }
+.cx-list-kind { color: var(--text-faint); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.cx-explore { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; margin-top: 18px; align-items: start; }
+.cx-explore-graph { overflow: hidden; }
+.cx-explore-graph .cx-node { cursor: pointer; }
+.cx-detail { padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.cx-detail h3 { margin: 0 0 10px; font-size: 17px; }
+.cx-detail h4 { margin: 14px 0 6px; font-size: 13.5px; color: var(--text-muted); }
+.cx-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.cx-shared { margin: 0; padding-inline-start: 1.1em; display: grid; gap: 4px; }
+
+@media (max-width: 700px) {
+    /* UI-1: on a phone the chain is a vertical list; the drawn graph would be too small to use. */
+    .cx-path-graph { display: none; }
+    .cx-explore { grid-template-columns: minmax(0, 1fr); }
+    .cx-form .btn { width: 100%; justify-content: center; }
+}
 .site-footer a { color: var(--text-muted); font-weight: 600; }
 .site-footer a:hover { color: var(--text); }
 .site-footer .container > span:last-child { margin-left: auto; }

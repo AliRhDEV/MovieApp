@@ -131,6 +131,11 @@
                         @include('partials.icon', ['name' => 'message'])
                         {{ __('Discussions') }}
                     </a>
+                    <a class="menu-item" href="{{ route('connections.index') }}"
+                       @if(request()->routeIs('connections.*')) aria-current="page" @endif>
+                        @include('partials.icon', ['name' => 'users'])
+                        {{ __('Actor connections') }}
+                    </a>
                     <a class="menu-item" href="{{ route('leaderboard.index') }}"
                        @if(request()->routeIs('leaderboard.*')) aria-current="page" @endif>
                         @include('partials.icon', ['name' => 'star'])

@@ -170,6 +170,63 @@ class MovieApiService
         ]);
     }
 
+    /** A person's movie credits (cast and crew) on their own, cached like every other TMDB call (S4-24). */
+    public function personMovieCredits(int $id): array
+    {
+        return $this->get('person/'.$id.'/movie_credits');
+    }
+
+    /** A movie's full cast and crew, cached (S4-24). */
+    public function movieCredits(int $id): array
+    {
+        return $this->get('movie/'.$id.'/credits');
+    }
+
+    /**
+     * Like poolGet(), but each request is answered from the TMDB cache when it is there and only the
+     * missing ones go out, $batch at a time. Fresh answers are cached the same way get() caches them
+     * (same keys, same time to live, same stale copy), so a later single call or page view reuses them.
+     * A request that fails resolves to null. Used by the actor connections search (S4-24 NFR-1).
+     *
+     * @param  array<string, array{path: string, parameters?: array}>  $requests
+     * @return array<string, array|null>
+     */
+    public function cachedPool(array $requests, int $batch = 10): array
+    {
+        $results = [];
+        $missing = [];
+
+        foreach ($requests as $key => $request) {
+            $cached = self::cacheStore()->get('tmdb:'.$this->cacheKey($request['path'], $request['parameters'] ?? []));
+
+            if (is_array($cached)) {
+                $results[$key] = $cached;
+            } else {
+                $missing[$key] = $request;
+            }
+        }
+
+        foreach (array_chunk($missing, max(1, $batch), true) as $chunk) {
+            foreach ($this->poolGet($chunk) as $key => $data) {
+                $results[$key] = $data;
+
+                if ($data === null) {
+                    continue;
+                }
+
+                $request = $requests[$key];
+                $cacheKey = $this->cacheKey($request['path'], $request['parameters'] ?? []);
+
+                self::cacheStore()->put('tmdb:'.$cacheKey, $data, $this->ttlFor($request['path'], null));
+                self::cacheStore()->put('stale:'.$cacheKey, $data, now()->addDays((int) config('movies.stale_ttl_days', 7)));
+                $this->rememberKeys(['tmdb:'.$cacheKey, 'stale:'.$cacheKey]);
+            }
+        }
+
+        // Same order as the caller asked for.
+        return array_replace(array_fill_keys(array_keys($requests), null), $results);
+    }
+
     /** Movies associated with any of these favourite people, most popular first (S3-17). */
     public function discoverWithPeople(array $tmdbPersonIds): array
     {

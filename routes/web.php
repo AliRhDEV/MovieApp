@@ -11,6 +11,7 @@ use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CalendarExportController;
 use App\Http\Controllers\ConfirmPasswordController;
+use App\Http\Controllers\ConnectionsController;
 use App\Http\Controllers\DataExportController;
 use App\Http\Controllers\DigestController;
 use App\Http\Controllers\DiscussionMessageController;
@@ -130,6 +131,17 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    // Actor connections (S4-24): the page, the shortest chain between two people, and one person's co-stars.
+    Route::get('/connections', [ConnectionsController::class, 'index'])
+        ->name('connections.index');
+    Route::get('/connections/path', [ConnectionsController::class, 'path'])
+        ->middleware('throttle:10,1')
+        ->name('connections.path');
+    Route::get('/connections/explore/{tmdbId}', [ConnectionsController::class, 'explore'])
+        ->whereNumber('tmdbId')
+        ->middleware('throttle:20,1')
+        ->name('connections.explore');
+
     // Global search (S4-16): suggestions for the top bar and the full results page.
     Route::get('/search', [SearchController::class, 'index'])
         ->name('search.index');
