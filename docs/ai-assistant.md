@@ -13,23 +13,28 @@ search filters, and ranks and explains movies that TMDB returned.
 ## Set-up
 
 1. Create an API key on the OpenAI platform: <https://platform.openai.com/api-keys>.
-2. Put it in `.env` (never in the code, never in a commit):
+2. Put it in `.env` (never in the code, never in a commit). Each provider has its **own** key,
+   so switching `AI_PROVIDER` can never send one company's key to the other:
 
    ```env
    AI_PROVIDER=openai
-   AI_API_KEY=your-key
-   AI_MODEL=gpt-4.1-mini
+   OPENAI_API_KEY=your-key
+   OPENAI_MODEL=gpt-4.1-mini
    ```
 
-   `OPENAI_API_KEY` is accepted too. `AI_MODEL` can be any chat model that supports JSON mode.
+   `OPENAI_MODEL` can be any chat model that supports JSON mode and tool calling.
 
    To use Google Gemini instead, take a free key from <https://aistudio.google.com/apikey> and set
-   `AI_PROVIDER=gemini`, `AI_MODEL=gemini-flash-latest` (`GEMINI_API_KEY` is accepted too).
-3. `php artisan migrate` (tables `ai_requests` and `movie_review_summaries`), then `php artisan config:clear`.
+   `AI_PROVIDER=gemini`, `GEMINI_API_KEY=your-key` (and optionally `GEMINI_MODEL=gemini-flash-latest`).
+3. `php artisan migrate` (tables `ai_requests`, `movie_review_summaries` and `ai_action_proposals`),
+   then `php artisan config:clear`.
 
-On Azure, add a **secret** variable `AI_API_KEY` to the pipeline's variable group. The deployment
-sends it to the website only when it exists; without it the deployment still works and the AI
-features stay off.
+On Azure, add `AI_PROVIDER` and a **secret** variable `OPENAI_API_KEY` or `GEMINI_API_KEY` to the
+pipeline's variable group. The deployment sends them to the website only when they exist; without a
+key the deployment still works and the AI features stay off.
+
+The assistant can also act (add to watchlist, rate a movie, create a movie night) after the member
+confirms: see `EXPLANATION.md`.
 
 Without a key the assistant shows «The assistant is resting. Try "For you" instead.» and the
 movie page simply has no summary card. Nothing else changes.

@@ -37,21 +37,28 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // AI provider for the assistant and the review summaries (S4-21 NFR-1).
-        $this->app->singleton(AiClient::class, fn () => match (config('ai.provider')) {
-            'fake' => new FakeAiClient(configured: false),
-            'gemini' => new GeminiClient(
-                config('ai.api_key'),
-                (string) config('ai.model'),
-                (string) config('ai.base_url'),
-                (int) config('ai.timeout'),
-            ),
-            default => new OpenAiClient(
-                config('ai.api_key'),
-                (string) config('ai.model'),
-                (string) config('ai.base_url'),
-                (int) config('ai.timeout'),
-            ),
+        // AI provider for the assistant, the review summaries and the actions (S4-21, final defense).
+        // Each client is built from ITS OWN section of config/ai.php only.
+        $this->app->singleton(AiClient::class, function () {
+            $timeout = (int) config('ai.timeout');
+
+            return match (config('ai.provider')) {
+                'fake' => new FakeAiClient(configured: false),
+                'gemini' => new GeminiClient(
+                    config('ai.providers.gemini.api_key'),
+                    (string) config('ai.providers.gemini.model'),
+                    (string) config('ai.providers.gemini.base_url'),
+                    $timeout,
+                ),
+                default => new OpenAiClient(
+                    config('ai.providers.openai.api_key'),
+                    (string) config('ai.providers.openai.model'),
+                    (string) config('ai.providers.openai.base_url'),
+                    $timeout,
+                ),
+            };
         });
+
     }
 
     /**

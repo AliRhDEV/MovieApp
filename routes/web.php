@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminMovieController;
 use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\ApiTokenController;
+use App\Http\Controllers\AssistantActionController;
 use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CalendarExportController;
@@ -181,6 +182,20 @@ Route::middleware('auth')->group(function () {
     Route::post('/assistant/more', [AssistantController::class, 'more'])
         ->middleware('throttle:10,1')
         ->name('assistant.more');
+    // Final defense: the assistant proposes an action; it runs only when the member confirms it.
+    Route::post('/assistant/act', [AssistantActionController::class, 'act'])
+        ->middleware('throttle:10,1')
+        ->name('assistant.act');
+
+    Route::post('/assistant/actions/{proposal}/confirm', [AssistantActionController::class, 'confirm'])
+        ->whereUuid('proposal')
+        ->middleware('throttle:10,1')
+        ->name('assistant.actions.confirm');
+
+    Route::post('/assistant/actions/{proposal}/cancel', [AssistantActionController::class, 'cancel'])
+        ->whereUuid('proposal')
+        ->middleware('throttle:20,1')
+        ->name('assistant.actions.cancel');
 
     Route::get('/movies/{id}', [MovieController::class, 'show'])
         ->whereNumber('id')

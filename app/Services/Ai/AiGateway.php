@@ -14,7 +14,8 @@ use App\Models\User;
 class AiGateway
 {
     /** Types that count as one assistant question by a member. */
-    private const MEMBER_QUESTION_TYPES = ['assistant_parse', 'assistant_more'];
+    /** Types that count as one assistant question by a member. */
+    private const MEMBER_QUESTION_TYPES = ['assistant_parse', 'assistant_more', 'assistant_act'];
 
     public function __construct(private readonly AiClient $client) {}
 
@@ -59,12 +60,7 @@ class AiGateway
             throw new AiUnavailableException('No API key.');
         }
 
-        $calledToday = AiRequest::query()->today()->where('status', '!=', AiRequest::STATUS_LIMITED)->count();
-        if ($calledToday >= (int) config('ai.limits.app_daily')) {
-            $this->log($type, $user, AiRequest::STATUS_LIMITED);
-
-            throw new AiLimitException('Daily app limit reached.');
-        }
+        $this->ensureAppCanCall($type, $user);
 
         $started = hrtime(true);
         $inputTokens = 0;
@@ -96,6 +92,85 @@ class AiGateway
         $this->log($type, $user, AiRequest::STATUS_INVALID_OUTPUT, $inputTokens, $outputTokens, $started);
 
         throw new AiInvalidOutputException('The model did not answer with valid JSON twice.');
+    }
+
+    /**
+     * Offer tools to the model (final defense). Same limits and same log row as json().
+     * Returns the ONE tool the model chose among those offered, or null. Nothing runs here.
+     *
+     * @param  list<ToolDefinition>  $tools
+     *
+     * @throws AiUnavailableException|AiLimitException
+     */
+    public function tools(string $type, User $user, string $systemPrompt, string $content, array $tools): ?ToolCall
+    {
+        if (! $this->isEnabled()) {
+            throw new AiUnavailableException('No API key.');
+        }
+
+        $this->ensureAppCanCall($type, $user);
+        $started = hrtime(true);
+
+        try {
+            $response = $this->client->completeWithTools($systemPrompt, $content, $tools, (int) config('ai.max_output_tokens'));
+        } catch (AiProviderException $e) {
+            $this->log($type, $user, AiRequest::STATUS_PROVIDER_ERROR, 0, 0, $started);
+            report($e);
+
+            throw new AiUnavailableException($e->getMessage(), 0, $e);
+        }
+
+        $this->log($type, $user, AiRequest::STATUS_OK, $response->inputTokens, $response->outputTokens, $started);
+
+        // Only the FIRST call, and only if it is a tool we offered: the model can never do two things,
+        // and a made-up tool name («delete_account») is simply ignored.
+        $offered = array_map(fn (ToolDefinition $tool) => $tool->name, $tools);
+        $call = $response->calls[0] ?? null;
+
+        return $call !== null && in_array($call->name, $offered, true) ? $call : null;
+    }
+
+    /** Confirmed actions left today for this member (final defense, requirement 5). */
+    public function actionsLeftToday(User $user): int
+    {
+        $done = AiRequest::query()->today()
+            ->where('user_id', $user->id)
+            ->whereIn('type', AiRequest::ACTION_TYPES)
+            ->where('status', AiRequest::STATUS_OK)
+            ->count();
+
+        return max(0, (int) config('ai.limits.actions_per_member_daily') - $done);
+    }
+
+    /** Called before an action runs. The refused attempt is logged as «limited». */
+    public function ensureMemberCanAct(User $user, string $type): void
+    {
+        if ($this->actionsLeftToday($user) === 0) {
+            $this->log($type, $user, AiRequest::STATUS_LIMITED);
+
+            throw new AiLimitException('Daily action limit reached.');
+        }
+    }
+
+    /** One row per confirmed action: this is what the daily action limit counts. */
+    public function recordAction(User $user, string $type): void
+    {
+        $this->log($type, $user, AiRequest::STATUS_OK);
+    }
+
+    /** The app-wide limit counts model calls only; confirmed actions are not model calls. */
+    private function ensureAppCanCall(string $type, ?User $user): void
+    {
+        $calledToday = AiRequest::query()->today()
+            ->where('status', '!=', AiRequest::STATUS_LIMITED)
+            ->whereNotIn('type', AiRequest::ACTION_TYPES)
+            ->count();
+
+        if ($calledToday >= (int) config('ai.limits.app_daily')) {
+            $this->log($type, $user, AiRequest::STATUS_LIMITED);
+
+            throw new AiLimitException('Daily app limit reached.');
+        }
     }
 
     /** The answer as an array, tolerating a ```json fence around it. */

@@ -88,7 +88,7 @@ class GeminiClientTest extends TestCase
 
     public function test_the_app_uses_gemini_with_the_key_from_the_environment(): void
     {
-        config(['ai.provider' => 'gemini', 'ai.api_key' => 'from-env']);
+        config(['ai.provider' => 'gemini', 'ai.providers.gemini.api_key' => 'from-env']);
         $this->app->forgetInstance(AiClient::class);
 
         $client = app(AiClient::class);

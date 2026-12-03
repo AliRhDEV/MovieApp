@@ -8,8 +8,8 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Google Gemini API (S4-21). One REST call per answer: generateContent with a system
- * instruction, the member data as user content and a JSON-only response.
+ * Google Gemini API (S4-21, final defense). One REST call per answer: generateContent with a
+ * system instruction and the member data as user content; JSON-only answers or function calling.
  * The key is sent in the x-goog-api-key header, never in the URL, so it cannot end up in logs.
  */
 class GeminiClient implements AiClient
@@ -28,11 +28,7 @@ class GeminiClient implements AiClient
 
     public function completeJson(string $systemPrompt, string $userContent, int $maxOutputTokens): AiResponse
     {
-        if (! $this->isConfigured()) {
-            throw new AiProviderException('No API key.');
-        }
-
-        $body = [
+        $response = $this->generate([
             'systemInstruction' => ['parts' => [['text' => $systemPrompt]]],
             'contents' => [['role' => 'user', 'parts' => [['text' => $userContent]]]],
             'generationConfig' => [
@@ -42,11 +38,45 @@ class GeminiClient implements AiClient
                 // No hidden «thinking» tokens: they cost money and would eat the output budget.
                 'thinkingConfig' => ['thinkingBudget' => 0],
             ],
-        ];
+        ]);
+
+        return new AiResponse($this->text($response), ...$this->tokens($response));
+    }
+
+    public function completeWithTools(string $systemPrompt, string $userContent, array $tools, int $maxOutputTokens): AiToolResponse
+    {
+        $response = $this->generate([
+            'systemInstruction' => ['parts' => [['text' => $systemPrompt]]],
+            'contents' => [['role' => 'user', 'parts' => [['text' => $userContent]]]],
+            'tools' => [['functionDeclarations' => array_map(fn (ToolDefinition $tool) => $tool->forGemini(), $tools)]],
+            // AUTO: the model may also answer with a sentence when no tool fits.
+            'toolConfig' => ['functionCallingConfig' => ['mode' => 'AUTO']],
+            'generationConfig' => [
+                'temperature' => 0.1,
+                'maxOutputTokens' => $maxOutputTokens,
+                'thinkingConfig' => ['thinkingBudget' => 0],
+            ],
+        ]);
+
+        $calls = collect($this->parts($response))
+            ->map(fn (array $part) => $part['functionCall'] ?? null)
+            ->filter(fn ($call) => is_array($call) && is_string($call['name'] ?? null))
+            ->map(fn (array $call) => new ToolCall($call['name'], is_array($call['args'] ?? null) ? $call['args'] : []))
+            ->values()
+            ->all();
+
+        return new AiToolResponse($this->text($response), $calls, ...$this->tokens($response));
+    }
+
+    /** Sends one request; asks again without «thinking» when the model refuses that setting. */
+    private function generate(array $body): Response
+    {
+        if (! $this->isConfigured()) {
+            throw new AiProviderException('No API key.');
+        }
 
         $response = $this->send($body);
 
-        // A model that cannot turn thinking off rejects the setting: ask again without it.
         if ($response->status() === 400 && str_contains(strtolower($response->body()), 'thinking')) {
             unset($body['generationConfig']['thinkingConfig']);
             $response = $this->send($body);
@@ -56,18 +86,32 @@ class GeminiClient implements AiClient
             throw new AiProviderException('Gemini answered HTTP '.$response->status().'.');
         }
 
-        $parts = $response->json('candidates.0.content.parts') ?? [];
-        $text = collect(is_array($parts) ? $parts : [])
-            ->reject(fn ($part) => ! is_array($part) || ($part['thought'] ?? false))
-            ->pluck('text')
-            ->filter(fn ($value) => is_string($value))
-            ->implode('');
+        return $response;
+    }
 
-        return new AiResponse(
-            $text,
+    /** @return list<array> the answer's parts, without the model's hidden «thought» parts */
+    private function parts(Response $response): array
+    {
+        $parts = $response->json('candidates.0.content.parts') ?? [];
+
+        return collect(is_array($parts) ? $parts : [])
+            ->filter(fn ($part) => is_array($part) && ! ($part['thought'] ?? false))
+            ->values()
+            ->all();
+    }
+
+    private function text(Response $response): string
+    {
+        return collect($this->parts($response))->pluck('text')->filter(fn ($value) => is_string($value))->implode('');
+    }
+
+    /** @return array{int, int} input and output tokens */
+    private function tokens(Response $response): array
+    {
+        return [
             (int) $response->json('usageMetadata.promptTokenCount', 0),
             (int) $response->json('usageMetadata.candidatesTokenCount', 0),
-        );
+        ];
     }
 
     private function send(array $body): Response

@@ -87,7 +87,7 @@ class OpenAiClientTest extends TestCase
 
     public function test_the_app_uses_openai_with_the_key_from_the_environment(): void
     {
-        config(['ai.provider' => 'openai', 'ai.api_key' => 'from-env']);
+        config(['ai.provider' => 'openai', 'ai.providers.openai.api_key' => 'from-env']);
         $this->app->forgetInstance(AiClient::class);
 
         $client = app(AiClient::class);

@@ -17,6 +17,9 @@ class AiRequest extends Model
 
     public const STATUS_LIMITED = 'limited';
 
+    /** Confirmed actions (final defense): logged here so the daily action limit can count them. */
+    public const ACTION_TYPES = ['action_add_to_watchlist', 'action_rate_movie', 'action_create_movie_night'];
+
     protected $fillable = ['user_id', 'type', 'input_tokens', 'output_tokens', 'duration_ms', 'status'];
 
     protected function casts(): array

@@ -25,6 +25,18 @@
         @if ($expired)
             <p class="alert alert-info" role="status">{{ __('This answer has expired. Please ask again.') }}</p>
         @endif
+                @if (session('assistant_done'))
+            <p class="alert alert-success" role="status">
+                {{ session('assistant_done') }}
+                @if (session('assistant_done_url'))
+                    &middot; <a href="{{ session('assistant_done_url') }}">{{ __('See it') }}</a>
+                @endif
+            </p>
+        @endif
+
+        @if ($proposal)
+            @include('assistant.partials.proposal', ['proposal' => $proposal, 'actionsLeft' => $actionsLeft])
+        @endif
 
         <form class="panel assistant-form" method="POST" action="{{ route('assistant.ask') }}" data-assistant-form>
             @csrf
@@ -93,6 +105,34 @@
                 <p class="hint assistant-disclaimer"><span class="badge">{{ __('AI') }}</span> {{ __('AI-generated, based on TMDB data and member reviews.') }}</p>
             </section>
         @endif
+
+        {{-- Final defense: ask MovieApp to DO something. Nothing happens before the member confirms. --}}
+        <form class="panel assistant-form assistant-act-form" method="POST" action="{{ route('assistant.act') }}" data-action-form>
+            @csrf
+            @if ($requestId)
+                <input type="hidden" name="request_id" value="{{ $requestId }}">
+            @endif
+            <label for="assistant-action">{{ __('Or ask MovieApp to do something') }}</label>
+            <input id="assistant-action" name="action" minlength="3" maxlength="300" required dir="auto"
+                value="{{ old('action') }}" aria-describedby="assistant-action-help">
+            <p class="hint" id="assistant-action-help">
+                {{ __('Add a movie to your watchlist, rate a movie or create a movie night. You will confirm before anything happens.') }}
+            </p>
+
+            <div class="assistant-examples" aria-label="{{ __('Examples') }}">
+                @foreach ([
+                    __('Add the second one to my watchlist'),
+                    __('Rate Dune 4 stars'),
+                    __('Create a movie night on Friday with Sara and Omar'),
+                ] as $example)
+                    <button class="chip" type="button" data-action-example="{{ $example }}">{{ $example }}</button>
+                @endforeach
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-secondary" type="submit" @disabled($questionsLeft === 0)>{{ __('Prepare') }}</button>
+            </div>
+        </form>
     @endif
 
     @include('movies.partials.preview-dialog')

@@ -45,4 +45,27 @@
             progress.textContent = steps[index] || '';
         }, 2500);
     });
+
+    // Final defense: action chips fill the action box.
+    document.addEventListener('click', function (event) {
+        var chip = event.target.closest ? event.target.closest('[data-action-example]') : null;
+        var box = document.getElementById('assistant-action');
+        if (chip && box) {
+            box.value = chip.getAttribute('data-action-example');
+            box.focus();
+        }
+    });
+
+    // One click only: Prepare, Confirm and Cancel are disabled while the page is sent.
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        if (!form.hasAttribute || !form.hasAttribute('data-action-form')) {
+            return;
+        }
+
+        var button = form.querySelector('button[type="submit"]');
+        if (button) {
+            button.disabled = true;
+        }
+    });
 })();

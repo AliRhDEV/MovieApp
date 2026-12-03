@@ -15,14 +15,20 @@ return [
 
     'provider' => $provider,
 
-    'api_key' => env('AI_API_KEY', $provider === 'gemini' ? env('GEMINI_API_KEY') : env('OPENAI_API_KEY')),
-
-    // A small, fast model for every call (NFR-3). Any model name of the chosen provider works here.
-    'model' => env('AI_MODEL', $provider === 'gemini' ? 'gemini-flash-latest' : 'gpt-4.1-mini'),
-
-    'base_url' => env('AI_BASE_URL', $provider === 'gemini'
-        ? 'https://generativelanguage.googleapis.com/v1beta'
-        : 'https://api.openai.com/v1'),
+    // Final defense: every provider reads ONLY its own key, model and address.
+    // Switching AI_PROVIDER can never send one company's key to the other.
+    'providers' => [
+        'openai' => [
+            'api_key' => env('OPENAI_API_KEY'),
+            'model' => env('OPENAI_MODEL', 'gpt-4.1-mini'),
+            'base_url' => env('OPENAI_BASE_URL', 'https://api.openai.com/v1'),
+        ],
+        'gemini' => [
+            'api_key' => env('GEMINI_API_KEY'),
+            'model' => env('GEMINI_MODEL', 'gemini-flash-latest'),
+            'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
+        ],
+    ],
 
     'timeout' => (int) env('AI_TIMEOUT', 15),
 
@@ -30,10 +36,17 @@ return [
     'max_output_tokens' => 800,
 
     'limits' => [
-        // Assistant questions («Ask» and «Show me something else») per member per day (FR-8).
+        // Assistant questions («Ask», «Show me something else», «Do something») per member per day (FR-8).
         'per_member_daily' => (int) env('AI_MEMBER_DAILY_LIMIT', 20),
-        // Model calls per day for the whole app, summaries included (FR-8).
+        // Confirmed actions (watchlist, rating, movie night) per member per day (final defense).
+        'actions_per_member_daily' => (int) env('AI_ACTION_DAILY_LIMIT', 10),
+        // Model calls per day for the whole app, summaries included (FR-8). Actions are not model calls.
         'app_daily' => (int) env('AI_APP_DAILY_LIMIT', 200),
+    ],
+
+    'actions' => [
+        'expires_minutes' => 10, // a proposal must be confirmed within this time
+        'max_invitees' => 10,    // names the assistant may invite in one movie night
     ],
 
     'assistant' => [

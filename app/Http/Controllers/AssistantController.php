@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\Ai\AiInvalidOutputException;
 use App\Services\Ai\AiLimitException;
 use App\Services\Ai\AiUnavailableException;
+use App\Services\AiActionAssistant;
 use App\Services\AiMovieAssistant;
 use App\Services\AssistantAnswerExpiredException;
 use App\Services\AssistantSearchException;
@@ -18,7 +19,7 @@ use Illuminate\View\View;
  */
 class AssistantController extends Controller
 {
-    public function index(Request $request, AiMovieAssistant $assistant): View
+    public function index(Request $request, AiMovieAssistant $assistant, AiActionAssistant $actions): View
     {
         $user = $request->user();
         $requestId = $request->query('request');
@@ -33,6 +34,10 @@ class AssistantController extends Controller
             'watchlistTmdbIds' => $result
                 ? $user->watchlistItems()->join('movies', 'movies.id', '=', 'watchlist_items.movie_id')->pluck('movies.tmdb_id')->map(fn ($id) => (int) $id)->all()
                 : [],
+            // Final defense: the open proposal to confirm, and the actions left today.
+            'proposal' => is_string($request->query('proposal')) ? $actions->open($user, $request->query('proposal')) : null,
+            'actionsLeft' => $actions->actionsLeftToday($user),
+
         ]);
     }
 
